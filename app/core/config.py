@@ -18,6 +18,10 @@ class Settings(BaseSettings):
     cookie_secure: bool = False
     csrf_token_ttl_seconds: int = 60 * 60 * 24 * 30
 
+    supabase_url: str
+    supabase_publishable_key: str
+    supabase_secret_key: str | None = None
+
 
 @lru_cache
 def make_settings() -> Settings:
