@@ -11,6 +11,7 @@ dependencies = [
     "fastapi[standard]>=0.139.0",
     "pydantic>=2.13.4",
     "pydantic-extra-types[phonenumbers]>=2.11.1",
+    "pyjwt[crypto]>=2.13.0",
     "sqlalchemy[asyncio]>=2.0.51",
     "supabase>=2.15.0",
 ]
