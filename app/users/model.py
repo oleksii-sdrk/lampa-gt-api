@@ -6,6 +6,9 @@ from sqlalchemy.dialects.postgresql import UUID as PG_UUID
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.core.models.base import Base, TimestampMixin
+from app.core.models.supabase_auth import (
+    auth_users,  # noqa: F401 -- registers auth.users for the ORM's FK resolution
+)
 
 
 class UserRole(StrEnum):
