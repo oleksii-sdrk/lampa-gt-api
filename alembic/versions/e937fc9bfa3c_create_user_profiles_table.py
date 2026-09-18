@@ -1,8 +1,8 @@
 """create user_profiles table
 
-Revision ID: 08b024d7f79f
+Revision ID: e937fc9bfa3c
 Revises:
-Create Date: 2026-09-18 15:49:48.303645
+Create Date: 2026-09-18 16:00:00.000000
 
 """
 
@@ -14,7 +14,7 @@ from sqlalchemy.dialects import postgresql
 from alembic import op
 
 # revision identifiers, used by Alembic.
-revision: str = "08b024d7f79f"
+revision: str = "e937fc9bfa3c"
 down_revision: Union[str, Sequence[str], None] = None
 branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
@@ -31,6 +31,14 @@ def upgrade() -> None:
     user_role = postgresql.ENUM("USER", "ADMIN", name="user_role")
     user_role.create(op.get_bind(), checkfirst=True)
 
+    # create_type=False: the type was just created explicitly above.
+    # Without this, create_table's own before_create hook tries to
+    # CREATE TYPE user_role a second time and fails with
+    # DuplicateObjectError.
+    role_column_type = postgresql.ENUM(
+        "USER", "ADMIN", name="user_role", create_type=False
+    )
+
     op.create_table(
         "user_profiles",
         sa.Column("user_id", postgresql.UUID(as_uuid=True), nullable=False),
@@ -41,7 +49,7 @@ def upgrade() -> None:
         sa.Column("avatar_url", sa.String(), nullable=True),
         sa.Column("telegram_slug", sa.String(), nullable=True),
         sa.Column("youtube_url", sa.String(), nullable=True),
-        sa.Column("role", user_role, nullable=False, server_default="USER"),
+        sa.Column("role", role_column_type, nullable=False, server_default="USER"),
         sa.Column(
             "created_at",
             sa.DateTime(timezone=True),
@@ -55,7 +63,9 @@ def upgrade() -> None:
             nullable=False,
         ),
         # auth.users is Supabase-managed (same Postgres database, different
-        # schema) — not part of this app's own migrations.
+        # schema) — not part of this app's own migrations. Alembic emits
+        # this as a plain DDL string reference, so no local metadata
+        # object for auth.users is needed.
         sa.ForeignKeyConstraint(["user_id"], ["auth.users.id"], ondelete="CASCADE"),
         sa.PrimaryKeyConstraint("user_id"),
     )
