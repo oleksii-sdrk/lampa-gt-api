@@ -1,14 +1,33 @@
-from datetime import datetime
+from typing import Annotated
+from uuid import UUID
 
-from app.core.schemas.base import BaseDTO, IDMixin, TimestampMixin
+from pydantic import StringConstraints
+
+from app.core.schemas.base import BaseDTO, TimestampMixin
 from app.users.model import UserRole
 
+type PsnIdStr = Annotated[
+    str,
+    StringConstraints(
+        strip_whitespace=True,
+        min_length=3,
+        max_length=128,
+    ),
+]
+type DisplayNameStr = Annotated[
+    str | None,
+    StringConstraints(
+        strip_whitespace=True,
+        min_length=3,
+        max_length=16,
+    ),
+]
 
-class UserBaseDTO(BaseDTO):
-    email: str
-    psn_id: str
 
-    display_name: str | None = None
+class UserProfileBaseDTO(BaseDTO):
+    psn_id: PsnIdStr
+
+    display_name: DisplayNameStr = None
     full_name: str | None = None
     location: str | None = None
 
@@ -17,25 +36,19 @@ class UserBaseDTO(BaseDTO):
     youtube_url: str | None = None
 
 
-class UserCreateDTO(UserBaseDTO):
-    password_hash: str
+class UserProfileCreateDTO(UserProfileBaseDTO):
+    user_id: UUID
 
 
-class UserReadDTO(IDMixin, TimestampMixin, UserBaseDTO):
-    is_active: bool
-    verified_at: datetime | None
+class UserProfileReadDTO(TimestampMixin, UserProfileBaseDTO):
+    user_id: UUID
     role: UserRole
 
 
-class UserReadWithCredentialsDTO(UserReadDTO):
-    password_hash: str
+class UserProfileUpdateDTO(BaseDTO):
+    psn_id: PsnIdStr | None = None
 
-
-class UserUpdateDTO(BaseDTO):
-    email: str | None = None
-    psn_id: str | None = None
-
-    display_name: str | None = None
+    display_name: DisplayNameStr = None
     full_name: str | None = None
     location: str | None = None
 

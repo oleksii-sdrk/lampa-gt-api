@@ -3,24 +3,18 @@ from uuid import UUID
 
 from fastapi import Depends, Path, Security
 from fastapi.security import APIKeyCookie
+from supabase import AuthApiError
 
 from app.auth.schemas import AuthCookies
 from app.auth.service import AuthService
-from app.core.dependencies import SettingsDep
 from app.core.exceptions import ForbiddenError, UnauthorizedError
-from app.security.tokens import AuthTokenEnum, decode_token
-from app.session.dependencies import SessionServiceDep
+from app.core.supabase import SupabaseClientDep
 from app.users.dependencies import UserServiceDep
 from app.users.model import UserRole
-from app.users.schemas import UserReadDTO
 
 
-def make_auth_service(
-    user_service: UserServiceDep,
-    session_service: SessionServiceDep,
-    settings: SettingsDep,
-) -> AuthService:
-    return AuthService(user_service, session_service, settings)
+def make_auth_service(supabase: SupabaseClientDep) -> AuthService:
+    return AuthService(supabase)
 
 
 type AuthServiceDep = Annotated[AuthService, Depends(make_auth_service)]
@@ -34,50 +28,49 @@ access_cookie_schema = APIKeyCookie(
 
 async def get_current_user_id(
     token: Annotated[str | None, Security(access_cookie_schema)],
+    supabase: SupabaseClientDep,
 ) -> UUID:
     if token is None:
         raise UnauthorizedError()
 
-    payload = decode_token(token, expected_type=AuthTokenEnum.ACCESS)
-    sub = payload.get("sub", None)
+    try:
+        response = await supabase.auth.get_user(token)
+    except AuthApiError as err:
+        raise UnauthorizedError() from err
 
-    if sub is None:
+    if response is None:
         raise UnauthorizedError()
 
-    return UUID(sub)
+    return UUID(response.user.id)
 
 
 CurrentUserId = Annotated[UUID, Depends(get_current_user_id)]
 
 
-async def get_current_user(
+async def verify_admin(
     user_id: CurrentUserId,
     service: UserServiceDep,
-) -> UserReadDTO:
-    user = await service.get_one(id=user_id)
+) -> UUID:
+    profile = await service.get_one(id=user_id)
 
-    if user is None or not user.is_active:
-        raise UnauthorizedError()
-
-    return user
-
-
-CurrentUser = Annotated[UserReadDTO, Depends(get_current_user)]
-
-
-async def verify_admin(user: CurrentUser) -> UserReadDTO:
-    if user.role != UserRole.ADMIN:
+    if profile is None or profile.role != UserRole.ADMIN:
         raise ForbiddenError()
 
-    return user
+    return user_id
 
 
-RequireAdmin = Annotated[UserReadDTO, Depends(verify_admin)]
+RequireAdmin = Annotated[UUID, Depends(verify_admin)]
 
 
 async def verify_authorized(
     user_id: Annotated[UUID, Path()],
-    current_user: CurrentUser,
+    current_user_id: CurrentUserId,
+    service: UserServiceDep,
 ) -> None:
-    if current_user.id != user_id and current_user.role != UserRole.ADMIN:
+    if current_user_id == user_id:
+        return
+
+    profile = await service.get_one(id=current_user_id)
+
+    if profile is None or profile.role != UserRole.ADMIN:
         raise ForbiddenError()

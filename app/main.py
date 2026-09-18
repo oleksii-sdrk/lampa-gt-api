@@ -1,7 +1,6 @@
 from pathlib import Path
 
-import jwt
-from fastapi import Depends, FastAPI, Request, status
+from fastapi import Depends, FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
@@ -55,11 +54,3 @@ app.mount("/assets", StaticFiles(directory=ASSETS_DIR), name="assets")
 @app.exception_handler(AppError)
 async def app_error_handler(_: Request, exc: AppError) -> JSONResponse:
     return JSONResponse(status_code=exc.status_code, content={"detail": exc.detail})
-
-
-@app.exception_handler(jwt.InvalidTokenError)
-async def invalid_token_handler(_: Request, __: jwt.InvalidTokenError) -> JSONResponse:
-    return JSONResponse(
-        status_code=status.HTTP_401_UNAUTHORIZED,
-        content={"detail": "Not authenticated"},
-    )

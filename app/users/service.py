@@ -1,16 +1,20 @@
 from uuid import UUID
 
-from app.users.repository import AbstractUserRepository
+from app.core.repositories.base import AbstractRepository
+from app.users.model import UserProfile
 from app.users.schemas import (
-    UserCreateDTO,
-    UserReadDTO,
-    UserReadWithCredentialsDTO,
-    UserUpdateDTO,
+    UserProfileCreateDTO,
+    UserProfileReadDTO,
+    UserProfileUpdateDTO,
 )
+
+type UserProfileRepositoryABC = AbstractRepository[
+    UserProfile, UserProfileCreateDTO, UserProfileUpdateDTO
+]
 
 
 class UserService:
-    def __init__(self, repo: AbstractUserRepository):
+    def __init__(self, repo: UserProfileRepositoryABC):
         self._repo = repo
 
     async def get_many(
@@ -18,38 +22,26 @@ class UserService:
         *,
         limit: int = 100,
         offset: int = 0,
-    ) -> list[UserReadDTO]:
+    ) -> list[UserProfileReadDTO]:
         rows = await self._repo.get_many(limit=limit, offset=offset)
-        return [UserReadDTO.model_validate(room) for room in rows]
+        return [UserProfileReadDTO.model_validate(row) for row in rows]
 
     async def get_one(
         self,
         *,
         id: UUID,
-    ) -> UserReadDTO | None:
+    ) -> UserProfileReadDTO | None:
         row = await self._repo.get_one(id=id)
 
         if row is None:
             return None
 
-        return UserReadDTO.model_validate(row)
-
-    async def get_one_with_credentials(
-        self,
-        *,
-        email: str,
-    ) -> UserReadWithCredentialsDTO | None:
-        row = await self._repo.get_by_email(email=email)
-
-        if row is None:
-            return None
-
-        return UserReadWithCredentialsDTO.model_validate(row)
+        return UserProfileReadDTO.model_validate(row)
 
     async def create_one(
         self,
         *,
-        payload: UserCreateDTO,
+        payload: UserProfileCreateDTO,
     ) -> UUID:
         return await self._repo.create_one(payload=payload)
 
@@ -57,7 +49,7 @@ class UserService:
         self,
         *,
         id: UUID,
-        payload: UserUpdateDTO,
+        payload: UserProfileUpdateDTO,
     ) -> UUID | None:
         return await self._repo.update_one(id=id, payload=payload)
 

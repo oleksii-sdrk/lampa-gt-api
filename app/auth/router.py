@@ -1,24 +1,27 @@
 from typing import Annotated
-from uuid import UUID
 
-from fastapi import APIRouter, Depends, Request, Response, status
-from fastapi.params import Body
+from fastapi import APIRouter, Body, Depends, Request, Response, status
 
 from app.auth.dependencies import AuthServiceDep
 from app.auth.schemas import (
     AuthCookies,
+    AuthTokenPair,
+    CurrentUserDTO,
     LogoutOperationDTO,
     RefreshOperationDTO,
-    SignInOperationDTO,
     SignInPayloadDTO,
-    SignUpOperationDTO,
     SignUpPayloadDTO,
 )
 from app.core.dependencies import SettingsDep
+from app.core.exceptions import UnauthorizedError
 from app.security.csrf import verify_csrf
-from app.security.tokens import AuthTokenPair
-from app.session.exceptions import SessionNotFoundError
-from app.users.schemas import UserReadDTO
+from app.users.dependencies import UserServiceDep
+
+# Access/refresh TTLs are no longer ours to configure (Supabase issues and
+# expires these tokens itself, per the project's Auth settings) — cookies
+# just carry whatever lifetime the token already has baked in via `exp`.
+_ACCESS_COOKIE_MAX_AGE_SECONDS = 60 * 60
+_REFRESH_COOKIE_MAX_AGE_SECONDS = 60 * 60 * 24 * 30
 
 
 def _set_auth_cookies(
@@ -30,7 +33,7 @@ def _set_auth_cookies(
         key=AuthCookies.ACCESS_TOKEN,
         value=tokens.access_token,
         secure=config.cookie_secure,
-        max_age=config.access_token_ttl_seconds,
+        max_age=_ACCESS_COOKIE_MAX_AGE_SECONDS,
         httponly=True,
         samesite="lax",
         path="/",
@@ -40,7 +43,7 @@ def _set_auth_cookies(
         key=AuthCookies.REFRESH_TOKEN,
         value=tokens.refresh_token,
         secure=config.cookie_secure,
-        max_age=config.refresh_token_ttl_seconds,
+        max_age=_REFRESH_COOKIE_MAX_AGE_SECONDS,
         httponly=True,
         samesite="strict",
         path="/auth",
@@ -71,10 +74,8 @@ async def get_csrf_token() -> None:
 async def signup(
     body: Annotated[SignUpPayloadDTO, Body()],
     service: AuthServiceDep,
-) -> UUID:
-    payload = SignUpOperationDTO.model_validate(body)
-
-    return await service.signup(payload=payload)
+) -> None:
+    await service.signup(payload=body)
 
 
 @auth_router.post(
@@ -84,30 +85,17 @@ async def signup(
 )
 async def signin(
     body: Annotated[SignInPayloadDTO, Body()],
-    service: AuthServiceDep,
+    auth_service: AuthServiceDep,
+    user_service: UserServiceDep,
     response: Response,
-    request: Request,
     config: SettingsDep,
-) -> UserReadDTO:
-    user_agent = request.headers.get("user-agent", "Unknown")
-    ip = request.headers.get(
-        "x-forwarded-for", getattr(request.client, "host", "Unknown")
-    )
+) -> CurrentUserDTO:
+    result = await auth_service.signin(payload=body)
 
-    payload = SignInOperationDTO(
-        **body.model_dump(),
-        ip=ip,
-        user_agent=user_agent,
-    )
-    result = await service.signin(payload=payload)
+    _set_auth_cookies(response=response, tokens=result.tokens, config=config)
 
-    _set_auth_cookies(
-        response=response,
-        tokens=result.tokens,
-        config=config,
-    )
-
-    return result.user
+    profile = await user_service.get_one(id=result.user_id)
+    return CurrentUserDTO(user_id=result.user_id, profile=profile)
 
 
 @auth_router.post(
@@ -124,26 +112,13 @@ async def refresh(
     raw_refresh_token = request.cookies.get(AuthCookies.REFRESH_TOKEN)
 
     if raw_refresh_token is None:
-        raise SessionNotFoundError()
+        raise UnauthorizedError()
 
-    host = request.client.host if request.client else "Unknown"
-    ip = request.headers.get("x-forwarded-for", host)
-
-    user_agent = request.headers.get("user-agent", "Unknown")
-
-    payload = RefreshOperationDTO(
-        raw_refresh_token=raw_refresh_token,
-        ip=ip,
-        user_agent=user_agent,
+    result = await service.refresh(
+        payload=RefreshOperationDTO(refresh_token=raw_refresh_token)
     )
 
-    result = await service.refresh(payload=payload)
-
-    _set_auth_cookies(
-        response=response,
-        tokens=result.tokens,
-        config=config,
-    )
+    _set_auth_cookies(response=response, tokens=result.tokens, config=config)
 
 
 @auth_router.post(
@@ -156,15 +131,17 @@ async def logout(
     response: Response,
     service: AuthServiceDep,
 ) -> None:
+    raw_access_token = request.cookies.get(AuthCookies.ACCESS_TOKEN)
     raw_refresh_token = request.cookies.get(AuthCookies.REFRESH_TOKEN)
 
-    if raw_refresh_token is None:
-        raise SessionNotFoundError()
+    if raw_access_token is None or raw_refresh_token is None:
+        raise UnauthorizedError()
 
-    payload = LogoutOperationDTO(
-        raw_refresh_token=raw_refresh_token,
+    await service.logout(
+        payload=LogoutOperationDTO(
+            access_token=raw_access_token,
+            refresh_token=raw_refresh_token,
+        )
     )
-
-    await service.logout(payload=payload)
 
     _clear_auth_cookies(response)

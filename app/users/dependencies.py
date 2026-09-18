@@ -2,18 +2,21 @@ from typing import Annotated
 
 from fastapi import Depends
 
-from app.users.repository import AbstractUserRepository, UserRepository
+from app.core.repositories.base import AbstractRepository
+from app.users.model import UserProfile
+from app.users.repository import UserProfileRepository
+from app.users.schemas import UserProfileCreateDTO, UserProfileUpdateDTO
 from app.users.service import UserService
 
 
 def make_users_repository(
-    repo: Annotated[UserRepository, Depends()],
-) -> AbstractUserRepository:
+    repo: Annotated[UserProfileRepository, Depends()],
+) -> AbstractRepository[UserProfile, UserProfileCreateDTO, UserProfileUpdateDTO]:
     return repo
 
 
 type UsersRepositoryDep = Annotated[
-    AbstractUserRepository,
+    AbstractRepository[UserProfile, UserProfileCreateDTO, UserProfileUpdateDTO],
     Depends(make_users_repository),
 ]
 

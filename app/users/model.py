@@ -1,4 +1,5 @@
 from enum import StrEnum
+from uuid import UUID
 
 from sqlalchemy import Enum, ForeignKey
 from sqlalchemy.dialects.postgresql import UUID as PG_UUID
@@ -22,7 +23,7 @@ class UserProfile(TimestampMixin, Base):
 
     __tablename__ = "user_profiles"
 
-    user_id: Mapped[PG_UUID] = mapped_column(
+    user_id: Mapped[UUID] = mapped_column(
         PG_UUID(as_uuid=True),
         ForeignKey("auth.users.id", ondelete="CASCADE"),
         primary_key=True,

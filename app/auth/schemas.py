@@ -1,11 +1,11 @@
 from enum import StrEnum
 from typing import Annotated
+from uuid import UUID
 
 from pydantic import ConfigDict, EmailStr, StringConstraints
 
 from app.core.schemas.base import BaseDTO
-from app.security.tokens import AuthTokenPair
-from app.users.schemas import UserReadDTO
+from app.users.schemas import UserProfileReadDTO
 
 type PasswordStr = Annotated[
     str,
@@ -13,21 +13,6 @@ type PasswordStr = Annotated[
         strip_whitespace=True,
         min_length=12,
         max_length=128,
-    ),
-]
-type PsnIdStr = Annotated[
-    str,
-    StringConstraints(
-        min_length=3,
-        max_length=128,
-    ),
-]
-type DisplayNameStr = Annotated[
-    str | None,
-    StringConstraints(
-        strip_whitespace=True,
-        min_length=3,
-        max_length=16,
     ),
 ]
 type NormalizedEmailStr = Annotated[
@@ -44,12 +29,6 @@ class SignUpPayloadDTO(BaseDTO):
 
     email: NormalizedEmailStr
     password: PasswordStr
-    psn_id: PsnIdStr
-    display_name: DisplayNameStr = None
-
-
-class SignUpOperationDTO(SignUpPayloadDTO):
-    pass
 
 
 class SignInPayloadDTO(BaseDTO):
@@ -59,28 +38,28 @@ class SignInPayloadDTO(BaseDTO):
     password: PasswordStr
 
 
-class SignInOperationDTO(SignInPayloadDTO):
-    ip: str
-    user_agent: str
-
-
 class RefreshOperationDTO(BaseDTO):
-    raw_refresh_token: str
-    ip: str
-    user_agent: str
+    refresh_token: str
 
 
 class LogoutOperationDTO(BaseDTO):
-    raw_refresh_token: str
+    access_token: str
+    refresh_token: str
 
 
-class SignInResult(BaseDTO):
-    user: UserReadDTO
+class AuthTokenPair(BaseDTO):
+    access_token: str
+    refresh_token: str
+
+
+class AuthResult(BaseDTO):
+    user_id: UUID
     tokens: AuthTokenPair
 
 
-class RefreshResult(SignInResult):
-    pass
+class CurrentUserDTO(BaseDTO):
+    user_id: UUID
+    profile: UserProfileReadDTO | None
 
 
 class AuthCookies(StrEnum):
