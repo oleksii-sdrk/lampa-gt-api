@@ -1,10 +1,10 @@
-from datetime import datetime
 from enum import StrEnum
 
-from sqlalchemy import DateTime, Enum
+from sqlalchemy import Enum, ForeignKey
+from sqlalchemy.dialects.postgresql import UUID as PG_UUID
 from sqlalchemy.orm import Mapped, mapped_column
 
-from app.core.models.base import Base, TimestampMixin, UUIDPKMixin
+from app.core.models.base import Base, TimestampMixin
 
 
 class UserRole(StrEnum):
@@ -12,11 +12,22 @@ class UserRole(StrEnum):
     ADMIN = "ADMIN"
 
 
-class User(UUIDPKMixin, TimestampMixin, Base):
-    __tablename__ = "users"
+class UserProfile(TimestampMixin, Base):
+    """App-specific profile data for a Supabase Auth user.
 
-    password_hash: Mapped[str]
-    email: Mapped[str] = mapped_column(unique=True, index=True)
+    Identity (email, password) lives entirely in Supabase's auth.users,
+    managed by Supabase Auth. This table only carries the fields the app
+    itself needs, keyed by that same id.
+    """
+
+    __tablename__ = "user_profiles"
+
+    user_id: Mapped[PG_UUID] = mapped_column(
+        PG_UUID(as_uuid=True),
+        ForeignKey("auth.users.id", ondelete="CASCADE"),
+        primary_key=True,
+    )
+
     psn_id: Mapped[str] = mapped_column(unique=True, index=True)
 
     display_name: Mapped[str | None] = mapped_column(unique=True)
@@ -31,9 +42,4 @@ class User(UUIDPKMixin, TimestampMixin, Base):
         Enum(UserRole, name="user_role"),
         default=UserRole.USER,
         server_default=UserRole.USER,
-    )
-
-    is_active: Mapped[bool] = mapped_column(default=True, server_default="true")
-    verified_at: Mapped[datetime | None] = mapped_column(
-        DateTime(timezone=True),
     )
