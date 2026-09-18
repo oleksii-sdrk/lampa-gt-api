@@ -11,12 +11,8 @@ class Settings(BaseSettings):
     )
 
     database_url: str
-    cookie_secure: bool = False
-    csrf_token_ttl_seconds: int = 60 * 60 * 24 * 30
 
     supabase_url: str
-    supabase_publishable_key: str
-    supabase_secret_key: str | None = None
 
     # Comma-separated list, e.g. "http://localhost:3000,https://app.example.com"
     cors_origins: str = "http://localhost:3000"

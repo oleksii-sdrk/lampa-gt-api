@@ -6,7 +6,6 @@ from fastapi.exceptions import HTTPException
 from pydantic import BaseModel, NonNegativeInt
 
 from app.auth.dependencies import CurrentUserId, get_current_user_id, verify_authorized
-from app.security.csrf import verify_csrf
 from app.users.dependencies import UserServiceDep
 from app.users.schemas import (
     UserProfileBaseDTO,
@@ -44,7 +43,6 @@ async def get_current(
 @users_router.post(
     "/current",
     status_code=status.HTTP_201_CREATED,
-    dependencies=[Depends(verify_csrf)],
 )
 async def create_current_profile(
     user_id: CurrentUserId,
@@ -90,10 +88,7 @@ async def get_user(
 @users_router.patch(
     "/{user_id}",
     status_code=status.HTTP_200_OK,
-    dependencies=[
-        Depends(verify_csrf),
-        Depends(verify_authorized),
-    ],
+    dependencies=[Depends(verify_authorized)],
 )
 async def update_user(
     user_id: Annotated[UUID, Path()],
@@ -111,10 +106,7 @@ async def update_user(
 @users_router.delete(
     "/{user_id}",
     status_code=status.HTTP_200_OK,
-    dependencies=[
-        Depends(verify_csrf),
-        Depends(verify_authorized),
-    ],
+    dependencies=[Depends(verify_authorized)],
 )
 async def delete_user(
     user_id: Annotated[UUID, Path()],
