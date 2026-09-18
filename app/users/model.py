@@ -1,14 +1,11 @@
 from enum import StrEnum
 from uuid import UUID
 
-from sqlalchemy import Enum, ForeignKey
+from sqlalchemy import Enum
 from sqlalchemy.dialects.postgresql import UUID as PG_UUID
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.core.models.base import Base, TimestampMixin
-from app.core.models.supabase_auth import (
-    auth_users,  # noqa: F401 -- registers auth.users for the ORM's FK resolution
-)
 
 
 class UserRole(StrEnum):
@@ -22,13 +19,18 @@ class UserProfile(TimestampMixin, Base):
     Identity (email, password) lives entirely in Supabase's auth.users,
     managed by Supabase Auth. This table only carries the fields the app
     itself needs, keyed by that same id.
+
+    There is no DB-level FK to auth.users -- it lives in a different
+    schema that isn't part of this app's SQLAlchemy metadata. Cleanup
+    when a user is deleted is handled by a `security definer` trigger
+    on auth.users (see the migration that creates it), which is
+    Supabase's documented alternative to an ON DELETE CASCADE FK.
     """
 
     __tablename__ = "user_profiles"
 
     user_id: Mapped[UUID] = mapped_column(
         PG_UUID(as_uuid=True),
-        ForeignKey("auth.users.id", ondelete="CASCADE"),
         primary_key=True,
     )
 
