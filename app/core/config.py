@@ -11,16 +11,19 @@ class Settings(BaseSettings):
     )
 
     database_url: str
-    jwt_secret: str
-    jwt_algorithm: str = "HS256"
-    access_token_ttl_seconds: int = 900
-    refresh_token_ttl_seconds: int = 60 * 60 * 24 * 30
     cookie_secure: bool = False
     csrf_token_ttl_seconds: int = 60 * 60 * 24 * 30
 
     supabase_url: str
     supabase_publishable_key: str
     supabase_secret_key: str | None = None
+
+    # Comma-separated list, e.g. "http://localhost:3000,https://app.example.com"
+    cors_origins: str = "http://localhost:3000"
+
+    @property
+    def cors_origins_list(self) -> list[str]:
+        return [origin.strip() for origin in self.cors_origins.split(",") if origin.strip()]
 
 
 @lru_cache

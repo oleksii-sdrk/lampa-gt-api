@@ -9,6 +9,7 @@ ASSETS_DIR = Path(__file__).resolve().parent / "assets"
 
 
 from app.auth.router import auth_router
+from app.core.config import settings
 from app.core.exceptions import AppError
 from app.core.routers.root import root_router
 from app.security.csrf import ensure_csrf_cookie
@@ -34,7 +35,7 @@ app = FastAPI(
 # wire required middlewares
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost"],
+    allow_origins=settings.cors_origins_list,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
