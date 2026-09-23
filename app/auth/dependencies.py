@@ -1,10 +1,10 @@
+import asyncio
 from typing import Annotated
 from uuid import UUID
 
 import jwt
 from fastapi import Depends, Path, Security
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
-from starlette.concurrency import run_in_threadpool
 
 from app.core.config import settings
 from app.core.exceptions import ForbiddenError, UnauthorizedError
@@ -17,28 +17,37 @@ from app.users.model import UserRole
 # asymmetric key (RS256/ES256) -- see Authentication > JWT Keys in the
 # dashboard.
 _ISSUER = f"{settings.supabase_url}/auth/v1"
-_jwks_client = jwt.PyJWKClient(f"{_ISSUER}/.well-known/jwks.json")
+_jwks = jwt.PyJWKClient(f"{_ISSUER}/.well-known/jwks.json")
 
 bearer_scheme = HTTPBearer(auto_error=False)
 
+type HTTPAuthCredentialsDep = Annotated[
+    HTTPAuthorizationCredentials | None,
+    Security(bearer_scheme),
+]
 
-async def get_current_user_id(
-    credentials: Annotated[
-        HTTPAuthorizationCredentials | None, Security(bearer_scheme)
-    ],
-) -> UUID:
+
+async def get_bearer_token(
+    credentials: HTTPAuthCredentialsDep,
+) -> str:
     if credentials is None:
         raise UnauthorizedError()
 
-    token = credentials.credentials
+    return credentials.credentials
 
+
+type BearerTokenDep = Annotated[str, Depends(get_bearer_token)]
+
+
+async def get_current_user_id(
+    token: BearerTokenDep,
+) -> UUID:
     try:
         # get_signing_key_from_jwt does a blocking HTTP call on a cache
         # miss (first request, or key rotation) -- keep it off the event
         # loop even though the common case is served from cache.
-        signing_key = await run_in_threadpool(
-            _jwks_client.get_signing_key_from_jwt, token
-        )
+        signing_key = await asyncio.to_thread(_jwks.get_signing_key_from_jwt, token)
+
         payload = jwt.decode(
             token,
             signing_key.key,
@@ -52,33 +61,28 @@ async def get_current_user_id(
     return UUID(payload["sub"])
 
 
-CurrentUserId = Annotated[UUID, Depends(get_current_user_id)]
+type CurrentUserIdDep = Annotated[UUID, Depends(get_current_user_id)]
 
 
 async def verify_admin(
-    user_id: CurrentUserId,
+    user_id: CurrentUserIdDep,
     service: UserServiceDep,
-) -> UUID:
+) -> None:
     profile = await service.get_one(id=user_id)
 
     if profile is None or profile.role != UserRole.ADMIN:
         raise ForbiddenError()
 
-    return user_id
 
-
-RequireAdmin = Annotated[UUID, Depends(verify_admin)]
+type RequireAdminDep = Annotated[None, Depends(verify_admin)]
 
 
 async def verify_authorized(
     user_id: Annotated[UUID, Path()],
-    current_user_id: CurrentUserId,
+    current_user_id: CurrentUserIdDep,
     service: UserServiceDep,
 ) -> None:
     if current_user_id == user_id:
         return
 
-    profile = await service.get_one(id=current_user_id)
-
-    if profile is None or profile.role != UserRole.ADMIN:
-        raise ForbiddenError()
+    await verify_admin(user_id=current_user_id, service=service)

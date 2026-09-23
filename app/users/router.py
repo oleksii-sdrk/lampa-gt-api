@@ -2,10 +2,14 @@ from typing import Annotated
 from uuid import UUID
 
 from fastapi import APIRouter, Body, Depends, Path, Query, status
-from fastapi.exceptions import HTTPException
 from pydantic import BaseModel, NonNegativeInt
 
-from app.auth.dependencies import CurrentUserId, get_current_user_id, verify_authorized
+from app.auth.dependencies import (
+    CurrentUserIdDep,
+    get_current_user_id,
+    verify_authorized,
+)
+from app.core.exceptions import NotFoundError
 from app.users.dependencies import UserServiceDep
 from app.users.schemas import (
     UserProfileBaseDTO,
@@ -25,15 +29,9 @@ class GetUsersQuery(BaseModel):
     offset: NonNegativeInt = 0
 
 
-_PROFILE_NOT_FOUND = HTTPException(
-    status_code=status.HTTP_404_NOT_FOUND,
-    detail="User profile not found",
-)
-
-
 @users_router.get("/current")
 async def get_current(
-    user_id: CurrentUserId,
+    user_id: CurrentUserIdDep,
     service: UserServiceDep,
 ) -> UserProfileReadDTO | None:
     # None means: authenticated, but hasn't completed their profile yet.
@@ -45,7 +43,7 @@ async def get_current(
     status_code=status.HTTP_201_CREATED,
 )
 async def create_current_profile(
-    user_id: CurrentUserId,
+    user_id: CurrentUserIdDep,
     body: Annotated[UserProfileBaseDTO, Body()],
     service: UserServiceDep,
 ) -> UUID:
@@ -80,7 +78,7 @@ async def get_user(
     result = await service.get_one(id=user_id)
 
     if result is None:
-        raise _PROFILE_NOT_FOUND
+        raise NotFoundError(entity_name="User profile")
 
     return result
 
@@ -98,7 +96,7 @@ async def update_user(
     result = await service.update_one(id=user_id, payload=payload)
 
     if result is None:
-        raise _PROFILE_NOT_FOUND
+        raise NotFoundError(entity_name="User profile")
 
     return result
 
@@ -115,6 +113,6 @@ async def delete_user(
     result = await service.delete_one(id=user_id)
 
     if result is None:
-        raise _PROFILE_NOT_FOUND
+        raise NotFoundError(entity_name="User profile")
 
     return result

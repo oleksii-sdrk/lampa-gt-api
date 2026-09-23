@@ -30,3 +30,13 @@ class ForbiddenError(AppError):
         detail: str = "Forbidden",
     ) -> None:
         super().__init__(detail)
+
+
+class NotFoundError(AppError):
+    status_code = status.HTTP_404_NOT_FOUND
+
+    def __init__(
+        self,
+        entity_name: str,
+    ) -> None:
+        super().__init__(f"{entity_name} not found")
