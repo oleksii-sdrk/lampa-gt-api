@@ -1,8 +1,8 @@
 from uuid import UUID
 
 from app.core.repositories.base import AbstractRepository
-from app.users.model import UserProfile
-from app.users.schemas import (
+from app.user_profiles.model import UserProfile
+from app.user_profiles.schemas import (
     UserProfileCreateDTO,
     UserProfileReadDTO,
     UserProfileUpdateDTO,
@@ -13,7 +13,7 @@ type UserProfileRepositoryABC = AbstractRepository[
 ]
 
 
-class UserService:
+class UserProfileService:
     def __init__(self, repo: UserProfileRepositoryABC):
         self._repo = repo
 

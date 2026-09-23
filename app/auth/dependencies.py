@@ -8,8 +8,8 @@ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 
 from app.core.config import settings
 from app.core.exceptions import ForbiddenError, UnauthorizedError
-from app.users.dependencies import UserServiceDep
-from app.users.model import UserRole
+from app.user_profiles.dependencies import UserProfileServiceDep
+from app.user_profiles.model import UserRole
 
 # Verifies Supabase-issued access tokens locally against the project's
 # JWKS, instead of calling supabase.auth.get_user() over the network on
@@ -66,7 +66,7 @@ type CurrentUserIdDep = Annotated[UUID, Depends(get_current_user_id)]
 
 async def verify_admin(
     user_id: CurrentUserIdDep,
-    service: UserServiceDep,
+    service: UserProfileServiceDep,
 ) -> None:
     profile = await service.get_one(id=user_id)
 
@@ -80,7 +80,7 @@ type RequireAdminDep = Annotated[None, Depends(verify_admin)]
 async def verify_authorized(
     user_id: Annotated[UUID, Path()],
     current_user_id: CurrentUserIdDep,
-    service: UserServiceDep,
+    service: UserProfileServiceDep,
 ) -> None:
     if current_user_id == user_id:
         return

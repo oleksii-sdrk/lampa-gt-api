@@ -11,11 +11,11 @@ ASSETS_DIR = Path(__file__).resolve().parent / "assets"
 from app.core.config import settings
 from app.core.exceptions import AppError
 from app.core.routers.root import root_router
-from app.users.router import users_router
+from app.user_profiles.router import user_profile_router
 
 openapi_tags = [
     {"name": "Server", "description": "Server endpoints"},
-    {"name": "Users", "description": "Users endpoints"},
+    {"name": "User profiles", "description": "User profile endpoints"},
 ]
 
 
@@ -40,7 +40,7 @@ app.add_middleware(
 
 # wire routers
 app.include_router(root_router)
-app.include_router(users_router)
+app.include_router(user_profile_router)
 
 # mount static assets
 app.mount("/assets", StaticFiles(directory=ASSETS_DIR), name="assets")

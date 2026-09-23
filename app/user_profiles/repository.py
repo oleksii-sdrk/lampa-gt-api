@@ -6,9 +6,9 @@ from sqlalchemy.exc import IntegrityError
 
 from app.core.db.session import DBSessionDep
 from app.core.repositories.base import AbstractRepository
-from app.users.exceptions import map_integrity_error
-from app.users.model import UserProfile
-from app.users.schemas import UserProfileCreateDTO, UserProfileUpdateDTO
+from app.user_profiles.exceptions import map_integrity_error
+from app.user_profiles.model import UserProfile
+from app.user_profiles.schemas import UserProfileCreateDTO, UserProfileUpdateDTO
 
 
 class UserProfileRepository(

@@ -5,13 +5,14 @@ Revises: e937fc9bfa3c
 Create Date: 2026-09-18 18:27:54.132616
 
 """
+
 from typing import Sequence, Union
 
 from alembic import op
 
 # revision identifiers, used by Alembic.
-revision: str = 'ffae77b3789b'
-down_revision: Union[str, Sequence[str], None] = 'e937fc9bfa3c'
+revision: str = "ffae77b3789b"
+down_revision: Union[str, Sequence[str], None] = "e937fc9bfa3c"
 branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
 

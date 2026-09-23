@@ -1,7 +1,7 @@
 from fastapi import status
 from sqlalchemy.exc import IntegrityError
 
-from app.core.exceptions import AppError
+from app.core.exceptions import AppError, NotFoundError
 
 
 class DuplicateFieldError(AppError):
@@ -26,3 +26,8 @@ def map_integrity_error(err: IntegrityError) -> Exception:
         return DuplicateFieldError("value")
 
     return DuplicateFieldError(constraint)
+
+
+class UserProfileNotFoundError(NotFoundError):
+    def __init__(self):
+        super().__init__(entity_name="User profile")

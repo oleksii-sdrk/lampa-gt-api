@@ -4,7 +4,7 @@ from uuid import UUID
 from pydantic import StringConstraints
 
 from app.core.schemas.base import BaseDTO, TimestampMixin
-from app.users.model import UserRole
+from app.user_profiles.model import UserRole
 
 type PsnIdStr = Annotated[
     str,
