@@ -13,6 +13,13 @@ class Settings(BaseSettings):
     database_url: str
 
     supabase_url: str
+    # Only needed for POST /dev/token (see app/core/routers/dev.py) --
+    # never required in production, where that router isn't mounted.
+    supabase_publishable_key: str | None = None
+
+    # Gates dev-only tooling (e.g. POST /dev/token). Must stay False
+    # unless explicitly set in a local .env -- never set in production.
+    debug: bool = False
 
     # Comma-separated list, e.g. "http://localhost:3000,https://app.example.com"
     cors_origins: str = "http://localhost:3000"

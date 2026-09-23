@@ -10,6 +10,7 @@ ASSETS_DIR = Path(__file__).resolve().parent / "assets"
 
 from app.core.config import settings
 from app.core.exceptions import AppError
+from app.core.routers.dev import dev_router
 from app.core.routers.root import root_router
 from app.user_profiles.router import user_profile_router
 
@@ -17,6 +18,14 @@ openapi_tags = [
     {"name": "Server", "description": "Server endpoints"},
     {"name": "User profiles", "description": "User profile endpoints"},
 ]
+
+if settings.debug:
+    openapi_tags.append(
+        {
+            "name": "Dev",
+            "description": "Local-dev-only tooling, never mounted in production",
+        }
+    )
 
 
 # instantiate the app
@@ -41,6 +50,9 @@ app.add_middleware(
 # wire routers
 app.include_router(root_router)
 app.include_router(user_profile_router)
+
+if settings.debug:
+    app.include_router(dev_router)
 
 # mount static assets
 app.mount("/assets", StaticFiles(directory=ASSETS_DIR), name="assets")
