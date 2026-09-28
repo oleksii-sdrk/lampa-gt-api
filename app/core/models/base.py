@@ -1,7 +1,7 @@
 from datetime import datetime
-from uuid import UUID, uuid7
+from uuid import UUID, uuid4
 
-from sqlalchemy import DateTime, func
+from sqlalchemy import DateTime, func, text
 from sqlalchemy.orm import (
     DeclarativeBase,
     Mapped,
@@ -16,8 +16,8 @@ class Base(DeclarativeBase):
 class UUIDPKMixin:
     id: Mapped[UUID] = mapped_column(
         primary_key=True,
-        default=uuid7,
-        server_default=func.uuidv7(),
+        default=uuid4,
+        server_default=text("gen_random_uuid()"),
     )
 
 
