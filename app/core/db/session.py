@@ -11,7 +11,8 @@ AsyncSessionFactory = async_sessionmaker(engine, expire_on_commit=False)
 
 async def get_db_session() -> AsyncGenerator[AsyncSession]:
     async with AsyncSessionFactory() as session:
-        yield session
+        async with session.begin():
+            yield session
 
 
 type DBSessionDep = Annotated[AsyncSession, Depends(get_db_session)]
