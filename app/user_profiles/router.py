@@ -46,7 +46,7 @@ async def create_current_user_profile(
     user_id: CurrentUserIdDep,
     body: Annotated[UserProfileBaseDTO, Body()],
     service: UserProfileServiceDep,
-) -> UUID:
+) -> UserProfileReadDTO:
     payload = UserProfileCreateDTO(user_id=user_id, **body.model_dump())
 
     return await service.create_one(payload=payload)
@@ -93,7 +93,7 @@ async def update_user_profile(
     user_id: Annotated[UUID, Path()],
     payload: Annotated[UserProfileUpdateDTO, Body()],
     service: UserProfileServiceDep,
-) -> UUID:
+) -> UserProfileReadDTO:
     result = await service.update_one(id=user_id, payload=payload)
 
     if result is None:
@@ -110,7 +110,7 @@ async def update_user_profile(
 async def delete_user_profile(
     user_id: Annotated[UUID, Path()],
     service: UserProfileServiceDep,
-) -> UUID:
+) -> UserProfileReadDTO:
     result = await service.delete_one(id=user_id)
 
     if result is None:

@@ -2,11 +2,8 @@ from typing import Sequence
 from uuid import UUID
 
 from sqlalchemy import select
-from sqlalchemy.exc import IntegrityError
 
-from app.core.db.session import DBSessionDep
 from app.core.repositories.base import AbstractRepository
-from app.user_profiles.exceptions import map_integrity_error
 from app.user_profiles.model import UserProfile
 from app.user_profiles.schemas import UserProfileCreateDTO, UserProfileUpdateDTO
 
@@ -14,8 +11,7 @@ from app.user_profiles.schemas import UserProfileCreateDTO, UserProfileUpdateDTO
 class UserProfileRepository(
     AbstractRepository[UserProfile, UserProfileCreateDTO, UserProfileUpdateDTO]
 ):
-    def __init__(self, db: DBSessionDep):
-        self._db = db
+    entity_name = "User profile"
 
     async def get_many(self, *, limit: int, offset: int) -> Sequence[UserProfile]:
         stmt = (
@@ -24,55 +20,48 @@ class UserProfileRepository(
             .offset(offset)
             .order_by(UserProfile.user_id)
         )
-
-        rows = await self._db.execute(stmt)
-
-        return rows.scalars().all()
+        result = await self._db.execute(stmt)
+        rows = result.scalars().all()
+        return rows
 
     async def get_one(self, *, id: UUID) -> UserProfile | None:
-        return await self._db.get(UserProfile, id)
+        stmt = select(UserProfile).where(UserProfile.user_id == id)
+        result = await self._db.execute(stmt)
+        row = result.scalar_one_or_none()
+        return row
 
-    async def create_one(self, *, payload: UserProfileCreateDTO) -> UUID:
-        profile = UserProfile(**payload.model_dump())
-
-        self._db.add(profile)
-
-        try:
-            await self._db.commit()
-        except IntegrityError as err:
-            await self._db.rollback()
-            raise map_integrity_error(err) from err
-
-        await self._db.refresh(profile)
-        return profile.user_id
+    async def create_one(self, *, payload: UserProfileCreateDTO) -> UserProfile:
+        row = UserProfile(**payload.model_dump())
+        self._db.add(row)
+        await self._flush()
+        await self._db.refresh(row)
+        return row
 
     async def update_one(
         self, *, id: UUID, payload: UserProfileUpdateDTO
-    ) -> UUID | None:
-        profile = await self._db.get(UserProfile, id)
+    ) -> UserProfile | None:
+        stmt = select(UserProfile).where(UserProfile.user_id == id)
+        result = await self._db.execute(stmt)
+        row = result.scalar_one_or_none()
 
-        if profile is None:
+        if row is None:
             return None
 
         for k, v in payload.model_dump(exclude_unset=True).items():
-            setattr(profile, k, v)
+            setattr(row, k, v)
 
-        try:
-            await self._db.commit()
-        except IntegrityError as err:
-            await self._db.rollback()
-            raise map_integrity_error(err) from err
+        await self._flush()
+        await self._db.refresh(row)
+        return row
 
-        await self._db.refresh(profile)
-        return profile.user_id
+    async def delete_one(self, *, id: UUID) -> UserProfile | None:
+        stmt = select(UserProfile).where(UserProfile.user_id == id)
+        result = await self._db.execute(stmt)
+        row = result.scalar_one_or_none()
 
-    async def delete_one(self, *, id: UUID) -> UUID | None:
-        profile = await self._db.get(UserProfile, id)
-
-        if profile is None:
+        if row is None:
             return None
 
-        await self._db.delete(profile)
-        await self._db.commit()
-
-        return profile.user_id
+        await self._db.delete(row)
+        await self._flush()
+        return row

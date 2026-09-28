@@ -42,20 +42,26 @@ class UserProfileService:
         self,
         *,
         payload: UserProfileCreateDTO,
-    ) -> UUID:
-        return await self._repo.create_one(payload=payload)
+    ) -> UserProfileReadDTO:
+        row = await self._repo.create_one(payload=payload)
+
+        return UserProfileReadDTO.model_validate(row)
 
     async def update_one(
         self,
         *,
         id: UUID,
         payload: UserProfileUpdateDTO,
-    ) -> UUID | None:
-        return await self._repo.update_one(id=id, payload=payload)
+    ) -> UserProfileReadDTO | None:
+        row = await self._repo.update_one(id=id, payload=payload)
+
+        return UserProfileReadDTO.model_validate(row) if row else None
 
     async def delete_one(
         self,
         *,
         id: UUID,
-    ) -> UUID | None:
-        return await self._repo.delete_one(id=id)
+    ) -> UserProfileReadDTO | None:
+        row = await self._repo.delete_one(id=id)
+
+        return UserProfileReadDTO.model_validate(row) if row else None
