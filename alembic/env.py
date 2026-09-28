@@ -22,6 +22,7 @@ if config.config_file_name is not None:
 # app.models/__init__.py imports every model module so they all
 # register themselves on Base.metadata before we read it here.
 
+import app.car_listings.model
 import app.cars.model
 import app.manufacturers.model
 import app.user_profiles.model

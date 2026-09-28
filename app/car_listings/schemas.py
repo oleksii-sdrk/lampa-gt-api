@@ -1,0 +1,45 @@
+from datetime import datetime
+from uuid import UUID
+
+from pydantic import PositiveInt
+
+from app.car_listings.model import ListingDealership, ListingStatus
+from app.core.schemas.base import BaseDTO
+
+
+class CarListingCoreDTO(BaseDTO):
+    dealership: ListingDealership
+    status: ListingStatus
+    estimate_days: int | None = None
+    price: PositiveInt
+    price_in_brands_central: PositiveInt | None = None
+    is_new: bool = False
+    last_seen_at: datetime
+    synced_at: datetime
+
+
+class CarListingBaseDTO(CarListingCoreDTO):
+    car_id: UUID
+
+
+class CarListingCreateDTO(CarListingBaseDTO):
+    pass
+
+
+class CarListingReadDTO(CarListingBaseDTO):
+    pass
+
+
+class CarListingPublicDTO(CarListingCoreDTO):
+    pass
+
+
+class CarListingUpdateDTO(BaseDTO):
+    dealership: ListingDealership | None = None
+    status: ListingStatus | None = None
+    estimate_days: int | None = None
+    price: PositiveInt | None = None
+    price_in_brands_central: PositiveInt | None = None
+    is_new: bool | None = None
+    last_seen_at: datetime | None = None
+    synced_at: datetime | None = None

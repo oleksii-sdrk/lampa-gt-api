@@ -1,0 +1,82 @@
+from typing import Sequence
+from uuid import UUID
+
+from sqlalchemy import select
+from sqlalchemy.orm import joinedload, selectinload
+
+from app.car_listings.model import CarListing
+from app.car_listings.schemas import CarListingCreateDTO, CarListingUpdateDTO
+from app.core.repositories.base import AbstractRepository
+
+
+class CarListingRepository(
+    AbstractRepository[CarListing, CarListingCreateDTO, CarListingUpdateDTO]
+):
+    entity_name = "Car listing"
+
+    async def get_many(self, *, limit: int, offset: int) -> Sequence[CarListing]:
+        stmt = (
+            select(CarListing)
+            .options(selectinload(CarListing.car))
+            .limit(limit)
+            .offset(offset)
+            .order_by(CarListing.synced_at.desc())
+        )
+        result = await self._db.execute(stmt)
+        rows = result.scalars().all()
+        return rows
+
+    async def get_one(self, *, id: UUID) -> CarListing | None:
+        stmt = (
+            select(CarListing)
+            .options(joinedload(CarListing.car))
+            .where(CarListing.car_id == id)
+        )
+        result = await self._db.execute(stmt)
+        row = result.scalar_one_or_none()
+        return row
+
+    async def create_one(self, *, payload: CarListingCreateDTO) -> CarListing:
+        row = CarListing(**payload.model_dump())
+        self._db.add(row)
+        await self._flush()
+        await self._db.refresh(row)
+        await self._db.refresh(row, attribute_names=["car"])
+        return row
+
+    async def update_one(
+        self, *, id: UUID, payload: CarListingUpdateDTO
+    ) -> CarListing | None:
+        stmt = (
+            select(CarListing)
+            .options(joinedload(CarListing.car))
+            .where(CarListing.car_id == id)
+        )
+        result = await self._db.execute(stmt)
+        row = result.scalar_one_or_none()
+
+        if row is None:
+            return None
+
+        for k, v in payload.model_dump(exclude_unset=True).items():
+            setattr(row, k, v)
+
+        await self._flush()
+        await self._db.refresh(row)
+        return row
+
+    async def delete_one(self, *, id: UUID) -> CarListing | None:
+        stmt = (
+            select(CarListing)
+            .options(joinedload(CarListing.car))
+            .where(CarListing.car_id == id)
+        )
+        result = await self._db.execute(stmt)
+        row = result.scalar_one_or_none()
+
+        if row is None:
+            return None
+
+        await self._db.delete(row)
+        await self._flush()
+        return row

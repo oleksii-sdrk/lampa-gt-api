@@ -8,6 +8,7 @@ from fastapi.staticfiles import StaticFiles
 ASSETS_DIR = Path(__file__).resolve().parent / "assets"
 
 
+from app.car_listings.router import car_listing_router
 from app.cars.router import car_router
 from app.core.config import settings
 from app.core.exceptions import AppError
@@ -21,6 +22,7 @@ openapi_tags = [
     {"name": "User profiles", "description": "User profile endpoints"},
     {"name": "Manufacturers", "description": "Manufacturer endpoints"},
     {"name": "Cars", "description": "Car endpoints"},
+    {"name": "Car listings", "description": "Car listing endpoints"},
 ]
 
 if settings.debug:
@@ -56,6 +58,7 @@ app.include_router(root_router)
 app.include_router(user_profile_router)
 app.include_router(manufacturer_router)
 app.include_router(car_router)
+app.include_router(car_listing_router)
 
 if settings.debug:
     app.include_router(dev_router)
