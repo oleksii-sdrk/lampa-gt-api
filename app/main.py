@@ -8,15 +8,19 @@ from fastapi.staticfiles import StaticFiles
 ASSETS_DIR = Path(__file__).resolve().parent / "assets"
 
 
+from app.cars.router import car_router
 from app.core.config import settings
 from app.core.exceptions import AppError
 from app.core.routers.dev import dev_router
 from app.core.routers.root import root_router
+from app.manufacturers.router import manufacturer_router
 from app.user_profiles.router import user_profile_router
 
 openapi_tags = [
     {"name": "Server", "description": "Server endpoints"},
     {"name": "User profiles", "description": "User profile endpoints"},
+    {"name": "Manufacturers", "description": "Manufacturer endpoints"},
+    {"name": "Cars", "description": "Car endpoints"},
 ]
 
 if settings.debug:
@@ -50,6 +54,8 @@ app.add_middleware(
 # wire routers
 app.include_router(root_router)
 app.include_router(user_profile_router)
+app.include_router(manufacturer_router)
+app.include_router(car_router)
 
 if settings.debug:
     app.include_router(dev_router)
