@@ -10,6 +10,8 @@ class Settings(BaseSettings):
         extra="ignore",
     )
 
+    root_path: str = ""
+
     cron_secret: str
 
     database_url: str

@@ -45,6 +45,7 @@ app = FastAPI(
     version="0.1.0",
     contact={"name": "Oleksii S", "email": "oleksii.fsdev@gmail.com"},
     openapi_tags=openapi_tags,
+    root_path=settings.root_path,
 )
 
 # wire required middlewares
