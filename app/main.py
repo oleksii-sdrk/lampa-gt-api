@@ -1,3 +1,4 @@
+import logging
 from pathlib import Path
 
 from fastapi import FastAPI, Request
@@ -6,6 +7,7 @@ from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 
 ASSETS_DIR = Path(__file__).resolve().parent / "assets"
+logger = logging.getLogger(__name__)
 
 
 from app.car_listings.router import car_listing_router
@@ -70,4 +72,9 @@ app.mount("/assets", StaticFiles(directory=ASSETS_DIR), name="assets")
 # exception handlers
 @app.exception_handler(AppError)
 async def app_error_handler(_: Request, exc: AppError) -> JSONResponse:
+    # Handled exceptions never reach the server's own error log, so 5xx ones
+    # (e.g. an upstream failure during a sync job) would otherwise leave no
+    # trace beyond the response body.
+    if exc.status_code >= 500:
+        logger.error("%s: %s", type(exc).__name__, exc.detail, exc_info=exc)
     return JSONResponse(status_code=exc.status_code, content={"detail": exc.detail})
