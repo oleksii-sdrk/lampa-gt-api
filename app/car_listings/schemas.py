@@ -1,7 +1,7 @@
 from datetime import datetime
 from uuid import UUID
 
-from pydantic import PositiveInt
+from pydantic import NonNegativeInt, PositiveInt
 
 from app.car_listings.model import ListingDealership, ListingStatus
 from app.core.schemas.base import BaseDTO
@@ -12,7 +12,7 @@ class CarListingCoreDTO(BaseDTO):
     status: ListingStatus
     estimate_days: int | None = None
     price: PositiveInt
-    price_in_brands_central: PositiveInt | None = None
+    price_in_brands_central: NonNegativeInt | None = None
     is_new: bool = False
     last_seen_at: datetime
     synced_at: datetime
@@ -39,7 +39,7 @@ class CarListingUpdateDTO(BaseDTO):
     status: ListingStatus | None = None
     estimate_days: int | None = None
     price: PositiveInt | None = None
-    price_in_brands_central: PositiveInt | None = None
+    price_in_brands_central: NonNegativeInt | None = None
     is_new: bool | None = None
     last_seen_at: datetime | None = None
     synced_at: datetime | None = None

@@ -1,6 +1,6 @@
 from uuid import UUID
 
-from pydantic import PositiveFloat, PositiveInt
+from pydantic import NonNegativeInt, PositiveFloat, PositiveInt
 
 from app.cars.model import Aspiration, CarGroup, DriveTrain
 from app.core.schemas.base import BaseDTO, IDMixin, NonEmptyString, TimestampMixin
@@ -25,7 +25,7 @@ class CarCoreDTO(BaseDTO):
     length: PositiveFloat | None = None
     width: PositiveFloat | None = None
     height: PositiveFloat | None = None
-    price: PositiveInt | None = None
+    price: NonNegativeInt | None = None
 
 
 class CarBaseDTO(CarCoreDTO):
@@ -65,4 +65,4 @@ class CarUpdateDTO(BaseDTO):
     length: PositiveFloat | None = None
     width: PositiveFloat | None = None
     height: PositiveFloat | None = None
-    price: PositiveInt | None = None
+    price: NonNegativeInt | None = None
