@@ -1,4 +1,3 @@
-from decimal import Decimal
 from enum import StrEnum
 from typing import TYPE_CHECKING
 from uuid import UUID
@@ -42,6 +41,11 @@ class Aspiration(StrEnum):
 
 class Car(TimestampMixin, UUIDPKMixin, Base):
     __tablename__ = "cars"
+    __table_args__ = (
+        sa.CheckConstraint(
+            "char_length(description) > 0", name="ck_cars_description_not_empty"
+        ),
+    )
 
     manufacturer_id: Mapped[UUID] = mapped_column(
         sa.ForeignKey(
@@ -64,17 +68,18 @@ class Car(TimestampMixin, UUIDPKMixin, Base):
 
     external_id: Mapped[int] = mapped_column(unique=True)
     model: Mapped[str]
-    tagline: Mapped[str] = mapped_column(default="")
+    tagline: Mapped[str] = mapped_column(default="", server_default="")
     thumbnail_url: Mapped[str]
     details_url: Mapped[str]
     description: Mapped[str] = mapped_column(sa.Text())
     country: Mapped[str] = mapped_column(
         name="country",
         index=True,
+        server_default="unknown",
     )
-    pp: Mapped[Decimal | None] = mapped_column(sa.Numeric(10, 2))
-    engines: Mapped[int] = mapped_column(default=1)
-    displacement: Mapped[Decimal | None] = mapped_column(sa.Numeric(10, 2))
+    pp: Mapped[float | None] = mapped_column(sa.Double)
+    engines: Mapped[int] = mapped_column(default=1, server_default=sa.text("1"))
+    displacement: Mapped[int | None]
     max_power: Mapped[str | None]
     max_torque: Mapped[str | None]
     group: Mapped[CarGroup | None] = mapped_column(
@@ -105,8 +110,8 @@ class Car(TimestampMixin, UUIDPKMixin, Base):
         index=True,
     )
 
-    weight: Mapped[Decimal | None] = mapped_column(sa.Numeric(10, 2))
-    length: Mapped[Decimal | None] = mapped_column(sa.Numeric(10, 2))
-    width: Mapped[Decimal | None] = mapped_column(sa.Numeric(10, 2))
-    height: Mapped[Decimal | None] = mapped_column(sa.Numeric(10, 2))
+    weight: Mapped[int | None]
+    length: Mapped[int | None]
+    width: Mapped[int | None]
+    height: Mapped[int | None]
     price: Mapped[int | None]

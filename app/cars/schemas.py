@@ -1,6 +1,6 @@
 from uuid import UUID
 
-from pydantic import NonNegativeInt, PositiveFloat, PositiveInt
+from pydantic import NonNegativeFloat, NonNegativeInt, PositiveInt
 
 from app.cars.model import Aspiration, CarGroup, DriveTrain
 from app.core.schemas.base import BaseDTO, IDMixin, NonEmptyString, TimestampMixin
@@ -14,17 +14,17 @@ class CarCoreDTO(BaseDTO):
     description: NonEmptyString
     country: NonEmptyString
     engines: PositiveInt
-    pp: PositiveFloat | None = None
-    displacement: PositiveFloat | None = None
+    pp: NonNegativeFloat | None = None
+    displacement: NonNegativeInt | None = None
     max_power: NonEmptyString | None = None
     max_torque: NonEmptyString | None = None
     group: CarGroup | None = None
     drivetrain: DriveTrain | None = None
     aspiration: Aspiration | None = None
-    weight: PositiveFloat | None = None
-    length: PositiveFloat | None = None
-    width: PositiveFloat | None = None
-    height: PositiveFloat | None = None
+    weight: NonNegativeInt | None = None
+    length: NonNegativeInt | None = None
+    width: NonNegativeInt | None = None
+    height: NonNegativeInt | None = None
     price: NonNegativeInt | None = None
 
 
@@ -53,16 +53,16 @@ class CarUpdateDTO(BaseDTO):
     details_url: NonEmptyString | None = None
     description: NonEmptyString | None = None
     country: NonEmptyString | None = None
-    pp: PositiveFloat | None = None
+    pp: NonNegativeFloat | None = None
     engines: PositiveInt | None = None
-    displacement: PositiveFloat | None = None
+    displacement: NonNegativeInt | None = None
     max_power: NonEmptyString | None = None
     max_torque: NonEmptyString | None = None
     group: CarGroup | None = None
     drivetrain: DriveTrain | None = None
     aspiration: Aspiration | None = None
-    weight: PositiveFloat | None = None
-    length: PositiveFloat | None = None
-    width: PositiveFloat | None = None
-    height: PositiveFloat | None = None
+    weight: NonNegativeInt | None = None
+    length: NonNegativeInt | None = None
+    width: NonNegativeInt | None = None
+    height: NonNegativeInt | None = None
     price: NonNegativeInt | None = None
