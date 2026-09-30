@@ -4,7 +4,7 @@ from app.auth.cron import get_cron_secret
 from app.core.config import settings
 from app.jobs.dependencies import CatalogSyncServiceDep, ListingsSyncServiceDep
 from app.jobs.lock import lock_content_sync
-from app.jobs.sync.catalog.schemas import CarSyncStatsDTO
+from app.jobs.sync.catalog.schemas import CatalogSyncStatsDTO
 from app.jobs.sync.listings.schemas import ListingsSyncStatsDTO
 
 dependencies = [Depends(lock_content_sync)]
@@ -20,7 +20,7 @@ job_router = APIRouter(
 
 
 @job_router.get("/catalog-sync", status_code=status.HTTP_200_OK)
-async def run_catalog_sync(service: CatalogSyncServiceDep) -> CarSyncStatsDTO:
+async def run_catalog_sync(service: CatalogSyncServiceDep) -> CatalogSyncStatsDTO:
     return await service.run()
 
 

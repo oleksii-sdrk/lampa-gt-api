@@ -4,6 +4,7 @@ from pydantic import (
     Field,
     NonNegativeFloat,
     NonNegativeInt,
+    PositiveFloat,
     PositiveInt,
     ValidationInfo,
     field_validator,
@@ -11,7 +12,7 @@ from pydantic import (
 )
 
 from app.cars.model import Aspiration, CarGroup, DriveTrain
-from app.core.schemas.base import NonEmptyString
+from app.core.schemas.base import NonBlankString, NonEmptyString
 from app.jobs.sync.catalog.spec_parse import (
     ParseSpecError,
     map_aspiration,
@@ -27,6 +28,7 @@ from app.jobs.sync.catalog.spec_parse import (
     parse_width,
 )
 from app.jobs.sync.catalog.urls import GTUrlIdError, parse_numeric_id
+from app.track_layouts.schemas import TrackLayoutCoreDTO
 
 # --- Raw wire shapes -------------------------------------------------------
 # GT7 never validated these at all (catalog chunks are eval'd JS, no runtime
@@ -73,6 +75,34 @@ class RawCountryDTO(BaseModel):
 
     id: str
     name: str
+
+
+class RawTrackMetricDTO(BaseModel):
+    """A record of the de tracks chunk -- only the numbers, which are metric
+    there (the gb chunk has them in miles). Strict on purpose: a value that is
+    missing, non-numeric or out of range means the chunk changed shape."""
+
+    model_config = ConfigDict(populate_by_name=True, extra="ignore")
+
+    id: NonBlankString
+    base_id: NonBlankString = Field(alias="baseId")
+    corner_count: PositiveInt = Field(alias="cornerCount")
+    length_m: PositiveInt = Field(alias="length_v")
+    straight_m: PositiveFloat = Field(alias="straight_v")
+    # Flat tracks really report 0.
+    elevation_gap_m: NonNegativeFloat = Field(alias="elevationGap_v")
+
+
+class RawTrackNamesDTO(BaseModel):
+    """A record of the gb tracks chunk -- only the text (English)."""
+
+    model_config = ConfigDict(populate_by_name=True, extra="ignore")
+
+    id: NonBlankString
+    base_id: NonBlankString = Field(alias="baseId")
+    name_base: NonBlankString = Field(alias="nameBase")
+    name_long: NonBlankString = Field(alias="nameLong")
+    country_name: NonBlankString = Field(alias="countryName")
 
 
 # --- Mapping-stage shapes ---------------------------------------------------
@@ -266,7 +296,16 @@ class CatalogCarSpecDTO(BaseModel):
         return data
 
 
-class CarSyncStatsDTO(BaseModel):
+class CatalogTrackLayoutDTO(TrackLayoutCoreDTO):
+    """A layout ready to be stored, except for the parent track's UUID, which
+    is only known once the tracks are upserted (same idea as
+    CatalogCarSpecDTO)."""
+
+    external_id: NonBlankString
+    track_external_id: NonBlankString
+
+
+class CatalogSyncStatsDTO(BaseModel):
     locale: str
     brands_upserted: int
     cars_upserted: int
@@ -276,3 +315,8 @@ class CarSyncStatsDTO(BaseModel):
     rejected_car_ids: list[str]
     missing_country_ids: list[str]
     parse_errors: list[MapParseError]
+    tracks_upserted: int
+    layouts_upserted: int
+    # Layouts whose name couldn't be split off the track name and so is the
+    # full `nameLong` -- worth fixing by hand (or by a naming override).
+    partially_parsed_layout_ids: list[str]

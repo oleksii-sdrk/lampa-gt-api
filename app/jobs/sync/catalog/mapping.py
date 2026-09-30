@@ -6,12 +6,20 @@ from app.jobs.exceptions import UpstreamError
 from app.jobs.sync.catalog.country_slug import to_country_slug
 from app.jobs.sync.catalog.schemas import (
     CatalogCarSpecDTO,
+    CatalogTrackLayoutDTO,
     MapParseError,
     RawCarDTO,
     RawCountryDTO,
     RawDescriptionDTO,
+    RawTrackMetricDTO,
+    RawTrackNamesDTO,
     RawTunerDTO,
 )
+from app.jobs.sync.catalog.track_country_slug import (
+    UnknownTrackCountryError,
+    to_track_country_slug,
+)
+from app.jobs.sync.catalog.track_naming import derive_layout_name, derive_track_name
 from app.jobs.sync.catalog.urls import (
     GTUrlIdError,
     build_details_url,
@@ -19,7 +27,11 @@ from app.jobs.sync.catalog.urls import (
     build_thumbnail_url,
     parse_numeric_id,
 )
+from app.jobs.upstream import summarize_validation_error
 from app.manufacturers.schemas import ManufacturerCreateDTO
+from app.tracks.schemas import TrackCreateDTO
+
+_MAX_REPORTED_TRACK_ERRORS = 20
 
 
 @dataclass
@@ -132,4 +144,126 @@ def map_cars(
         missing_country_ids=sorted(missing_country_ids),
         unknown_country_count=unknown_country_count,
         parse_errors=parse_errors,
+    )
+
+
+@dataclass
+class MapTracksResult:
+    tracks: list[TrackCreateDTO]
+    layouts: list[CatalogTrackLayoutDTO]
+    partially_parsed_layout_ids: list[str]
+
+
+def _describe_id_mismatch(label: str, ids: set[str]) -> str:
+    return f"{label}: {', '.join(sorted(ids))}"
+
+
+def map_tracks(
+    *,
+    track_id_list: list[str],
+    metrics_by_id: dict[str, RawTrackMetricDTO],
+    names_by_id: dict[str, RawTrackNamesDTO],
+    thumbnail_urls_by_base_id: dict[str, str],
+) -> MapTracksResult:
+    """Unlike map_cars, nothing is skipped or degraded to a fallback: any
+    inconsistency in the tracklist data raises, so a broken parser shows up in
+    the logs instead of as quietly wrong rows."""
+    errors: list[str] = []
+
+    listed = set(track_id_list)
+    if len(listed) != len(track_id_list):
+        errors.append("duplicate ids in the track id list")
+    for label, ids in (
+        ("in id list but not in the de chunk", listed - metrics_by_id.keys()),
+        ("in id list but not in the gb chunk", listed - names_by_id.keys()),
+        ("in the de chunk but not in id list", metrics_by_id.keys() - listed),
+        ("in the gb chunk but not in id list", names_by_id.keys() - listed),
+    ):
+        if ids:
+            errors.append(_describe_id_mismatch(label, set(ids)))
+    if errors:
+        raise UpstreamError(f"Invalid tracklist catalog: {'; '.join(errors)}")
+
+    names_by_base_id: dict[str, list[RawTrackNamesDTO]] = {}
+    for track_id in track_id_list:
+        metric, names = metrics_by_id[track_id], names_by_id[track_id]
+        if metric.base_id != names.base_id:
+            errors.append(
+                f"{track_id}: baseId differs between chunks "
+                f"({metric.base_id!r} vs {names.base_id!r})"
+            )
+            continue
+        names_by_base_id.setdefault(names.base_id, []).append(names)
+
+    tracks: list[TrackCreateDTO] = []
+    track_name_by_base_id: dict[str, str] = {}
+    for base_id, group in names_by_base_id.items():
+        if (
+            len({n.name_base for n in group}) > 1
+            or len({n.country_name for n in group}) > 1
+        ):
+            errors.append(f"{base_id}: layouts disagree on nameBase or countryName")
+            continue
+
+        thumbnail_url = thumbnail_urls_by_base_id.get(base_id)
+        if thumbnail_url is None:
+            errors.append(f"{base_id}: no thumbnail in the site bundle")
+            continue
+
+        try:
+            track_name = derive_track_name(base_id, group[0].name_base)
+            tracks.append(
+                TrackCreateDTO(
+                    external_id=base_id,
+                    name=track_name,
+                    country=to_track_country_slug(group[0].country_name),
+                    thumbnail_url=thumbnail_url,
+                )
+            )
+            track_name_by_base_id[base_id] = track_name
+        except UnknownTrackCountryError as err:
+            errors.append(f"{base_id}: {err}")
+        except ValidationError as err:
+            errors.append(f"{base_id}: {summarize_validation_error(err)}")
+
+    layouts: list[CatalogTrackLayoutDTO] = []
+    partially_parsed_layout_ids: list[str] = []
+    for track_id in track_id_list:
+        metric, names = metrics_by_id[track_id], names_by_id[track_id]
+        parent_name = track_name_by_base_id.get(names.base_id)
+        if parent_name is None:
+            continue  # its track already failed above
+
+        layout_name = derive_layout_name(
+            base_id=names.base_id, track_name=parent_name, name_long=names.name_long
+        )
+        if not layout_name.fully_parsed:
+            partially_parsed_layout_ids.append(track_id)
+
+        try:
+            layouts.append(
+                CatalogTrackLayoutDTO(
+                    external_id=track_id,
+                    track_external_id=names.base_id,
+                    name=layout_name.name,
+                    full_name=names.name_long,
+                    length_m=metric.length_m,
+                    straight_m=metric.straight_m,
+                    elevation_gap_m=metric.elevation_gap_m,
+                    corner_count=metric.corner_count,
+                )
+            )
+        except ValidationError as err:
+            errors.append(f"{track_id}: {summarize_validation_error(err)}")
+
+    if errors:
+        shown = errors[:_MAX_REPORTED_TRACK_ERRORS]
+        more = len(errors) - len(shown)
+        suffix = f" (+{more} more)" if more else ""
+        raise UpstreamError(f"Invalid tracklist catalog: {'; '.join(shown)}{suffix}")
+
+    return MapTracksResult(
+        tracks=tracks,
+        layouts=layouts,
+        partially_parsed_layout_ids=partially_parsed_layout_ids,
     )
