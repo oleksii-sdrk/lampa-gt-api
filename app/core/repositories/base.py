@@ -1,6 +1,8 @@
 from abc import ABC, abstractmethod
-from typing import ClassVar, Generic, Sequence, TypeVar
+from typing import Generic, Sequence, TypeVar
 from uuid import UUID
+
+from sqlalchemy import ColumnElement
 
 from app.core.db.session import DBSessionDep
 from app.core.exceptions import map_db_error
@@ -28,7 +30,13 @@ class AbstractRepository(ABC, Generic[ModelT, CreateDTOT, UpdateDTOT]):
             raise mapped from err
 
     @abstractmethod
-    async def get_many(self, *, limit: int, offset: int) -> Sequence[ModelT]: ...
+    async def get_many(
+        self,
+        *,
+        limit: int | None = None,
+        offset: int = 0,
+        filters: Sequence[ColumnElement[bool]] = (),
+    ) -> Sequence[ModelT]: ...
 
     @abstractmethod
     async def get_one(self, *, id: UUID) -> ModelT | None: ...

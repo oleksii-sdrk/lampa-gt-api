@@ -1,7 +1,7 @@
 from typing import Sequence
 from uuid import UUID
 
-from sqlalchemy import select
+from sqlalchemy import ColumnElement, select
 from sqlalchemy.orm import joinedload, selectinload
 
 from app.cars.model import Car
@@ -12,10 +12,17 @@ from app.core.repositories.base import AbstractRepository
 class CarRepository(AbstractRepository[Car, CarCreateDTO, CarUpdateDTO]):
     entity_name = "Car"
 
-    async def get_many(self, *, limit: int, offset: int) -> Sequence[Car]:
+    async def get_many(
+        self,
+        *,
+        limit: int | None = None,
+        offset: int = 0,
+        filters: Sequence[ColumnElement[bool]] = (),
+    ) -> Sequence[Car]:
         stmt = (
             select(Car)
             .options(selectinload(Car.manufacturer))
+            .where(*filters)
             .limit(limit)
             .offset(offset)
             .order_by(Car.created_at)

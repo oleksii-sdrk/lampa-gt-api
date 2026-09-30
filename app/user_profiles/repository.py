@@ -1,7 +1,7 @@
 from typing import Sequence
 from uuid import UUID
 
-from sqlalchemy import select
+from sqlalchemy import ColumnElement, select
 
 from app.core.repositories.base import AbstractRepository
 from app.user_profiles.model import UserProfile
@@ -13,9 +13,16 @@ class UserProfileRepository(
 ):
     entity_name = "User profile"
 
-    async def get_many(self, *, limit: int, offset: int) -> Sequence[UserProfile]:
+    async def get_many(
+        self,
+        *,
+        limit: int | None = None,
+        offset: int = 0,
+        filters: Sequence[ColumnElement[bool]] = (),
+    ) -> Sequence[UserProfile]:
         stmt = (
             select(UserProfile)
+            .where(*filters)
             .limit(limit)
             .offset(offset)
             .order_by(UserProfile.user_id)
