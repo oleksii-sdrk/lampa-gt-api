@@ -12,11 +12,14 @@ import json5
 # the trailing `export{...}`, turn template literals into JSON strings, then
 # parse the result as JSON5 (unquoted keys, trailing commas). The one
 # supported expression is a trailing `.split("<sep>")` on a string.
+# Object keys made only of digits (`{101516:{...}}`, a GT7 track id that
+# happens to look numeric) are valid JS but not JSON5, so they get quoted too.
 _EXPORT_TAIL_RE = re.compile(r"export\s*\{.*?\}\s*;?\s*\Z", re.DOTALL)
 _ASSIGNMENT_RE = re.compile(
     r"\A(?:const|let|var)\s+[A-Za-z_$][\w$]*\s*=\s*(.+?)\s*;?\s*\Z", re.DOTALL
 )
 _SPLIT_SUFFIX_RE = re.compile(r"\.split\(\s*(\"(?:[^\"\\]|\\.)*\")\s*\)\Z", re.DOTALL)
+_BARE_INT_KEY_RE = re.compile(r"\d+(?=\s*:)")
 _SIMPLE_ESCAPES = {"n": "\n", "r": "\r", "t": "\t", "b": "\b", "f": "\f", "v": "\v"}
 
 
@@ -65,6 +68,9 @@ def _read_escape(src: str, i: int) -> tuple[str, int]:
 def _template_literals_to_json(src: str) -> str:
     out: list[str] = []
     i, n = 0, len(src)
+    # Last non-whitespace char emitted: tells a key position (after `{` or
+    # `,`) apart from a number value.
+    last_significant = ""
 
     while i < n:
         ch = src[i]
@@ -74,6 +80,7 @@ def _template_literals_to_json(src: str) -> str:
             while j < n and src[j] != ch:
                 j += 2 if src[j] == "\\" else 1
             out.append(src[i : j + 1])
+            last_significant = ch
             i = j + 1
         elif ch == "`":
             chars: list[str] = []
@@ -90,9 +97,22 @@ def _template_literals_to_json(src: str) -> str:
             if j >= n:
                 raise JSLiteralParseError("Unterminated template literal")
             out.append(json.dumps("".join(chars), ensure_ascii=False))
+            last_significant = '"'
             i = j + 1
+        elif "0" <= ch <= "9" and last_significant in ("{", ","):
+            key = _BARE_INT_KEY_RE.match(src, i)
+            if key:
+                out.append(json.dumps(key.group()))
+                last_significant = '"'
+                i = key.end()
+            else:
+                out.append(ch)
+                last_significant = ch
+                i += 1
         else:
             out.append(ch)
+            if not ch.isspace():
+                last_significant = ch
             i += 1
 
     return "".join(out)
