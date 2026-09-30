@@ -1,7 +1,7 @@
 from typing import Sequence
 from uuid import UUID
 
-from sqlalchemy import ColumnElement, select
+from sqlalchemy import ColumnElement, select, update
 from sqlalchemy.orm import joinedload, selectinload
 
 from app.car_listings.model import CarListing
@@ -87,3 +87,35 @@ class CarListingRepository(
         await self._db.delete(row)
         await self._flush()
         return row
+
+    async def upsert_many(self, *, payload: Sequence[CarListingCreateDTO]) -> None:
+        result = await self._db.execute(
+            select(CarListing).where(
+                CarListing.car_id.in_([item.car_id for item in payload])
+            )
+        )
+        rows = {row.car_id: row for row in result.scalars()}
+
+        for item in payload:
+            row = rows.get(item.car_id)
+            if row is None:
+                row = rows[item.car_id] = CarListing(**item.model_dump())
+                self._db.add(row)
+                continue
+
+            data = item.model_dump(exclude={"car_id", "price_in_brands_central"})
+            for k, v in data.items():
+                setattr(row, k, v)
+
+        await self._flush()
+
+    async def update_many(
+        self, *, ids: Sequence[UUID], payload: CarListingUpdateDTO
+    ) -> None:
+        stmt = (
+            update(CarListing)
+            .where(CarListing.car_id.in_(ids))
+            .values(**payload.model_dump(exclude_unset=True))
+        )
+        await self._db.execute(stmt)
+        await self._flush()

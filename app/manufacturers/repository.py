@@ -90,3 +90,26 @@ class ManufacturerRepository(
         await self._db.delete(row)
         await self._flush()
         return row
+
+    async def upsert_many(
+        self, *, payload: Sequence[ManufacturerCreateDTO]
+    ) -> Sequence[Manufacturer]:
+        result = await self._db.execute(
+            select(Manufacturer).where(
+                Manufacturer.external_id.in_([item.external_id for item in payload])
+            )
+        )
+        rows = {row.external_id: row for row in result.scalars()}
+
+        for item in payload:
+            row = rows.get(item.external_id)
+            if row is None:
+                row = rows[item.external_id] = Manufacturer(**item.model_dump())
+                self._db.add(row)
+                continue
+
+            for k, v in item.model_dump(exclude={"external_id"}).items():
+                setattr(row, k, v)
+
+        await self._flush()
+        return list(rows.values())
