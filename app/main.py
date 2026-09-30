@@ -1,12 +1,9 @@
 import logging
-from pathlib import Path
 
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
-from fastapi.staticfiles import StaticFiles
 
-ASSETS_DIR = Path(__file__).resolve().parent / "assets"
 logger = logging.getLogger(__name__)
 
 
@@ -68,9 +65,6 @@ app.include_router(job_router)
 
 if settings.debug:
     app.include_router(dev_router)
-
-# mount static assets
-app.mount("/assets", StaticFiles(directory=ASSETS_DIR), name="assets")
 
 
 # exception handlers
