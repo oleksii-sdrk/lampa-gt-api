@@ -16,6 +16,7 @@ from app.core.config import settings
 from app.core.exceptions import AppError
 from app.core.routers.dev import dev_router
 from app.core.routers.root import root_router
+from app.jobs.router import job_router
 from app.manufacturers.router import manufacturer_router
 from app.user_profiles.router import user_profile_router
 
@@ -25,6 +26,7 @@ openapi_tags = [
     {"name": "Manufacturers", "description": "Manufacturer endpoints"},
     {"name": "Cars", "description": "Car endpoints"},
     {"name": "Car listings", "description": "Car listing endpoints"},
+    {"name": "Jobs", "description": "Cron-triggered sync jobs"},
 ]
 
 if settings.debug:
@@ -61,6 +63,7 @@ app.include_router(user_profile_router)
 app.include_router(manufacturer_router)
 app.include_router(car_router)
 app.include_router(car_listing_router)
+app.include_router(job_router)
 
 if settings.debug:
     app.include_router(dev_router)
