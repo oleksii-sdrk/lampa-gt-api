@@ -25,6 +25,8 @@ if config.config_file_name is not None:
 import app.car_listings.model
 import app.cars.model
 import app.manufacturers.model
+import app.track_layouts.model
+import app.tracks.model
 import app.user_profiles.model
 
 target_metadata = Base.metadata

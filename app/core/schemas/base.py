@@ -19,3 +19,7 @@ class TimestampMixin(BaseModel):
 
 
 type NonEmptyString = Annotated[str, StringConstraints(min_length=1)]
+
+type NonBlankString = Annotated[
+    str, StringConstraints(strip_whitespace=True, min_length=1)
+]
