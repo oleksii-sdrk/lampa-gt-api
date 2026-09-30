@@ -10,6 +10,8 @@ class Settings(BaseSettings):
         extra="ignore",
     )
 
+    cron_secret: str
+
     database_url: str
 
     supabase_url: str
