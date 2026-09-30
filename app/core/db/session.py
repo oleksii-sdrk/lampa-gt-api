@@ -16,3 +16,13 @@ async def get_db_session() -> AsyncGenerator[AsyncSession]:
 
 
 type DBSessionDep = Annotated[AsyncSession, Depends(get_db_session)]
+
+# Same session, but the commit (the exit of `session.begin()`) runs right after
+# the endpoint returns and *before* the response is sent, so a failed commit
+# reaches the caller as a 500 instead of a 200 whose data was never written.
+# With the default request scope FastAPI runs that exit after the response has
+# already gone out. Use it for endpoints whose success status must mean
+# "committed" (cron jobs); dependencies sharing the session must use it too.
+type DBSessionBeforeResponseDep = Annotated[
+    AsyncSession, Depends(get_db_session, scope="function")
+]
