@@ -2,9 +2,11 @@ from typing import TYPE_CHECKING
 from uuid import UUID
 
 import sqlalchemy as sa
+from sqlalchemy.dialects import postgresql as pg
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.core.models.base import Base, TimestampMixin, UUIDPKMixin
+from app.track_layouts.enums import TimeAtStart
 
 if TYPE_CHECKING:
     from app.tracks.model import Track
@@ -28,30 +30,36 @@ class TrackLayout(TimestampMixin, UUIDPKMixin, Base):
         sa.CheckConstraint(
             "straight_m > 0", name="ck_track_layouts_straight_m_positive"
         ),
-        # Flat tracks (9 of 121 at the time of writing) really do report 0.
         sa.CheckConstraint(
             "elevation_gap_m >= 0", name="ck_track_layouts_elevation_gap_m_not_negative"
         ),
         sa.CheckConstraint(
             "corner_count > 0", name="ck_track_layouts_corner_count_positive"
         ),
+        sa.CheckConstraint(
+            "time_at_start <@ ARRAY["
+            + ", ".join(f"'{m.value}'" for m in TimeAtStart)
+            + "]::text[]",
+            name="ck_track_layouts_time_at_start_valid",
+        ),
     )
 
-    # Deleting a track deletes its layouts; deleting a layout leaves the track.
     track_id: Mapped[UUID] = mapped_column(
         sa.ForeignKey("tracks.id", ondelete="CASCADE"),
         index=True,
     )
     track: Mapped["Track"] = relationship(back_populates="layouts", lazy="raise")
-
-    # GT7's layout id, a 6-char hex string.
     external_id: Mapped[str] = mapped_column(unique=True)
-    # Short display name, derived from full_name on first insert and free to be
-    # edited by hand afterwards -- a sync never overwrites it.
     name: Mapped[str]
-    # GT7's `nameLong` as published.
     full_name: Mapped[str]
     length_m: Mapped[int]
     straight_m: Mapped[float] = mapped_column(sa.Double)
     elevation_gap_m: Mapped[float] = mapped_column(sa.Double)
     corner_count: Mapped[int]
+    has_rain: Mapped[bool] = mapped_column(server_default=sa.false())
+    has_night: Mapped[bool] = mapped_column(server_default=sa.false())
+    weather_slot_duration: Mapped[int] = mapped_column(server_default=sa.text("0"))
+    time_at_start: Mapped[list[str]] = mapped_column(
+        pg.ARRAY(sa.Text),
+        server_default=sa.text("'{}'"),
+    )

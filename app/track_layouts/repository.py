@@ -105,7 +105,16 @@ class TrackLayoutRepository(
 
             # name may have been edited by hand after the first insert -- a sync
             # only ever sets it on a new row.
-            for k, v in item.model_dump(exclude={"external_id", "name"}).items():
+            for k, v in item.model_dump(
+                exclude={
+                    "external_id",
+                    "name",
+                    "has_rain",
+                    "has_night",
+                    "weather_slot_duration",
+                    "time_at_start",
+                }
+            ).items():
                 setattr(row, k, v)
 
         await self._flush()
