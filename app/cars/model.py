@@ -1,42 +1,15 @@
-from enum import StrEnum
 from typing import TYPE_CHECKING
 from uuid import UUID
 
 import sqlalchemy as sa
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
+from app.cars.enums import Aspiration, CarGroup, DriveTrain
 from app.core.models.base import Base, TimestampMixin, UUIDPKMixin
 
 if TYPE_CHECKING:
     from app.car_listings.model import CarListing
     from app.manufacturers.model import Manufacturer
-
-
-class CarGroup(StrEnum):
-    GR_1 = "1"
-    GR_2 = "2"
-    GR_3 = "3"
-    GR_4 = "4"
-    GR_B = "B"
-    GR_C = "C"
-    GR_N = "N"
-    GR_X = "X"
-
-
-class DriveTrain(StrEnum):
-    FF = "FF"
-    FR = "FR"
-    RR = "RR"
-    MR = "MR"
-    AWD = "4WD"
-
-
-class Aspiration(StrEnum):
-    EV = "EV (Electric Vehicle)"
-    NA = "NA (Naturally Aspirated)"
-    SC = "SC (Supercharger)"
-    TC = "TC (Turbocharger)"
-    TC_SC = "TC + SC"
 
 
 class Car(TimestampMixin, UUIDPKMixin, Base):

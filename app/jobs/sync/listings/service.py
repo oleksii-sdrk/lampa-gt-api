@@ -3,7 +3,8 @@ from uuid import UUID
 
 import httpx
 
-from app.car_listings.model import CarListing, ListingStatus
+from app.car_listings.enums import ListingStatus
+from app.car_listings.model import CarListing
 from app.car_listings.repository import CarListingRepository
 from app.car_listings.schemas import CarListingCreateDTO, CarListingUpdateDTO
 from app.cars.model import Car

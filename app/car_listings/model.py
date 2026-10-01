@@ -1,26 +1,15 @@
 from datetime import datetime
-from enum import StrEnum
 from typing import TYPE_CHECKING
 from uuid import UUID
 
 import sqlalchemy as sa
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
+from app.car_listings.enums import ListingDealership, ListingStatus
 from app.core.models.base import Base
 
 if TYPE_CHECKING:
     from app.cars.model import Car
-
-
-class ListingDealership(StrEnum):
-    USED = "used"
-    LEGENDARY = "legendary"
-
-
-class ListingStatus(StrEnum):
-    NORMAL = "normal"
-    LIMITED = "limited"
-    SOLDOUT = "soldout"
 
 
 class CarListing(Base):

@@ -11,7 +11,7 @@ from pydantic import (
     model_validator,
 )
 
-from app.cars.model import Aspiration, CarGroup, DriveTrain
+from app.cars.enums import Aspiration, CarGroup, DriveTrain
 from app.core.schemas.base import NonBlankString, NonEmptyString
 from app.jobs.sync.catalog.spec_parse import (
     ParseSpecError,

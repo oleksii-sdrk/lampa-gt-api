@@ -1,6 +1,6 @@
 from pydantic import ValidationError
 
-from app.car_listings.model import ListingDealership, ListingStatus
+from app.car_listings.enums import ListingDealership, ListingStatus
 from app.jobs.exceptions import UpstreamError
 from app.jobs.sync.listings.schemas import (
     FeedListingEntryDTO,

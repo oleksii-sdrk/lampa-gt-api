@@ -2,7 +2,7 @@ from uuid import UUID
 
 from pydantic import NonNegativeFloat, NonNegativeInt, PositiveInt
 
-from app.cars.model import Aspiration, CarGroup, DriveTrain
+from app.cars.enums import Aspiration, CarGroup, DriveTrain
 from app.core.schemas.base import BaseDTO, IDMixin, NonEmptyString, TimestampMixin
 
 

@@ -2,7 +2,7 @@ from datetime import datetime
 
 from pydantic import BaseModel, ConfigDict, PositiveInt
 
-from app.car_listings.model import ListingDealership, ListingStatus
+from app.car_listings.enums import ListingDealership, ListingStatus
 
 # --- Raw wire shapes ---------------------------------------------------
 # 1:1 port of gt7-listings/types.ts's zod schemas. extra="allow" mirrors

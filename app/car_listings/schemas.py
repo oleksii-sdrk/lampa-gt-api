@@ -3,7 +3,7 @@ from uuid import UUID
 
 from pydantic import NonNegativeInt, PositiveInt
 
-from app.car_listings.model import ListingDealership, ListingStatus
+from app.car_listings.enums import ListingDealership, ListingStatus
 from app.core.schemas.base import BaseDTO
 
 

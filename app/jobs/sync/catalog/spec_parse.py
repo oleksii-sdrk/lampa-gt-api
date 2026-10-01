@@ -1,7 +1,7 @@
 import re
 from dataclasses import dataclass
 
-from app.cars.model import Aspiration, CarGroup, DriveTrain
+from app.cars.enums import Aspiration, CarGroup, DriveTrain
 
 _ASPIRATION_VALUES = {member.value for member in Aspiration}
 _DRIVETRAIN_VALUES = {member.value for member in DriveTrain}
