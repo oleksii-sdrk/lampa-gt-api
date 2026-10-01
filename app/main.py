@@ -15,15 +15,19 @@ from app.core.routers.dev import dev_router
 from app.core.routers.root import root_router
 from app.jobs.router import job_router
 from app.manufacturers.router import manufacturer_router
+from app.track_layouts.router import track_layout_router
+from app.tracks.router import track_router
 from app.user_profiles.router import user_profile_router
 
 openapi_tags = [
-    {"name": "Server", "description": "Server endpoints"},
-    {"name": "User profiles", "description": "User profile endpoints"},
-    {"name": "Manufacturers", "description": "Manufacturer endpoints"},
-    {"name": "Cars", "description": "Car endpoints"},
-    {"name": "Car listings", "description": "Car listing endpoints"},
-    {"name": "Jobs", "description": "Cron-triggered sync jobs"},
+    {"name": "Server"},
+    {"name": "User profiles"},
+    {"name": "Manufacturers"},
+    {"name": "Cars"},
+    {"name": "Tracks"},
+    {"name": "Track layouts"},
+    {"name": "Car listings"},
+    {"name": "Jobs"},
 ]
 
 if settings.debug:
@@ -60,6 +64,8 @@ app.include_router(root_router)
 app.include_router(user_profile_router)
 app.include_router(manufacturer_router)
 app.include_router(car_router)
+app.include_router(track_router)
+app.include_router(track_layout_router)
 app.include_router(car_listing_router)
 app.include_router(job_router)
 
