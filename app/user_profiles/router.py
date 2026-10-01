@@ -31,11 +31,11 @@ class GetUserProfilesQuery(BaseModel):
 
 @user_profile_router.get("/current")
 async def get_current(
-    user_id: CurrentUserIdDep,
+    current_user_id: CurrentUserIdDep,
     service: UserProfileServiceDep,
 ) -> UserProfileReadDTO | None:
     # None means: authenticated, but hasn't completed their profile yet.
-    return await service.get_one(id=user_id)
+    return await service.get_one(id=current_user_id)
 
 
 @user_profile_router.post(
@@ -43,11 +43,14 @@ async def get_current(
     status_code=status.HTTP_201_CREATED,
 )
 async def create_current_user_profile(
-    user_id: CurrentUserIdDep,
+    current_user_id: CurrentUserIdDep,
     body: Annotated[UserProfileBaseDTO, Body()],
     service: UserProfileServiceDep,
 ) -> UserProfileReadDTO:
-    payload = UserProfileCreateDTO(user_id=user_id, **body.model_dump())
+    payload = UserProfileCreateDTO(
+        user_id=current_user_id,
+        **body.model_dump(),
+    )
 
     return await service.create_one(payload=payload)
 
@@ -68,15 +71,15 @@ async def get_user_profiles(
 
 
 @user_profile_router.get(
-    "/{user_id}",
+    "/{id}",
     status_code=status.HTTP_200_OK,
     dependencies=[Depends(get_current_user_id)],
 )
 async def get_user_profile(
-    user_id: Annotated[UUID, Path()],
+    id: Annotated[UUID, Path()],
     service: UserProfileServiceDep,
 ) -> UserProfileReadDTO:
-    result = await service.get_one(id=user_id)
+    result = await service.get_one(id=id)
 
     if result is None:
         raise UserProfileNotFoundError()
@@ -85,16 +88,16 @@ async def get_user_profile(
 
 
 @user_profile_router.patch(
-    "/{user_id}",
+    "/{id}",
     status_code=status.HTTP_200_OK,
     dependencies=[Depends(verify_authorized)],
 )
 async def update_user_profile(
-    user_id: Annotated[UUID, Path()],
+    id: Annotated[UUID, Path()],
     payload: Annotated[UserProfileUpdateDTO, Body()],
     service: UserProfileServiceDep,
 ) -> UserProfileReadDTO:
-    result = await service.update_one(id=user_id, payload=payload)
+    result = await service.update_one(id=id, payload=payload)
 
     if result is None:
         raise UserProfileNotFoundError()
@@ -103,15 +106,15 @@ async def update_user_profile(
 
 
 @user_profile_router.delete(
-    "/{user_id}",
+    "/{id}",
     status_code=status.HTTP_200_OK,
     dependencies=[Depends(verify_authorized)],
 )
 async def delete_user_profile(
-    user_id: Annotated[UUID, Path()],
+    id: Annotated[UUID, Path()],
     service: UserProfileServiceDep,
 ) -> UserProfileReadDTO:
-    result = await service.delete_one(id=user_id)
+    result = await service.delete_one(id=id)
 
     if result is None:
         raise UserProfileNotFoundError()

@@ -54,14 +54,14 @@ async def create_manufacturer(
 
 
 @manufacturer_router.get(
-    "/{manufacturer_id}",
+    "/{id}",
     status_code=status.HTTP_200_OK,
 )
 async def get_manufacturer(
-    manufacturer_id: Annotated[UUID, Path()],
+    id: Annotated[UUID, Path()],
     service: ManufacturerServiceDep,
 ) -> ManufacturerViewDTO:
-    result = await service.get_one(id=manufacturer_id)
+    result = await service.get_one(id=id)
 
     if result is None:
         raise ManufacturerNotFoundError()
@@ -70,16 +70,16 @@ async def get_manufacturer(
 
 
 @manufacturer_router.patch(
-    "/{manufacturer_id}",
+    "/{id}",
     status_code=status.HTTP_200_OK,
     dependencies=[Depends(verify_admin)],
 )
 async def update_manufacturer(
-    manufacturer_id: Annotated[UUID, Path()],
+    id: Annotated[UUID, Path()],
     payload: Annotated[ManufacturerUpdateDTO, Body()],
     service: ManufacturerServiceDep,
 ) -> ManufacturerReadDTO:
-    result = await service.update_one(id=manufacturer_id, payload=payload)
+    result = await service.update_one(id=id, payload=payload)
 
     if result is None:
         raise ManufacturerNotFoundError()
@@ -88,15 +88,15 @@ async def update_manufacturer(
 
 
 @manufacturer_router.delete(
-    "/{manufacturer_id}",
+    "/{id}",
     status_code=status.HTTP_200_OK,
     dependencies=[Depends(verify_admin)],
 )
 async def delete_manufacturer(
-    manufacturer_id: Annotated[UUID, Path()],
+    id: Annotated[UUID, Path()],
     service: ManufacturerServiceDep,
 ) -> ManufacturerReadDTO:
-    result = await service.delete_one(id=manufacturer_id)
+    result = await service.delete_one(id=id)
 
     if result is None:
         raise ManufacturerNotFoundError()

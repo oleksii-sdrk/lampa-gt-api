@@ -50,14 +50,14 @@ async def create_car(
 
 
 @car_router.get(
-    "/{car_id}",
+    "/{id}",
     status_code=status.HTTP_200_OK,
 )
 async def get_car(
-    car_id: Annotated[UUID, Path()],
+    id: Annotated[UUID, Path()],
     service: CarServiceDep,
 ) -> CarViewDTO:
-    result = await service.get_one(id=car_id)
+    result = await service.get_one(id=id)
 
     if result is None:
         raise CarNotFoundError()
@@ -66,16 +66,16 @@ async def get_car(
 
 
 @car_router.patch(
-    "/{car_id}",
+    "/{id}",
     status_code=status.HTTP_200_OK,
     dependencies=[Depends(verify_admin)],
 )
 async def update_car(
-    car_id: Annotated[UUID, Path()],
+    id: Annotated[UUID, Path()],
     payload: Annotated[CarUpdateDTO, Body()],
     service: CarServiceDep,
 ) -> CarReadDTO:
-    result = await service.update_one(id=car_id, payload=payload)
+    result = await service.update_one(id=id, payload=payload)
 
     if result is None:
         raise CarNotFoundError()
@@ -84,15 +84,15 @@ async def update_car(
 
 
 @car_router.delete(
-    "/{car_id}",
+    "/{id}",
     status_code=status.HTTP_200_OK,
     dependencies=[Depends(verify_admin)],
 )
 async def delete_car(
-    car_id: Annotated[UUID, Path()],
+    id: Annotated[UUID, Path()],
     service: CarServiceDep,
 ) -> CarReadDTO:
-    result = await service.delete_one(id=car_id)
+    result = await service.delete_one(id=id)
 
     if result is None:
         raise CarNotFoundError()
