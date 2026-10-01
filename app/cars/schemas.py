@@ -1,9 +1,23 @@
 from uuid import UUID
 
-from pydantic import NonNegativeFloat, NonNegativeInt, PositiveInt
+from pydantic import NonNegativeFloat, NonNegativeInt, PositiveInt, computed_field
 
 from app.cars.enums import Aspiration, CarGroup, DriveTrain
 from app.core.schemas.base import BaseDTO, IDMixin, NonEmptyString, TimestampMixin
+
+_MAP_COUNTRY_TO_REGION: dict[str, str] = {
+    "at": "Europe",
+    "cz": "Europe",
+    "de": "Europe",
+    "fr": "Europe",
+    "gb": "Europe",
+    "it": "Europe",
+    "se": "Europe",
+    "cn": "Asia",
+    "jp": "Asia",
+    "kr": "Asia",
+    "us": "America",
+}
 
 
 class CarCoreDTO(BaseDTO):
@@ -26,6 +40,10 @@ class CarCoreDTO(BaseDTO):
     width: NonNegativeInt | None = None
     height: NonNegativeInt | None = None
     price: NonNegativeInt | None = None
+
+    @computed_field
+    def region(self) -> str:
+        return _MAP_COUNTRY_TO_REGION.get(self.country, "")
 
 
 class CarBaseDTO(CarCoreDTO):
