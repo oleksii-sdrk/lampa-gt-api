@@ -2,21 +2,18 @@ from typing import Annotated
 
 from fastapi import Depends
 
-from app.core.repositories.base import AbstractRepository
-from app.manufacturers.model import Manufacturer
 from app.manufacturers.repository import ManufacturerRepository
-from app.manufacturers.schemas import ManufacturerCreateDTO, ManufacturerUpdateDTO
-from app.manufacturers.service import ManufacturerService
+from app.manufacturers.service import ManufacturerRepositoryABC, ManufacturerService
 
 
 def make_manufacturer_repository(
     repo: Annotated[ManufacturerRepository, Depends()],
-) -> AbstractRepository[Manufacturer, ManufacturerCreateDTO, ManufacturerUpdateDTO]:
+) -> ManufacturerRepositoryABC:
     return repo
 
 
 type ManufacturerRepositoryDep = Annotated[
-    AbstractRepository[Manufacturer, ManufacturerCreateDTO, ManufacturerUpdateDTO],
+    ManufacturerRepositoryABC,
     Depends(make_manufacturer_repository),
 ]
 

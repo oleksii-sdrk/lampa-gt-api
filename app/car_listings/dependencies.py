@@ -2,21 +2,18 @@ from typing import Annotated
 
 from fastapi import Depends
 
-from app.car_listings.model import CarListing
 from app.car_listings.repository import CarListingRepository
-from app.car_listings.schemas import CarListingCreateDTO, CarListingUpdateDTO
-from app.car_listings.service import CarListingService
-from app.core.repositories.base import AbstractRepository
+from app.car_listings.service import CarListingRepositoryABC, CarListingService
 
 
 def make_car_listing_repository(
     repo: Annotated[CarListingRepository, Depends()],
-) -> AbstractRepository[CarListing, CarListingCreateDTO, CarListingUpdateDTO]:
+) -> CarListingRepositoryABC:
     return repo
 
 
 type CarListingRepositoryDep = Annotated[
-    AbstractRepository[CarListing, CarListingCreateDTO, CarListingUpdateDTO],
+    CarListingRepositoryABC,
     Depends(make_car_listing_repository),
 ]
 
