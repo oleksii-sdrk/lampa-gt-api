@@ -2,7 +2,7 @@ from uuid import UUID
 
 from pydantic import NonNegativeFloat, NonNegativeInt, PositiveInt
 
-from app.cars.enums import Aspiration, CarGroup, DriveTrain
+from app.cars.enums import Aspiration, CarCategory, CarGroup, DriveTrain
 from app.core.schemas.base import BaseDTO, IDMixin, NonEmptyString, TimestampMixin
 
 
@@ -17,6 +17,7 @@ class CarCoreDTO(BaseDTO):
     displacement: NonNegativeInt | None = None
     max_power: NonEmptyString | None = None
     max_torque: NonEmptyString | None = None
+    category: CarCategory | None = None
     group: CarGroup | None = None
     drivetrain: DriveTrain | None = None
     aspiration: Aspiration | None = None
@@ -56,6 +57,7 @@ class CarUpdateDTO(BaseDTO):
     displacement: NonNegativeInt | None = None
     max_power: NonEmptyString | None = None
     max_torque: NonEmptyString | None = None
+    category: CarCategory | None = None
     group: CarGroup | None = None
     drivetrain: DriveTrain | None = None
     aspiration: Aspiration | None = None

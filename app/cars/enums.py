@@ -12,6 +12,12 @@ class CarGroup(StrEnum):
     GR_X = "X"
 
 
+class CarCategory(StrEnum):
+    ROAD = "road"
+    GROUP = "group"
+    VGT = "vgt"
+
+
 class DriveTrain(StrEnum):
     FF = "FF"
     FR = "FR"

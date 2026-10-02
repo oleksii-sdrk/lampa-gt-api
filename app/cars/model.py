@@ -4,7 +4,7 @@ from uuid import UUID
 import sqlalchemy as sa
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
-from app.cars.enums import Aspiration, CarGroup, DriveTrain
+from app.cars.enums import Aspiration, CarCategory, CarGroup, DriveTrain
 from app.core.models.base import Base, TimestampMixin, UUIDPKMixin
 
 if TYPE_CHECKING:
@@ -50,6 +50,15 @@ class Car(TimestampMixin, UUIDPKMixin, Base):
     displacement: Mapped[int | None]
     max_power: Mapped[str | None]
     max_torque: Mapped[str | None]
+    category: Mapped[CarCategory] = mapped_column(
+        sa.Enum(
+            CarCategory,
+            name="car_category",
+            create_type=False,
+            values_callable=lambda e: [m.value for m in e],
+        ),
+        index=True,
+    )
     group: Mapped[CarGroup | None] = mapped_column(
         sa.Enum(
             CarGroup,
