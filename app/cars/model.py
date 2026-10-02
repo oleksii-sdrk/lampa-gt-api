@@ -48,7 +48,8 @@ class Car(TimestampMixin, UUIDPKMixin, Base):
     pp: Mapped[float | None] = mapped_column(sa.Double)
     engines: Mapped[int] = mapped_column(default=1, server_default=sa.text("1"))
     displacement: Mapped[int | None]
-    max_power: Mapped[str | None]
+    hp_power: Mapped[int | None]
+    bhp_power: Mapped[str | None]
     max_torque: Mapped[str | None]
     category: Mapped[CarCategory] = mapped_column(
         sa.Enum(
