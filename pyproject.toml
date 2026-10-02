@@ -10,7 +10,6 @@ dependencies = [
     "asyncpg>=0.31.0",
     "fastapi[standard]>=0.139.0",
     "httpx>=0.28.1",
-    "json5>=0.9.25",
     "pydantic>=2.13.4",
     "pydantic-extra-types[phonenumbers]>=2.11.1",
     "pyjwt[crypto]>=2.13.0",

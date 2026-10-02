@@ -78,24 +78,3 @@ class CarRepository(AbstractRepository[Car, CarCreateDTO, CarUpdateDTO]):
         await self._db.delete(row)
         await self._flush()
         return row
-
-    async def upsert_many(self, *, payload: Sequence[CarCreateDTO]) -> None:
-        result = await self._db.execute(
-            select(Car).where(
-                Car.external_id.in_([item.external_id for item in payload])
-            )
-        )
-        rows = {row.external_id: row for row in result.scalars()}
-
-        for item in payload:
-            row = rows.get(item.external_id)
-            if row is None:
-                row = rows[item.external_id] = Car(**item.model_dump())
-                self._db.add(row)
-                continue
-
-            # price is entered manually by an admin -- a sync never touches it.
-            for k, v in item.model_dump(exclude={"external_id", "price"}).items():
-                setattr(row, k, v)
-
-        await self._flush()

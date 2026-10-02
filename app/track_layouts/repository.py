@@ -87,34 +87,3 @@ class TrackLayoutRepository(
         await self._db.delete(row)
         await self._flush()
         return row
-
-    async def upsert_many(self, *, payload: Sequence[TrackLayoutCreateDTO]) -> None:
-        result = await self._db.execute(
-            select(TrackLayout).where(
-                TrackLayout.external_id.in_([item.external_id for item in payload])
-            )
-        )
-        rows = {row.external_id: row for row in result.scalars()}
-
-        for item in payload:
-            row = rows.get(item.external_id)
-            if row is None:
-                row = rows[item.external_id] = TrackLayout(**item.model_dump())
-                self._db.add(row)
-                continue
-
-            # name may have been edited by hand after the first insert -- a sync
-            # only ever sets it on a new row.
-            for k, v in item.model_dump(
-                exclude={
-                    "external_id",
-                    "name",
-                    "has_rain",
-                    "has_night",
-                    "weather_slot_duration",
-                    "time_at_start",
-                }
-            ).items():
-                setattr(row, k, v)
-
-        await self._flush()
