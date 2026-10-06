@@ -91,8 +91,18 @@ class AbstractBulkRepository[
     async def create_many(self, *, payloads: Sequence[C]) -> Sequence[ModelT]: ...
 
     @abstractmethod
-    async def update_many(self, *, payloads: Mapping[UUID, U]) -> Sequence[ModelT]:
+    async def update_many(
+        self,
+        *,
+        payloads: Mapping[UUID, U],
+        filters: Sequence[ColumnElement[bool]] = (),
+    ) -> Sequence[ModelT]:
         """Applies all changes in one transaction; unknown ids are skipped."""
 
     @abstractmethod
-    async def delete_many(self, *, ids: list[UUID]) -> Sequence[ModelT]: ...
+    async def delete_many(
+        self,
+        *,
+        ids: list[UUID],
+        filters: Sequence[ColumnElement[bool]] = (),
+    ) -> Sequence[ModelT]: ...

@@ -47,13 +47,18 @@ class TournamentStageRepository(TournamentStageRepositoryABC):
         return rows
 
     async def update_many(
-        self, *, payloads: Mapping[UUID, TournamentStageUpdateDTO]
+        self,
+        *,
+        payloads: Mapping[UUID, TournamentStageUpdateDTO],
+        filters: Sequence[ColumnElement[bool]] = (),
     ) -> Sequence[TournamentStage]:
-        result = await self._db.execute(
+        stmt = (
             select(TournamentStage)
             .where(TournamentStage.id.in_(payloads))
+            .where(*filters)
             .execution_options(populate_existing=True)
         )
+        result = await self._db.execute(stmt)
         order = {id: i for i, id in enumerate(payloads)}
         rows = sorted(result.scalars(), key=lambda row: order[row.id])
 
@@ -66,15 +71,19 @@ class TournamentStageRepository(TournamentStageRepositoryABC):
 
         await self._flush()
         await self._check_deferred(START_TIME_UNIQUE)
-
         return rows
 
-    async def delete_many(self, *, ids: list[UUID]) -> Sequence[TournamentStage]:
+    async def delete_many(
+        self,
+        *,
+        ids: list[UUID],
+        filters: Sequence[ColumnElement[bool]] = (),
+    ) -> Sequence[TournamentStage]:
         stmt = (
             delete(TournamentStage)
             .where(TournamentStage.id.in_(ids))
+            .where(*filters)
             .returning(TournamentStage)
         )
         rows = await self._guard(self._db.execute(stmt))
-        await self._flush()
         return rows.scalars().all()

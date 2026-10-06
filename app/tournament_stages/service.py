@@ -48,25 +48,18 @@ class TournamentStageService:
         tournament_id: UUID,
         payload: TournamentStagesBulkUpdateDTO,
     ) -> list[TournamentStageViewDTO]:
-        ids = [item.id for item in payload.items]
-        found = await self._repo.get_many(
-            filters=[
-                TournamentStage.id.in_(ids),
-                TournamentStage.tournament_id == tournament_id,
-            ]
-        )
-
-        if len(found) != len(ids):
-            raise TournamentStageNotFoundError()
-
         rows = await self._repo.update_many(
             payloads={
                 item.id: TournamentStageUpdateDTO.model_validate(
                     item.model_dump(exclude={"id"}, exclude_unset=True)
                 )
                 for item in payload.items
-            }
+            },
+            filters=[TournamentStage.tournament_id == tournament_id],
         )
+
+        if len(rows) != len(payload.items):
+            raise TournamentStageNotFoundError()
 
         return [TournamentStageViewDTO.model_validate(row) for row in rows]
 
@@ -76,16 +69,12 @@ class TournamentStageService:
         ids: list[UUID],
         tournament_id: UUID,
     ) -> list[TournamentStageViewDTO]:
-        found = await self._repo.get_many(
-            filters=[
-                TournamentStage.id.in_(ids),
-                TournamentStage.tournament_id == tournament_id,
-            ]
+        rows = await self._repo.delete_many(
+            ids=ids,
+            filters=[TournamentStage.tournament_id == tournament_id],
         )
 
-        if len(found) != len(ids):
+        if len(rows) != len(ids):
             raise TournamentStageNotFoundError()
 
-        rows = await self._repo.delete_many(ids=ids)
-
-        return [TournamentStageViewDTO.model_validate(r) for r in rows]
+        return [TournamentStageViewDTO.model_validate(row) for row in rows]

@@ -60,11 +60,15 @@ class StageSessionRepository(StageSessionRepositoryABC):
         return rows
 
     async def update_many(
-        self, *, payloads: Mapping[UUID, StageSessionUpdateDTO]
+        self,
+        *,
+        payloads: Mapping[UUID, StageSessionUpdateDTO],
+        filters: Sequence[ColumnElement[bool]] = (),
     ) -> Sequence[StageSession]:
         result = await self._db.execute(
             select(StageSession)
             .where(StageSession.id.in_(payloads))
+            .where(*filters)
             .execution_options(populate_existing=True)
         )
         order = {id: i for i, id in enumerate(payloads)}
@@ -82,10 +86,17 @@ class StageSessionRepository(StageSessionRepositoryABC):
 
         return rows
 
-    async def delete_many(self, *, ids: list[UUID]) -> Sequence[StageSession]:
+    async def delete_many(
+        self,
+        *,
+        ids: list[UUID],
+        filters: Sequence[ColumnElement[bool]] = (),
+    ) -> Sequence[StageSession]:
         stmt = (
-            delete(StageSession).where(StageSession.id.in_(ids)).returning(StageSession)
+            delete(StageSession)
+            .where(StageSession.id.in_(ids))
+            .where(*filters)
+            .returning(StageSession)
         )
         rows = await self._guard(self._db.execute(stmt))
-        await self._flush()
         return rows.scalars().all()

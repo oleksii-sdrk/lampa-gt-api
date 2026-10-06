@@ -66,26 +66,21 @@ class StageSessionService:
         stage_id: UUID,
         payload: StageSessionsBulkUpdateDTO,
     ) -> list[StageSessionReadDTO]:
-        ids = [item.id for item in payload.items]
-        found = await self._repo.get_many(
-            filters=[
-                StageSession.id.in_(ids),
-                StageSession.stage_id == stage_id,
-                StageSession.stage.has(TournamentStage.tournament_id == tournament_id),
-            ]
-        )
-
-        if len(found) != len(ids):
-            raise StageSessionNotFoundError()
-
         rows = await self._repo.update_many(
             payloads={
                 item.id: StageSessionUpdateDTO.model_validate(
                     item.model_dump(exclude={"id"}, exclude_unset=True)
                 )
                 for item in payload.items
-            }
+            },
+            filters=[
+                StageSession.stage_id == stage_id,
+                StageSession.stage.has(TournamentStage.tournament_id == tournament_id),
+            ],
         )
+
+        if len(rows) != len(payload.items):
+            raise StageSessionNotFoundError()
 
         return [StageSessionReadDTO.model_validate(row) for row in rows]
 
@@ -96,17 +91,15 @@ class StageSessionService:
         stage_id: UUID,
         ids: list[UUID],
     ) -> list[StageSessionReadDTO]:
-        found = await self._repo.get_many(
+        rows = await self._repo.delete_many(
+            ids=ids,
             filters=[
-                StageSession.id.in_(ids),
                 StageSession.stage_id == stage_id,
                 StageSession.stage.has(TournamentStage.tournament_id == tournament_id),
-            ]
+            ],
         )
 
-        if len(found) != len(ids):
+        if len(rows) != len(ids):
             raise StageSessionNotFoundError()
 
-        rows = await self._repo.delete_many(ids=ids)
-
-        return [StageSessionReadDTO.model_validate(r) for r in rows]
+        return [StageSessionReadDTO.model_validate(row) for row in rows]
