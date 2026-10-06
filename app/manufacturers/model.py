@@ -14,8 +14,8 @@ class Manufacturer(TimestampMixin, UUIDPKMixin, Base):
     __tablename__ = "manufacturers"
 
     external_id: Mapped[int] = mapped_column(unique=True)
-    brand: Mapped[str] = mapped_column(unique=True, index=True)
-    logo_url: Mapped[str] = mapped_column(unique=True)
+    brand: Mapped[str] = mapped_column(sa.Text(), unique=True)
+    logo_url: Mapped[str] = mapped_column(sa.Text(), unique=True)
     country: Mapped[Country] = mapped_column(
         sa.Enum(
             Country,

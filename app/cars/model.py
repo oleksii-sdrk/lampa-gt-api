@@ -41,17 +41,17 @@ class Car(TimestampMixin, UUIDPKMixin, Base):
     )
 
     external_id: Mapped[int] = mapped_column(unique=True)
-    model: Mapped[str]
-    tagline: Mapped[str] = mapped_column(default="", server_default="")
-    thumbnail_url: Mapped[str]
-    details_url: Mapped[str]
+    model: Mapped[str] = mapped_column(sa.Text())
+    tagline: Mapped[str] = mapped_column(sa.Text(), default="", server_default="")
+    thumbnail_url: Mapped[str] = mapped_column(sa.Text())
+    details_url: Mapped[str] = mapped_column(sa.Text())
     description: Mapped[str] = mapped_column(sa.Text())
     pp: Mapped[float | None] = mapped_column(sa.Double)
     engines: Mapped[int] = mapped_column(default=1, server_default=sa.text("1"))
     displacement: Mapped[int | None]
     hp_power: Mapped[int | None]
-    bhp_power: Mapped[str | None]
-    max_torque: Mapped[str | None]
+    bhp_power: Mapped[str | None] = mapped_column(sa.Text())
+    max_torque: Mapped[str | None] = mapped_column(sa.Text())
     category: Mapped[CarCategory] = mapped_column(
         sa.Enum(
             CarCategory,
