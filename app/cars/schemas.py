@@ -12,13 +12,13 @@ class CarCoreDTO(BaseDTO):
     thumbnail_url: NonEmptyString
     details_url: NonEmptyString
     description: NonEmptyString
+    category: CarCategory
     engines: PositiveInt
     pp: NonNegativeFloat | None = None
     displacement: NonNegativeInt | None = None
     hp_power: NonNegativeInt | None = None
     bhp_power: NonEmptyString | None = None
     max_torque: NonEmptyString | None = None
-    category: CarCategory | None = None
     group: CarGroup | None = None
     drivetrain: DriveTrain | None = None
     aspiration: Aspiration | None = None
