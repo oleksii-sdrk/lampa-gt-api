@@ -52,7 +52,21 @@ def map_db_error(
                 return ConstraintViolationError(known.detail, code=known.code)
             return ConstraintViolationError("Value violates a constraint")
 
+        if sqlstate == "23502":
+            column = getattr(orig.__cause__, "column_name", None)
+            return ConstraintViolationError(
+                f"{column} is required" if column else "A required value is missing",
+                code="field_required",
+            )
+
         if sqlstate == "23503":
+            # The statement, unlike the server message, does not depend on the
+            # server locale: a DELETE hit a reference, a write points nowhere.
+            if (err.statement or "").lstrip().upper().startswith("DELETE"):
+                return ConflictError(
+                    "Record is still referenced by other records",
+                    code="still_referenced",
+                )
             return InvalidReferenceError()
 
         return err
