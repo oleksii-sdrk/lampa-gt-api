@@ -1,0 +1,84 @@
+from typing import Mapping, Sequence
+from uuid import UUID
+
+from sqlalchemy import ColumnElement, delete, exists, select
+
+from app.stage_sessions.model import SESSION_ORDER_UNIQUE, StageSession
+from app.stage_sessions.schemas import StageSessionInsertDTO, StageSessionUpdateDTO
+from app.stage_sessions.service import StageSessionRepositoryABC
+from app.tournament_stages.model import TournamentStage
+
+
+class StageSessionRepository(StageSessionRepositoryABC):
+    entity_name = "Stage session"
+
+    async def stage_exists(
+        self,
+        *,
+        stage_id: UUID,
+        tournament_id: UUID,
+    ) -> bool:
+        stmt = select(
+            exists().where(
+                TournamentStage.id == stage_id,
+                TournamentStage.tournament_id == tournament_id,
+            )
+        )
+        result = await self._db.execute(stmt)
+        return result.scalar_one()
+
+    async def get_many(
+        self,
+        *,
+        limit: int | None = None,
+        offset: int = 0,
+        filters: Sequence[ColumnElement[bool]] = (),
+    ) -> Sequence[StageSession]:
+        stmt = (
+            select(StageSession)
+            .where(*filters)
+            .order_by(StageSession.stage_id, StageSession.session_order)
+            .limit(limit)
+            .offset(offset)
+        )
+        result = await self._db.execute(stmt)
+        return result.scalars().all()
+
+    async def create_many(
+        self, *, payloads: Sequence[StageSessionInsertDTO]
+    ) -> Sequence[StageSession]:
+        rows = [StageSession(**payload.model_dump()) for payload in payloads]
+        self._db.add_all(rows)
+        await self._flush()
+        return rows
+
+    async def update_many(
+        self, *, payloads: Mapping[UUID, StageSessionUpdateDTO]
+    ) -> Sequence[StageSession]:
+        result = await self._db.execute(
+            select(StageSession)
+            .where(StageSession.id.in_(payloads))
+            .execution_options(populate_existing=True)
+        )
+        order = {id: i for i, id in enumerate(payloads)}
+        rows = sorted(result.scalars(), key=lambda row: order[row.id])
+
+        # Sessions may swap their order, which is a duplicate in between.
+        await self._defer(SESSION_ORDER_UNIQUE)
+
+        for row in rows:
+            for k, v in payloads[row.id].model_dump(exclude_unset=True).items():
+                setattr(row, k, v)
+
+        await self._flush()
+        await self._check_deferred(SESSION_ORDER_UNIQUE)
+
+        return rows
+
+    async def delete_many(self, *, ids: list[UUID]) -> Sequence[StageSession]:
+        stmt = (
+            delete(StageSession).where(StageSession.id.in_(ids)).returning(StageSession)
+        )
+        rows = await self._guard(self._db.execute(stmt))
+        await self._flush()
+        return rows.scalars().all()
