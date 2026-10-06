@@ -21,7 +21,9 @@ class SlipstreamLevel(StrEnum):
     STRONG = "strong"
 
 
-class TournamentType(StrEnum):
-    ROAD = "road"
-    GROUP = "group"
-    TUNING = "tuning"
+class TournamentTag(StrEnum):
+    ROAD = "#road"
+    GROUP = "#group"
+    TUNING = "#tuning"
+    BOP = "#BoP"
+    MANUFACTURE = "#manufacture"
