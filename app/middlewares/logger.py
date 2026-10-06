@@ -5,7 +5,7 @@ import time
 
 from starlette.middleware.base import BaseHTTPMiddleware
 
-logger = logging.getLogger("Rent-A-Room.http")
+logger = logging.getLogger("lampa.http")
 
 if not logger.handlers:
     _handler = logging.StreamHandler(sys.stdout)

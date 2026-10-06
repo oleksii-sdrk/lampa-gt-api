@@ -67,7 +67,7 @@ class AbstractBulkRepository[
     C: BaseDTO,
     U: BaseDTO,
 ](BaseRepository[ModelT]):
-    """A repository whose entities are created and updated in batches, all or nothing."""
+    """A repository whose entities are created, updated and deleted in batches, all or nothing."""
 
     async def _defer(self, *constraints: str) -> None:
         """Postpones the checks of deferrable constraints to `_check_deferred`."""

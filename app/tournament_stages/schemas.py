@@ -50,7 +50,7 @@ class TournamentStageCoreDTO(BaseDTO):
 
 
 class TournamentStageCreateDTO(TournamentStageCoreDTO):
-    """One item of a bulk create. A stage is added to a draft or published tournament."""
+    """One item of a bulk create, as sent by the client."""
 
     model_config = ConfigDict(extra="forbid")
 

@@ -19,8 +19,8 @@ if config.config_file_name is not None:
     fileConfig(config.config_file_name)
 
 # our models' MetaData object, for 'autogenerate' support.
-# app.models/__init__.py imports every model module so they all
-# register themselves on Base.metadata before we read it here.
+# Every model module is imported below so that they all register themselves
+# on Base.metadata before we read it here.
 
 import app.car_listings.model
 import app.cars.model
