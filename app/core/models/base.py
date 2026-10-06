@@ -22,6 +22,10 @@ class UUIDPKMixin:
 
 
 class TimestampMixin:
+    # Fetch `updated_at` with `UPDATE ... RETURNING` instead of leaving it
+    # expired, which in async code fails on access (MissingGreenlet).
+    __mapper_args__ = {"eager_defaults": True}
+
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
         server_default=func.now(),

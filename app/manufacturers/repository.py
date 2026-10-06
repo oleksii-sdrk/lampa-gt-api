@@ -51,7 +51,6 @@ class ManufacturerRepository(
         row = Manufacturer(**payload.model_dump())
         self._db.add(row)
         await self._flush()
-        await self._db.refresh(row)
         return row
 
     async def update_one(
@@ -72,7 +71,6 @@ class ManufacturerRepository(
             setattr(row, k, v)
 
         await self._flush()
-        await self._db.refresh(row)
         return row
 
     async def delete_one(self, *, id: UUID) -> Manufacturer | None:

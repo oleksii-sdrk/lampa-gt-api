@@ -41,7 +41,6 @@ class TrackRepository(AbstractRepository[Track, TrackCreateDTO, TrackUpdateDTO])
         row = Track(**payload.model_dump())
         self._db.add(row)
         await self._flush()
-        await self._db.refresh(row)
         await self._db.refresh(row, attribute_names=["layouts"])
         return row
 
@@ -57,7 +56,6 @@ class TrackRepository(AbstractRepository[Track, TrackCreateDTO, TrackUpdateDTO])
             setattr(row, k, v)
 
         await self._flush()
-        await self._db.refresh(row)
         return row
 
     async def delete_one(self, *, id: UUID) -> Track | None:

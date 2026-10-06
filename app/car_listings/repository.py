@@ -47,7 +47,6 @@ class CarListingRepository(
         row = CarListing(**payload.model_dump())
         self._db.add(row)
         await self._flush()
-        await self._db.refresh(row)
         await self._db.refresh(row, attribute_names=["car"])
         return row
 
@@ -69,7 +68,6 @@ class CarListingRepository(
             setattr(row, k, v)
 
         await self._flush()
-        await self._db.refresh(row)
         return row
 
     async def delete_one(self, *, id: UUID) -> CarListing | None:
