@@ -54,19 +54,43 @@ class DuplicateFieldError(AppError):
         super().__init__(f"This {field} is already in use")
 
 
+class CheckViolationError(AppError):
+    status_code = status.HTTP_422_UNPROCESSABLE_CONTENT
+
+    def __init__(
+        self,
+        constraint: str,
+    ) -> None:
+        super().__init__(f"Value violates the {constraint} constraint")
+
+
+class ForeignKeyViolationError(AppError):
+    status_code = status.HTTP_422_UNPROCESSABLE_CONTENT
+
+    def __init__(self) -> None:
+        super().__init__("Referenced record does not exist")
+
+
 def map_db_error(err: Exception, *, entity_name: str) -> Exception:
     if isinstance(err, IntegrityError):
         orig = err.orig
 
-        if orig is None or getattr(orig, "sqlstate", None) != "23505":
+        if orig is None:
             return err
 
+        sqlstate = getattr(orig, "sqlstate", None)
         constraint = getattr(orig.__cause__, "constraint_name", None)
 
-        if constraint is None:
-            return DuplicateFieldError("value")
+        if sqlstate == "23505":
+            return DuplicateFieldError(constraint or "value")
 
-        return DuplicateFieldError(constraint)
+        if sqlstate == "23514":
+            return CheckViolationError(constraint or "check")
+
+        if sqlstate == "23503":
+            return ForeignKeyViolationError()
+
+        return err
 
     if isinstance(err, StaleDataError):
         return NotFoundError(entity_name=entity_name)
