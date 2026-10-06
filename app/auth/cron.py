@@ -5,7 +5,7 @@ from fastapi import Security
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 
 from app.core.config import settings
-from app.core.exceptions import UnauthorizedError
+from app.core.exceptions import UnauthenticatedError
 
 cron_bearer_scheme = HTTPBearer(auto_error=False)
 
@@ -21,4 +21,4 @@ async def get_cron_secret(credentials: CronCredentialsDep) -> None:
     if credentials is None or not hmac.compare_digest(
         credentials.credentials.encode(), settings.cron_secret.encode()
     ):
-        raise UnauthorizedError()
+        raise UnauthenticatedError()

@@ -1,8 +1,8 @@
 import httpx
-from fastapi import APIRouter, HTTPException, status
+from fastapi import APIRouter, status
 
 from app.core.config import settings
-from app.core.exceptions import UnauthorizedError
+from app.core.exceptions import ConfigurationError, UnauthenticatedError
 from app.core.schemas.base import BaseDTO
 
 # Local-dev-only helper: signs in against Supabase Auth directly so you
@@ -28,10 +28,7 @@ async def get_dev_auth_tokens(
     payload: DevAuthTokensRequestDTO,
 ) -> DevAuthTokensResponseDTO:
     if not settings.supabase_publishable_key:
-        raise HTTPException(
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail="SUPABASE_PUBLISHABLE_KEY is not configured",
-        )
+        raise ConfigurationError(detail="SUPABASE_PUBLISHABLE_KEY is not configured")
 
     async with httpx.AsyncClient() as client:
         response = await client.post(
@@ -42,7 +39,7 @@ async def get_dev_auth_tokens(
         )
 
     if response.is_error:
-        raise UnauthorizedError(
+        raise UnauthenticatedError(
             detail=response.json().get(
                 "error_description",
                 "Invalid credentials",

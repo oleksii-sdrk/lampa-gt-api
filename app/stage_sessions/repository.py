@@ -3,6 +3,7 @@ from uuid import UUID
 
 from sqlalchemy import ColumnElement, delete, exists, select
 
+from app.core.db.errors import ConstraintMessage
 from app.stage_sessions.model import SESSION_ORDER_UNIQUE, StageSession
 from app.stage_sessions.schemas import StageSessionInsertDTO, StageSessionUpdateDTO
 from app.stage_sessions.service import StageSessionRepositoryABC
@@ -11,6 +12,12 @@ from app.tournament_stages.model import TournamentStage
 
 class StageSessionRepository(StageSessionRepositoryABC):
     entity_name = "Stage session"
+    constraint_messages = {
+        SESSION_ORDER_UNIQUE: ConstraintMessage(
+            "session_order_taken",
+            "Another session of this stage has the same order",
+        ),
+    }
 
     async def stage_exists(
         self,

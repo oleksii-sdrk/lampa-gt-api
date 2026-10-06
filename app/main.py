@@ -10,7 +10,8 @@ logger = logging.getLogger(__name__)
 from app.car_listings.router import car_listing_router
 from app.cars.router import car_router
 from app.core.config import settings
-from app.core.exceptions import AppError
+from app.core.exceptions import DomainError
+from app.core.http_errors import get_status_for
 from app.core.routers.dev import dev_router
 from app.core.routers.root import root_router
 from app.jobs.router import job_router
@@ -83,11 +84,13 @@ if settings.debug:
 
 
 # exception handlers
-@app.exception_handler(AppError)
-async def app_error_handler(_: Request, exc: AppError) -> JSONResponse:
-    # Handled exceptions never reach the server's own error log, so 5xx ones
-    # (e.g. an upstream failure during a sync job) would otherwise leave no
-    # trace beyond the response body.
-    if exc.status_code >= 500:
+@app.exception_handler(DomainError)
+async def domain_error_handler(_: Request, exc: DomainError) -> JSONResponse:
+    status_code = get_status_for(exc)
+
+    if status_code >= 500:
         logger.error("%s: %s", type(exc).__name__, exc.detail, exc_info=exc)
-    return JSONResponse(status_code=exc.status_code, content={"detail": exc.detail})
+
+    return JSONResponse(
+        {"detail": exc.detail, "code": exc.code}, status_code=status_code
+    )

@@ -7,7 +7,7 @@ from fastapi import Depends, Path, Security
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 
 from app.core.config import settings
-from app.core.exceptions import ForbiddenError, UnauthorizedError
+from app.core.exceptions import ForbiddenError, UnauthenticatedError
 from app.user_profiles.dependencies import UserProfileServiceDep
 from app.user_profiles.model import UserRole
 
@@ -31,7 +31,7 @@ async def get_bearer_token(
     credentials: HTTPAuthCredentialsDep,
 ) -> str:
     if credentials is None:
-        raise UnauthorizedError()
+        raise UnauthenticatedError()
 
     return credentials.credentials
 
@@ -56,7 +56,7 @@ async def get_current_user_id(
             issuer=_ISSUER,
         )
     except jwt.PyJWTError as err:
-        raise UnauthorizedError() from err
+        raise UnauthenticatedError() from err
 
     return UUID(payload["sub"])
 

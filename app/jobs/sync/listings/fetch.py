@@ -1,7 +1,7 @@
 import httpx
 from pydantic import ValidationError
 
-from app.jobs.exceptions import UpstreamError
+from app.core.exceptions import UpstreamError
 from app.jobs.sync.listings.config import GT7_LISTINGS_DATA_URL
 from app.jobs.sync.listings.schemas import RawListingsFeedDTO
 from app.jobs.upstream import get_upstream, summarize_validation_error

@@ -3,6 +3,7 @@ from uuid import UUID
 
 from sqlalchemy import ColumnElement, delete, select
 
+from app.core.db.errors import ConstraintMessage
 from app.tournament_stages.model import START_TIME_UNIQUE, TournamentStage
 from app.tournament_stages.schemas import (
     TournamentStageInsertDTO,
@@ -13,6 +14,12 @@ from app.tournament_stages.service import TournamentStageRepositoryABC
 
 class TournamentStageRepository(TournamentStageRepositoryABC):
     entity_name = "Tournament stage"
+    constraint_messages = {
+        START_TIME_UNIQUE: ConstraintMessage(
+            "stage_start_time_taken",
+            "Another stage of this tournament starts at the same time",
+        ),
+    }
 
     async def get_many(
         self,

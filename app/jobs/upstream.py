@@ -1,7 +1,7 @@
 import httpx
 from pydantic import ValidationError
 
-from app.jobs.exceptions import UpstreamError
+from app.core.exceptions import UpstreamError
 
 
 async def get_upstream(

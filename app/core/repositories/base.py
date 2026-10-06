@@ -1,17 +1,19 @@
 from abc import ABC, abstractmethod
-from typing import Awaitable, Mapping, Sequence
+from typing import Awaitable, ClassVar, Mapping, Sequence
 from uuid import UUID
 
 from sqlalchemy import ColumnElement, text
 
+from app.core.db.errors import ConstraintMessage, map_db_error
 from app.core.db.session import DBSessionDep
-from app.core.exceptions import map_db_error
 from app.core.models.base import Base
 from app.core.schemas.base import BaseDTO
 
 
 class BaseRepository[ModelT](ABC):
     entity_name: str
+    # Client-facing messages for the constraints a user can actually violate.
+    constraint_messages: ClassVar[Mapping[str, ConstraintMessage]] = {}
 
     def __init__(self, db: DBSessionDep):
         self._db = db
@@ -20,7 +22,11 @@ class BaseRepository[ModelT](ABC):
         try:
             return await awaitable
         except Exception as err:
-            mapped = map_db_error(err, entity_name=self.entity_name)
+            mapped = map_db_error(
+                err,
+                entity_name=self.entity_name,
+                messages=self.constraint_messages,
+            )
             if mapped is err:
                 raise
             raise mapped from err
