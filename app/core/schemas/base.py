@@ -35,3 +35,17 @@ class BaseDeleteDTO(BaseModel):
 type NonEmptyString = Annotated[
     str, StringConstraints(strip_whitespace=True, min_length=1)
 ]
+
+
+class PaginationQuery(BaseModel):
+    """Growing data (tournaments, user profiles): a page is always bounded."""
+
+    limit: int = Field(default=20, ge=1, le=50)
+    offset: int = Field(default=0, ge=0)
+
+
+class CatalogQuery(BaseModel):
+    """Game catalogs (cars, manufacturers, tracks...): no limit means all."""
+
+    limit: int | None = Field(default=None, ge=1, le=1000)
+    offset: int = Field(default=0, ge=0)

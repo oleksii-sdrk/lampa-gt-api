@@ -2,9 +2,9 @@ from typing import Annotated
 from uuid import UUID
 
 from fastapi import APIRouter, Body, Depends, Path, Query, status
-from pydantic import BaseModel, NonNegativeInt
 
 from app.auth.dependencies import CurrentUserIdDep
+from app.core.schemas.base import PaginationQuery
 from app.tournaments.dependencies import TournamentServiceDep, verify_organizer
 from app.tournaments.enums import TournamentStatus
 from app.tournaments.schemas import (
@@ -19,9 +19,7 @@ tournament_router = APIRouter(
 )
 
 
-class GetTournamentsQuery(BaseModel):
-    limit: NonNegativeInt = 20
-    offset: NonNegativeInt = 0
+class GetTournamentsQuery(PaginationQuery):
     status: TournamentStatus | None = None
 
 

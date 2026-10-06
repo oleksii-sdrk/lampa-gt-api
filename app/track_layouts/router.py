@@ -2,9 +2,9 @@ from typing import Annotated
 from uuid import UUID
 
 from fastapi import APIRouter, Body, Depends, Path, Query, status
-from pydantic import BaseModel, NonNegativeInt
 
 from app.auth.dependencies import verify_admin
+from app.core.schemas.base import CatalogQuery
 from app.track_layouts.dependencies import TrackLayoutServiceDep
 from app.track_layouts.schemas import (
     TrackLayoutCreateDTO,
@@ -19,17 +19,12 @@ track_layout_router = APIRouter(
 )
 
 
-class GetTrackLayoutsQuery(BaseModel):
-    limit: NonNegativeInt = 20
-    offset: NonNegativeInt = 0
-
-
 @track_layout_router.get(
     "/",
     status_code=status.HTTP_200_OK,
 )
 async def get_track_layouts(
-    q: Annotated[GetTrackLayoutsQuery, Query()],
+    q: Annotated[CatalogQuery, Query()],
     service: TrackLayoutServiceDep,
 ) -> list[TrackLayoutViewDTO]:
     return await service.get_many(

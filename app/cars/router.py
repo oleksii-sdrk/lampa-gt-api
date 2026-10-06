@@ -2,13 +2,13 @@ from typing import Annotated
 from uuid import UUID
 
 from fastapi import APIRouter, Body, Depends, Path, Query, status
-from pydantic import BaseModel, NonNegativeInt
 
 from app.auth.dependencies import (
     verify_admin,
 )
 from app.cars.dependencies import CarServiceDep
 from app.cars.schemas import CarCreateDTO, CarReadDTO, CarUpdateDTO
+from app.core.schemas.base import CatalogQuery
 from app.views.cars import CarViewDTO
 
 car_router = APIRouter(
@@ -17,17 +17,12 @@ car_router = APIRouter(
 )
 
 
-class GetCarsQuery(BaseModel):
-    limit: NonNegativeInt = 20
-    offset: NonNegativeInt = 0
-
-
 @car_router.get(
     "/",
     status_code=status.HTTP_200_OK,
 )
 async def get_cars(
-    q: Annotated[GetCarsQuery, Query()],
+    q: Annotated[CatalogQuery, Query()],
     service: CarServiceDep,
 ) -> list[CarViewDTO]:
     return await service.get_many(

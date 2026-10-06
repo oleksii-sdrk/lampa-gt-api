@@ -2,7 +2,6 @@ from typing import Annotated
 from uuid import UUID
 
 from fastapi import APIRouter, Body, Depends, Path, Query, status
-from pydantic import BaseModel, NonNegativeInt
 
 from app.auth.dependencies import (
     verify_admin,
@@ -13,6 +12,7 @@ from app.car_listings.schemas import (
     CarListingReadDTO,
     CarListingUpdateDTO,
 )
+from app.core.schemas.base import CatalogQuery
 from app.views.car_listings import CarListingViewDTO
 
 car_listing_router = APIRouter(
@@ -21,17 +21,12 @@ car_listing_router = APIRouter(
 )
 
 
-class GetCarListingsQuery(BaseModel):
-    limit: NonNegativeInt = 20
-    offset: NonNegativeInt = 0
-
-
 @car_listing_router.get(
     "/",
     status_code=status.HTTP_200_OK,
 )
 async def get_car_listings(
-    q: Annotated[GetCarListingsQuery, Query()],
+    q: Annotated[CatalogQuery, Query()],
     service: CarListingServiceDep,
 ) -> list[CarListingViewDTO]:
     return await service.get_many(

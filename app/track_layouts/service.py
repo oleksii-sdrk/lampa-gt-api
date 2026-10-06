@@ -24,7 +24,7 @@ class TrackLayoutService:
     async def get_many(
         self,
         *,
-        limit: int,
+        limit: int | None,
         offset: int,
     ) -> list[TrackLayoutViewDTO]:
         rows = await self._repo.get_many(limit=limit, offset=offset)

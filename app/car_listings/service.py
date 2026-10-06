@@ -22,7 +22,7 @@ class CarListingService:
     async def get_many(
         self,
         *,
-        limit: int = 100,
+        limit: int | None = 100,
         offset: int = 0,
     ) -> list[CarListingViewDTO]:
         rows = await self._repo.get_many(

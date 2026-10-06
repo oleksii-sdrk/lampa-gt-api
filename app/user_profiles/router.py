@@ -2,13 +2,13 @@ from typing import Annotated
 from uuid import UUID
 
 from fastapi import APIRouter, Body, Depends, Path, Query, status
-from pydantic import BaseModel, NonNegativeInt
 
 from app.auth.dependencies import (
     CurrentUserIdDep,
     get_current_user_id,
     verify_authorized,
 )
+from app.core.schemas.base import PaginationQuery
 from app.user_profiles.dependencies import UserProfileServiceDep
 from app.user_profiles.schemas import (
     UserProfileBaseDTO,
@@ -21,11 +21,6 @@ user_profile_router = APIRouter(
     prefix="/user_profiles",
     tags=["User profiles"],
 )
-
-
-class GetUserProfilesQuery(BaseModel):
-    limit: NonNegativeInt = 100
-    offset: NonNegativeInt = 0
 
 
 @user_profile_router.get("/current")
@@ -60,7 +55,7 @@ async def create_current_user_profile(
     dependencies=[Depends(get_current_user_id)],
 )
 async def get_user_profiles(
-    q: Annotated[GetUserProfilesQuery, Query()],
+    q: Annotated[PaginationQuery, Query()],
     service: UserProfileServiceDep,
 ) -> list[UserProfileReadDTO]:
     return await service.get_many(

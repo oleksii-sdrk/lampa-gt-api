@@ -2,9 +2,9 @@ from typing import Annotated
 from uuid import UUID
 
 from fastapi import APIRouter, Body, Depends, Path, Query, status
-from pydantic import BaseModel, NonNegativeInt
 
 from app.auth.dependencies import verify_admin
+from app.core.schemas.base import CatalogQuery
 from app.tracks.dependencies import TrackServiceDep
 from app.tracks.schemas import TrackCreateDTO, TrackReadDTO, TrackUpdateDTO
 from app.views.tracks import TrackViewDTO
@@ -15,17 +15,12 @@ track_router = APIRouter(
 )
 
 
-class GetTracksQuery(BaseModel):
-    limit: NonNegativeInt = 20
-    offset: NonNegativeInt = 0
-
-
 @track_router.get(
     "/",
     status_code=status.HTTP_200_OK,
 )
 async def get_tracks(
-    q: Annotated[GetTracksQuery, Query()],
+    q: Annotated[CatalogQuery, Query()],
     service: TrackServiceDep,
 ) -> list[TrackViewDTO]:
     return await service.get_many(

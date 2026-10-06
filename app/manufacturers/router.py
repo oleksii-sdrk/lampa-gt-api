@@ -2,9 +2,9 @@ from typing import Annotated
 from uuid import UUID
 
 from fastapi import APIRouter, Body, Depends, Path, Query, status
-from pydantic import BaseModel, NonNegativeInt
 
 from app.auth.dependencies import verify_admin
+from app.core.schemas.base import CatalogQuery
 from app.manufacturers.dependencies import ManufacturerServiceDep
 from app.manufacturers.schemas import (
     ManufacturerCreateDTO,
@@ -19,17 +19,12 @@ manufacturer_router = APIRouter(
 )
 
 
-class GetManufacturersQuery(BaseModel):
-    limit: NonNegativeInt = 20
-    offset: NonNegativeInt = 0
-
-
 @manufacturer_router.get(
     "/",
     status_code=status.HTTP_200_OK,
 )
 async def get_manufacturers(
-    q: Annotated[GetManufacturersQuery, Query()],
+    q: Annotated[CatalogQuery, Query()],
     service: ManufacturerServiceDep,
 ) -> list[ManufacturerViewDTO]:
     return await service.get_many(
