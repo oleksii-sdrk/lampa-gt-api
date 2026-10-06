@@ -15,6 +15,9 @@ from app.core.routers.dev import dev_router
 from app.core.routers.root import root_router
 from app.jobs.router import job_router
 from app.manufacturers.router import manufacturer_router
+from app.stage_sessions.router import stage_session_router
+from app.tournament_stages.router import tournament_stage_router
+from app.tournaments.router import tournament_router
 from app.track_layouts.router import track_layout_router
 from app.tracks.router import track_router
 from app.user_profiles.router import user_profile_router
@@ -27,6 +30,9 @@ openapi_tags = [
     {"name": "Tracks"},
     {"name": "Track layouts"},
     {"name": "Car listings"},
+    {"name": "Tournaments"},
+    {"name": "Tournament stages"},
+    {"name": "Stage sessions"},
     {"name": "Jobs"},
 ]
 
@@ -67,6 +73,9 @@ app.include_router(car_router)
 app.include_router(track_router)
 app.include_router(track_layout_router)
 app.include_router(car_listing_router)
+app.include_router(tournament_router)
+app.include_router(tournament_stage_router)
+app.include_router(stage_session_router)
 app.include_router(job_router)
 
 if settings.debug:
