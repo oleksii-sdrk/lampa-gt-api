@@ -5,14 +5,14 @@ import sqlalchemy as sa
 from sqlalchemy.dialects import postgresql as pg
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
-from app.core.models.base import Base, TimestampMixin, UUIDPKMixin
+from app.core.models.base import ArchivableMixin, Base, TimestampMixin, UUIDPKMixin
 from app.track_layouts.enums import TimeAtStart
 
 if TYPE_CHECKING:
     from app.tracks.model import Track
 
 
-class TrackLayout(TimestampMixin, UUIDPKMixin, Base):
+class TrackLayout(ArchivableMixin, TimestampMixin, UUIDPKMixin, Base):
     __tablename__ = "track_layouts"
     __table_args__ = (
         sa.CheckConstraint(

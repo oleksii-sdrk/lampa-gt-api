@@ -3,7 +3,13 @@ from uuid import UUID
 from pydantic import NonNegativeFloat, NonNegativeInt, PositiveInt
 
 from app.cars.enums import Aspiration, CarCategory, CarGroup, DriveTrain
-from app.core.schemas.base import BaseDTO, IDMixin, NonEmptyString, TimestampMixin
+from app.core.schemas.base import (
+    ArchivableMixin,
+    BaseDTO,
+    IDMixin,
+    NonEmptyString,
+    TimestampMixin,
+)
 
 
 class CarCoreDTO(BaseDTO):
@@ -38,11 +44,11 @@ class CarCreateDTO(CarBaseDTO):
     pass
 
 
-class CarReadDTO(IDMixin, TimestampMixin, CarBaseDTO):
+class CarReadDTO(IDMixin, TimestampMixin, ArchivableMixin, CarBaseDTO):
     pass
 
 
-class CarPublicDTO(IDMixin, TimestampMixin, CarCoreDTO):
+class CarPublicDTO(IDMixin, TimestampMixin, ArchivableMixin, CarCoreDTO):
     pass
 
 
@@ -68,3 +74,4 @@ class CarUpdateDTO(BaseDTO):
     width: NonNegativeInt | None = None
     height: NonNegativeInt | None = None
     price: NonNegativeInt | None = None
+    is_archived: bool | None = None

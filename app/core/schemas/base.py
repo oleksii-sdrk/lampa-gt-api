@@ -28,6 +28,10 @@ class TimestampMixin(BaseModel):
     updated_at: datetime
 
 
+class ArchivableMixin(BaseModel):
+    is_archived: bool
+
+
 class BaseDeleteDTO(BaseModel):
     ids: UniqueList[UUID] = Field(min_length=1)
 

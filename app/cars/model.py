@@ -5,14 +5,14 @@ import sqlalchemy as sa
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.cars.enums import Aspiration, CarCategory, CarGroup, DriveTrain
-from app.core.models.base import Base, TimestampMixin, UUIDPKMixin
+from app.core.models.base import ArchivableMixin, Base, TimestampMixin, UUIDPKMixin
 
 if TYPE_CHECKING:
     from app.car_listings.model import CarListing
     from app.manufacturers.model import Manufacturer
 
 
-class Car(TimestampMixin, UUIDPKMixin, Base):
+class Car(ArchivableMixin, TimestampMixin, UUIDPKMixin, Base):
     __tablename__ = "cars"
     __table_args__ = (
         sa.CheckConstraint(

@@ -1,7 +1,7 @@
 from datetime import datetime
 from uuid import UUID, uuid4
 
-from sqlalchemy import DateTime, func, text
+from sqlalchemy import DateTime, false, func, text
 from sqlalchemy.orm import (
     DeclarativeBase,
     Mapped,
@@ -36,3 +36,10 @@ class TimestampMixin:
         server_default=func.now(),
         onupdate=func.now(),
     )
+
+
+class ArchivableMixin:
+    """Catalog rows are never deleted: a removed game item is archived instead,
+    so that past tournaments can still refer to it."""
+
+    is_archived: Mapped[bool] = mapped_column(server_default=false())

@@ -1,6 +1,12 @@
 from pydantic import BaseModel
 
-from app.core.schemas.base import BaseDTO, IDMixin, NonEmptyString, TimestampMixin
+from app.core.schemas.base import (
+    ArchivableMixin,
+    BaseDTO,
+    IDMixin,
+    NonEmptyString,
+    TimestampMixin,
+)
 from app.manufacturers.enums import Country, Region
 
 
@@ -22,11 +28,15 @@ class ManufacturerCreateDTO(ManufacturerBaseDTO):
     pass
 
 
-class ManufacturerReadDTO(IDMixin, TimestampMixin, RegionMixin, ManufacturerBaseDTO):
+class ManufacturerReadDTO(
+    IDMixin, TimestampMixin, ArchivableMixin, RegionMixin, ManufacturerBaseDTO
+):
     pass
 
 
-class ManufacturerPublicDTO(IDMixin, TimestampMixin, RegionMixin, ManufacturerCoreDTO):
+class ManufacturerPublicDTO(
+    IDMixin, TimestampMixin, ArchivableMixin, RegionMixin, ManufacturerCoreDTO
+):
     pass
 
 
@@ -35,3 +45,4 @@ class ManufacturerUpdateDTO(BaseDTO):
     brand: NonEmptyString | None = None
     logo_url: str | None = None
     country: Country | None = None
+    is_archived: bool | None = None

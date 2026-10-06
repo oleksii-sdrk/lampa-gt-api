@@ -3,13 +3,13 @@ from typing import TYPE_CHECKING
 import sqlalchemy as sa
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
-from app.core.models.base import Base, TimestampMixin, UUIDPKMixin
+from app.core.models.base import ArchivableMixin, Base, TimestampMixin, UUIDPKMixin
 
 if TYPE_CHECKING:
     from app.track_layouts.model import TrackLayout
 
 
-class Track(TimestampMixin, UUIDPKMixin, Base):
+class Track(ArchivableMixin, TimestampMixin, UUIDPKMixin, Base):
     __tablename__ = "tracks"
     __table_args__ = (
         sa.CheckConstraint(

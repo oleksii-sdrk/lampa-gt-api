@@ -2,7 +2,13 @@ from uuid import UUID
 
 from pydantic import Field, NonNegativeFloat, PositiveFloat, PositiveInt
 
-from app.core.schemas.base import BaseDTO, IDMixin, NonEmptyString, TimestampMixin
+from app.core.schemas.base import (
+    ArchivableMixin,
+    BaseDTO,
+    IDMixin,
+    NonEmptyString,
+    TimestampMixin,
+)
 from app.track_layouts.enums import TimeAtStart
 
 
@@ -28,11 +34,13 @@ class TrackLayoutCreateDTO(TrackLayoutBaseDTO):
     pass
 
 
-class TrackLayoutReadDTO(IDMixin, TimestampMixin, TrackLayoutBaseDTO):
+class TrackLayoutReadDTO(IDMixin, TimestampMixin, ArchivableMixin, TrackLayoutBaseDTO):
     pass
 
 
-class TrackLayoutPublicDTO(IDMixin, TimestampMixin, TrackLayoutCoreDTO):
+class TrackLayoutPublicDTO(
+    IDMixin, TimestampMixin, ArchivableMixin, TrackLayoutCoreDTO
+):
     pass
 
 
@@ -49,3 +57,4 @@ class TrackLayoutUpdateDTO(BaseDTO):
     has_night: bool | None = None
     weather_slot_duration: int | None = None
     time_at_start: list[TimeAtStart] | None = None
+    is_archived: bool | None = None

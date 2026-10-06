@@ -3,14 +3,14 @@ from typing import TYPE_CHECKING
 import sqlalchemy as sa
 from sqlalchemy.orm import Mapped, mapped_column, relationship, validates
 
-from app.core.models.base import Base, TimestampMixin, UUIDPKMixin
+from app.core.models.base import ArchivableMixin, Base, TimestampMixin, UUIDPKMixin
 from app.manufacturers.enums import COUNTRY_TO_REGION, Country, Region
 
 if TYPE_CHECKING:
     from app.cars.model import Car
 
 
-class Manufacturer(TimestampMixin, UUIDPKMixin, Base):
+class Manufacturer(ArchivableMixin, TimestampMixin, UUIDPKMixin, Base):
     __tablename__ = "manufacturers"
 
     external_id: Mapped[int] = mapped_column(unique=True)
