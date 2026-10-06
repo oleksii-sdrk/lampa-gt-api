@@ -2,7 +2,7 @@ from typing import Sequence
 from uuid import UUID
 
 from sqlalchemy import ColumnElement, select
-from sqlalchemy.orm import joinedload, selectinload
+from sqlalchemy.orm import joinedload
 
 from app.cars.model import Car
 from app.cars.schemas import CarCreateDTO, CarUpdateDTO
@@ -21,7 +21,6 @@ class CarRepository(AbstractRepository[Car, CarCreateDTO, CarUpdateDTO]):
     ) -> Sequence[Car]:
         stmt = (
             select(Car)
-            .options(selectinload(Car.manufacturer))
             .where(*filters)
             .limit(limit)
             .offset(offset)
@@ -32,7 +31,7 @@ class CarRepository(AbstractRepository[Car, CarCreateDTO, CarUpdateDTO]):
         return rows
 
     async def get_one(self, *, id: UUID) -> Car | None:
-        stmt = select(Car).options(joinedload(Car.manufacturer)).where(Car.id == id)
+        stmt = select(Car).where(Car.id == id)
         result = await self._db.execute(stmt)
         row = result.scalar_one_or_none()
         return row
@@ -41,12 +40,11 @@ class CarRepository(AbstractRepository[Car, CarCreateDTO, CarUpdateDTO]):
         row = Car(**payload.model_dump())
         self._db.add(row)
         await self._flush()
-        await self._db.refresh(row)
         await self._db.refresh(row, attribute_names=["manufacturer"])
         return row
 
     async def update_one(self, *, id: UUID, payload: CarUpdateDTO) -> Car | None:
-        stmt = select(Car).options(joinedload(Car.manufacturer)).where(Car.id == id)
+        stmt = select(Car).where(Car.id == id)
         result = await self._db.execute(stmt)
         row = result.scalar_one_or_none()
 
@@ -57,18 +55,10 @@ class CarRepository(AbstractRepository[Car, CarCreateDTO, CarUpdateDTO]):
             setattr(row, k, v)
 
         await self._flush()
-        await self._db.refresh(row)
         return row
 
     async def delete_one(self, *, id: UUID) -> Car | None:
-        stmt = (
-            select(Car)
-            .options(
-                joinedload(Car.manufacturer),
-                joinedload(Car.listing),
-            )
-            .where(Car.id == id)
-        )
+        stmt = select(Car).options(joinedload(Car.listing)).where(Car.id == id)
         result = await self._db.execute(stmt)
         row = result.scalar_one_or_none()
 
