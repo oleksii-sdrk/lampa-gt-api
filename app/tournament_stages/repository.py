@@ -1,0 +1,73 @@
+from typing import Mapping, Sequence
+from uuid import UUID
+
+from sqlalchemy import ColumnElement, delete, select
+
+from app.tournament_stages.model import START_TIME_UNIQUE, TournamentStage
+from app.tournament_stages.schemas import (
+    TournamentStageInsertDTO,
+    TournamentStageUpdateDTO,
+)
+from app.tournament_stages.service import TournamentStageRepositoryABC
+
+
+class TournamentStageRepository(TournamentStageRepositoryABC):
+    entity_name = "Tournament stage"
+
+    async def get_many(
+        self,
+        *,
+        limit: int | None = None,
+        offset: int = 0,
+        filters: Sequence[ColumnElement[bool]] = (),
+    ) -> Sequence[TournamentStage]:
+        stmt = (
+            select(TournamentStage)
+            .where(*filters)
+            .order_by(TournamentStage.starts_at, TournamentStage.id)
+            .limit(limit)
+            .offset(offset)
+        )
+        result = await self._db.execute(stmt)
+        return result.scalars().all()
+
+    async def create_many(
+        self, *, payloads: Sequence[TournamentStageInsertDTO]
+    ) -> Sequence[TournamentStage]:
+        rows = [TournamentStage(**payload.model_dump()) for payload in payloads]
+        self._db.add_all(rows)
+        await self._flush()
+        return rows
+
+    async def update_many(
+        self, *, payloads: Mapping[UUID, TournamentStageUpdateDTO]
+    ) -> Sequence[TournamentStage]:
+        result = await self._db.execute(
+            select(TournamentStage)
+            .where(TournamentStage.id.in_(payloads))
+            .execution_options(populate_existing=True)
+        )
+        order = {id: i for i, id in enumerate(payloads)}
+        rows = sorted(result.scalars(), key=lambda row: order[row.id])
+
+        # Stages may swap their start times, which is a duplicate in between.
+        await self._defer(START_TIME_UNIQUE)
+
+        for row in rows:
+            for k, v in payloads[row.id].model_dump(exclude_unset=True).items():
+                setattr(row, k, v)
+
+        await self._flush()
+        await self._check_deferred(START_TIME_UNIQUE)
+
+        return rows
+
+    async def delete_many(self, *, ids: list[UUID]) -> Sequence[TournamentStage]:
+        stmt = (
+            delete(TournamentStage)
+            .where(TournamentStage.id.in_(ids))
+            .returning(TournamentStage)
+        )
+        rows = await self._guard(self._db.execute(stmt))
+        await self._flush()
+        return rows.scalars().all()
