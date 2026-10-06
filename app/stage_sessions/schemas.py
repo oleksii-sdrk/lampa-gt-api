@@ -184,13 +184,18 @@ class StageSessionUpdateDTO(BasePatchDTO):
                 raise ValueError(f"{a} and {b} must be sent together")
             return a in sent
 
-        if pair("is_qualifier", "duration_kind"):
-            assert self.is_qualifier is not None and self.duration_kind is not None
+        if (
+            pair("is_qualifier", "duration_kind")
+            and self.is_qualifier is not None
+            and self.duration_kind is not None
+        ):
             _check_qualifier_is_timed(self.is_qualifier, self.duration_kind)
 
-        if pair("allowed_tyre_compounds", "required_tyre_compounds"):
-            assert self.allowed_tyre_compounds is not None
-            assert self.required_tyre_compounds is not None
+        if (
+            pair("allowed_tyre_compounds", "required_tyre_compounds")
+            and self.allowed_tyre_compounds is not None
+            and self.required_tyre_compounds is not None
+        ):
             _check_required_within_allowed(
                 self.required_tyre_compounds, self.allowed_tyre_compounds
             )
