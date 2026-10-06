@@ -12,6 +12,7 @@ from pydantic import (
 from app.cars.enums import CarGroup
 from app.core.schemas.base import (
     BaseDTO,
+    BasePatchDTO,
     IDMixin,
     NonEmptyString,
     TimestampMixin,
@@ -71,7 +72,7 @@ class TournamentStagePublicDTO(IDMixin, TimestampMixin, TournamentStageCoreDTO):
     tournament_id: UUID
 
 
-class TournamentStageUpdateDTO(BaseDTO):
+class TournamentStageUpdateDTO(BasePatchDTO):
     """Partial update. `tournament_id` is immutable.
 
     Fields that are nullable in the table (`title`, `description_md`,
@@ -84,6 +85,14 @@ class TournamentStageUpdateDTO(BaseDTO):
     """
 
     model_config = ConfigDict(extra="forbid")
+    nullable_fields = frozenset(
+        {
+            "title",
+            "description_md",
+            "allowed_region",
+            "allowed_country",
+        }
+    )
 
     starts_at: AwareDatetime | None = None
     title: NonEmptyString | None = None
@@ -98,17 +107,7 @@ class TournamentStageUpdateDTO(BaseDTO):
 
     @model_validator(mode="after")
     def _validate_patch(self) -> "TournamentStageUpdateDTO":
-        nullable = {
-            "title",
-            "description_md",
-            "allowed_region",
-            "allowed_country",
-        }
         sent = self.model_fields_set
-
-        for name in sent - nullable:
-            if getattr(self, name) is None:
-                raise ValueError(f"{name} cannot be null")
 
         if ("allowed_region" in sent) != ("allowed_country" in sent):
             raise ValueError("allowed_region and allowed_country must be sent together")

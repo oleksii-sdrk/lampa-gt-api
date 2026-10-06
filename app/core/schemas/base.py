@@ -1,8 +1,16 @@
 from datetime import datetime
-from typing import Annotated, TypeVar
+from typing import Annotated, ClassVar, TypeVar
 from uuid import UUID
 
-from pydantic import AfterValidator, BaseModel, ConfigDict, Field, StringConstraints
+from pydantic import (
+    AfterValidator,
+    BaseModel,
+    ConfigDict,
+    Field,
+    StringConstraints,
+    ValidationInfo,
+    field_validator,
+)
 
 
 def _unique[T](items: list[T]) -> list[T]:
@@ -17,6 +25,22 @@ UniqueList = Annotated[list[T], AfterValidator(_unique)]
 
 class BaseDTO(BaseModel):
     model_config = ConfigDict(from_attributes=True)
+
+
+class BasePatchDTO(BaseDTO):
+    """A partial update: a field that is sent may be null only if its column is."""
+
+    nullable_fields: ClassVar[frozenset[str]] = frozenset()
+
+    # Runs only for values that were sent, so an omitted field is never checked,
+    # and the error points at the field (`loc`), which a form can highlight.
+    @field_validator("*", mode="after")
+    @classmethod
+    def _reject_nulls(cls, value: object, info: ValidationInfo) -> object:
+        if value is None and info.field_name not in cls.nullable_fields:
+            raise ValueError("cannot be null")
+
+        return value
 
 
 class IDMixin(BaseModel):

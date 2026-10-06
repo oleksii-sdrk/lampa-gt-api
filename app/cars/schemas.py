@@ -1,11 +1,12 @@
 from uuid import UUID
 
-from pydantic import NonNegativeFloat, NonNegativeInt, PositiveInt, model_validator
+from pydantic import NonNegativeFloat, NonNegativeInt, PositiveInt
 
 from app.cars.enums import Aspiration, CarCategory, CarGroup, DriveTrain
 from app.core.schemas.base import (
     ArchivableMixin,
     BaseDTO,
+    BasePatchDTO,
     IDMixin,
     NonEmptyString,
     TimestampMixin,
@@ -52,7 +53,25 @@ class CarPublicDTO(IDMixin, TimestampMixin, ArchivableMixin, CarCoreDTO):
     pass
 
 
-class CarUpdateDTO(BaseDTO):
+class CarUpdateDTO(BasePatchDTO):
+    nullable_fields = frozenset(
+        {
+            "pp",
+            "displacement",
+            "hp_power",
+            "bhp_power",
+            "max_torque",
+            "group",
+            "drivetrain",
+            "aspiration",
+            "weight",
+            "length",
+            "width",
+            "height",
+            "price",
+        }
+    )
+
     manufacturer_id: UUID | None = None
     model: NonEmptyString | None = None
     tagline: str | None = None
@@ -75,27 +94,3 @@ class CarUpdateDTO(BaseDTO):
     height: NonNegativeInt | None = None
     price: NonNegativeInt | None = None
     is_archived: bool | None = None
-
-    @model_validator(mode="after")
-    def _validate_patch(self) -> "CarUpdateDTO":
-        nullable = {
-            "pp",
-            "displacement",
-            "hp_power",
-            "bhp_power",
-            "max_torque",
-            "group",
-            "drivetrain",
-            "aspiration",
-            "weight",
-            "length",
-            "width",
-            "height",
-            "price",
-        }
-
-        for name in self.model_fields_set - nullable:
-            if getattr(self, name) is None:
-                raise ValueError(f"{name} cannot be null")
-
-        return self

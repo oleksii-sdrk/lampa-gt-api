@@ -9,7 +9,13 @@ from pydantic import (
     model_validator,
 )
 
-from app.core.schemas.base import BaseDTO, IDMixin, TimestampMixin, UniqueList
+from app.core.schemas.base import (
+    BaseDTO,
+    BasePatchDTO,
+    IDMixin,
+    TimestampMixin,
+    UniqueList,
+)
 from app.stage_sessions.enums import (
     DurationKind,
     PenaltyKind,
@@ -121,7 +127,7 @@ class StageSessionReadDTO(IDMixin, TimestampMixin, StageSessionCoreDTO):
     stage_id: UUID
 
 
-class StageSessionUpdateDTO(BaseDTO):
+class StageSessionUpdateDTO(BasePatchDTO):
     """Partial update. `stage_id` is immutable.
 
     Fields that are nullable in the table (`required_car_id`,
@@ -134,6 +140,15 @@ class StageSessionUpdateDTO(BaseDTO):
     """
 
     model_config = ConfigDict(extra="forbid")
+    nullable_fields = frozenset(
+        {
+            "required_car_id",
+            "fuel_consumption_rate",
+            "refuel_speed",
+            "start_type",
+            "start_fuel",
+        }
+    )
 
     session_order: PositiveInt | None = None
     is_qualifier: bool | None = None
@@ -162,17 +177,6 @@ class StageSessionUpdateDTO(BaseDTO):
 
     @model_validator(mode="after")
     def _validate_patch(self) -> "StageSessionUpdateDTO":
-        nullable = {
-            "required_car_id",
-            "fuel_consumption_rate",
-            "refuel_speed",
-            "start_type",
-            "start_fuel",
-        }
-        for name in self.model_fields_set - nullable:
-            if getattr(self, name) is None:
-                raise ValueError(f"{name} cannot be null")
-
         sent = self.model_fields_set
 
         def pair(a: str, b: str) -> bool:

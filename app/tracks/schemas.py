@@ -1,6 +1,7 @@
 from app.core.schemas.base import (
     ArchivableMixin,
     BaseDTO,
+    BasePatchDTO,
     IDMixin,
     NonEmptyString,
     TimestampMixin,
@@ -29,7 +30,7 @@ class TrackPublicDTO(IDMixin, TimestampMixin, ArchivableMixin, TrackCoreDTO):
     pass
 
 
-class TrackUpdateDTO(BaseDTO):
+class TrackUpdateDTO(BasePatchDTO):
     external_id: NonEmptyString | None = None
     name: NonEmptyString | None = None
     country: NonEmptyString | None = None

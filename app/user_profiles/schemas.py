@@ -3,7 +3,7 @@ from uuid import UUID
 
 from pydantic import StringConstraints
 
-from app.core.schemas.base import BaseDTO, TimestampMixin
+from app.core.schemas.base import BaseDTO, BasePatchDTO, TimestampMixin
 from app.user_profiles.model import UserRole
 
 type PsnIdStr = Annotated[
@@ -45,7 +45,18 @@ class UserProfileReadDTO(TimestampMixin, UserProfileBaseDTO):
     role: UserRole
 
 
-class UserProfileUpdateDTO(BaseDTO):
+class UserProfileUpdateDTO(BasePatchDTO):
+    nullable_fields = frozenset(
+        {
+            "display_name",
+            "full_name",
+            "location",
+            "telegram_slug",
+            "avatar_url",
+            "youtube_url",
+        }
+    )
+
     psn_id: PsnIdStr | None = None
 
     display_name: DisplayNameStr = None

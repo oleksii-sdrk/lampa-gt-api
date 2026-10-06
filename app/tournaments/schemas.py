@@ -5,6 +5,7 @@ from pydantic import ConfigDict, Field, model_validator
 
 from app.core.schemas.base import (
     BaseDTO,
+    BasePatchDTO,
     IDMixin,
     NonEmptyString,
     TimestampMixin,
@@ -71,7 +72,7 @@ class TournamentPublicDTO(IDMixin, TimestampMixin, TournamentCoreDTO):
     organizer_id: UUID
 
 
-class TournamentUpdateDTO(BaseDTO):
+class TournamentUpdateDTO(BasePatchDTO):
     """Partial update.
 
     Fields that are nullable in the table accept an explicit null, all others
@@ -83,6 +84,16 @@ class TournamentUpdateDTO(BaseDTO):
     """
 
     model_config = ConfigDict(extra="forbid")
+    nullable_fields = frozenset(
+        {
+            "cancel_reason",
+            "cover_image_url",
+            "description_md",
+            "regulation_md",
+            "community_name",
+            "community_url",
+        }
+    )
 
     title: NonEmptyString | None = None
     community_name: NonEmptyString | None = None
@@ -114,19 +125,7 @@ class TournamentUpdateDTO(BaseDTO):
 
     @model_validator(mode="after")
     def _validate_patch(self) -> "TournamentUpdateDTO":
-        nullable = {
-            "cancel_reason",
-            "cover_image_url",
-            "description_md",
-            "regulation_md",
-            "community_name",
-            "community_url",
-        }
         sent = self.model_fields_set
-
-        for name in sent - nullable:
-            if getattr(self, name) is None:
-                raise ValueError(f"{name} cannot be null")
 
         if "status" not in sent:
             if "cancel_reason" in sent:

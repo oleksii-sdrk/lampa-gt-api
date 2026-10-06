@@ -5,6 +5,7 @@ from pydantic import Field, NonNegativeFloat, PositiveFloat, PositiveInt
 from app.core.schemas.base import (
     ArchivableMixin,
     BaseDTO,
+    BasePatchDTO,
     IDMixin,
     NonEmptyString,
     TimestampMixin,
@@ -44,7 +45,7 @@ class TrackLayoutPublicDTO(
     pass
 
 
-class TrackLayoutUpdateDTO(BaseDTO):
+class TrackLayoutUpdateDTO(BasePatchDTO):
     track_id: UUID | None = None
     external_id: NonEmptyString | None = None
     name: NonEmptyString | None = None

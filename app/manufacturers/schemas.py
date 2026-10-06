@@ -3,6 +3,7 @@ from pydantic import BaseModel
 from app.core.schemas.base import (
     ArchivableMixin,
     BaseDTO,
+    BasePatchDTO,
     IDMixin,
     NonEmptyString,
     TimestampMixin,
@@ -40,7 +41,7 @@ class ManufacturerPublicDTO(
     pass
 
 
-class ManufacturerUpdateDTO(BaseDTO):
+class ManufacturerUpdateDTO(BasePatchDTO):
     external_id: int | None = None
     brand: NonEmptyString | None = None
     logo_url: str | None = None

@@ -4,7 +4,7 @@ from uuid import UUID
 from pydantic import NonNegativeInt, PositiveInt
 
 from app.car_listings.enums import ListingDealership, ListingStatus
-from app.core.schemas.base import BaseDTO
+from app.core.schemas.base import BaseDTO, BasePatchDTO
 
 
 class CarListingCoreDTO(BaseDTO):
@@ -34,7 +34,14 @@ class CarListingPublicDTO(CarListingCoreDTO):
     pass
 
 
-class CarListingUpdateDTO(BaseDTO):
+class CarListingUpdateDTO(BasePatchDTO):
+    nullable_fields = frozenset(
+        {
+            "estimate_days",
+            "price_in_brands_central",
+        }
+    )
+
     dealership: ListingDealership | None = None
     status: ListingStatus | None = None
     estimate_days: int | None = None
