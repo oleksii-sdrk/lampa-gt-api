@@ -15,7 +15,6 @@ from app.track_layouts.enums import TimeAtStart
 
 class TrackLayoutCoreDTO(BaseDTO):
     name: NonEmptyString
-    full_name: NonEmptyString
     length_m: PositiveInt
     straight_m: PositiveFloat
     elevation_gap_m: NonNegativeFloat
@@ -49,7 +48,6 @@ class TrackLayoutUpdateDTO(BasePatchDTO):
     track_id: UUID | None = None
     external_id: NonEmptyString | None = None
     name: NonEmptyString | None = None
-    full_name: NonEmptyString | None = None
     length_m: PositiveInt | None = None
     straight_m: PositiveFloat | None = None
     elevation_gap_m: NonNegativeFloat | None = None

@@ -22,10 +22,6 @@ class TrackLayout(ArchivableMixin, TimestampMixin, UUIDPKMixin, Base):
         sa.CheckConstraint(
             "char_length(btrim(name)) > 0", name="ck_track_layouts_name_not_blank"
         ),
-        sa.CheckConstraint(
-            "char_length(btrim(full_name)) > 0",
-            name="ck_track_layouts_full_name_not_blank",
-        ),
         sa.CheckConstraint("length_m > 0", name="ck_track_layouts_length_m_positive"),
         sa.CheckConstraint(
             "straight_m > 0", name="ck_track_layouts_straight_m_positive"
@@ -51,7 +47,6 @@ class TrackLayout(ArchivableMixin, TimestampMixin, UUIDPKMixin, Base):
     track: Mapped["Track"] = relationship(back_populates="layouts", lazy="raise")
     external_id: Mapped[str] = mapped_column(unique=True)
     name: Mapped[str]
-    full_name: Mapped[str]
     length_m: Mapped[int]
     straight_m: Mapped[float] = mapped_column(sa.Double)
     elevation_gap_m: Mapped[float] = mapped_column(sa.Double)
