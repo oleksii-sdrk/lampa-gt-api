@@ -2,13 +2,13 @@ from uuid import UUID
 
 from pydantic import Field, NonNegativeFloat, PositiveFloat, PositiveInt
 
-from app.core.schemas.base import BaseDTO, IDMixin, NonBlankString, TimestampMixin
+from app.core.schemas.base import BaseDTO, IDMixin, NonEmptyString, TimestampMixin
 from app.track_layouts.enums import TimeAtStart
 
 
 class TrackLayoutCoreDTO(BaseDTO):
-    name: NonBlankString
-    full_name: NonBlankString
+    name: NonEmptyString
+    full_name: NonEmptyString
     length_m: PositiveInt
     straight_m: PositiveFloat
     elevation_gap_m: NonNegativeFloat
@@ -20,7 +20,7 @@ class TrackLayoutCoreDTO(BaseDTO):
 
 
 class TrackLayoutBaseDTO(TrackLayoutCoreDTO):
-    external_id: NonBlankString
+    external_id: NonEmptyString
     track_id: UUID
 
 
@@ -38,9 +38,9 @@ class TrackLayoutPublicDTO(IDMixin, TimestampMixin, TrackLayoutCoreDTO):
 
 class TrackLayoutUpdateDTO(BaseDTO):
     track_id: UUID | None = None
-    external_id: NonBlankString | None = None
-    name: NonBlankString | None = None
-    full_name: NonBlankString | None = None
+    external_id: NonEmptyString | None = None
+    name: NonEmptyString | None = None
+    full_name: NonEmptyString | None = None
     length_m: PositiveInt | None = None
     straight_m: PositiveFloat | None = None
     elevation_gap_m: NonNegativeFloat | None = None

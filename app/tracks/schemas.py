@@ -1,14 +1,14 @@
-from app.core.schemas.base import BaseDTO, IDMixin, NonBlankString, TimestampMixin
+from app.core.schemas.base import BaseDTO, IDMixin, NonEmptyString, TimestampMixin
 
 
 class TrackCoreDTO(BaseDTO):
-    name: NonBlankString
-    country: NonBlankString
-    thumbnail_url: NonBlankString
+    name: NonEmptyString
+    country: NonEmptyString
+    thumbnail_url: NonEmptyString
 
 
 class TrackBaseDTO(TrackCoreDTO):
-    external_id: NonBlankString
+    external_id: NonEmptyString
 
 
 class TrackCreateDTO(TrackBaseDTO):
@@ -24,7 +24,7 @@ class TrackPublicDTO(IDMixin, TimestampMixin, TrackCoreDTO):
 
 
 class TrackUpdateDTO(BaseDTO):
-    external_id: NonBlankString | None = None
-    name: NonBlankString | None = None
-    country: NonBlankString | None = None
-    thumbnail_url: NonBlankString | None = None
+    external_id: NonEmptyString | None = None
+    name: NonEmptyString | None = None
+    country: NonEmptyString | None = None
+    thumbnail_url: NonEmptyString | None = None

@@ -18,8 +18,6 @@ class TimestampMixin(BaseModel):
     updated_at: datetime
 
 
-type NonEmptyString = Annotated[str, StringConstraints(min_length=1)]
-
-type NonBlankString = Annotated[
+type NonEmptyString = Annotated[
     str, StringConstraints(strip_whitespace=True, min_length=1)
 ]
