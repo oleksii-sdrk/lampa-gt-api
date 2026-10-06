@@ -78,11 +78,11 @@ type RequireAdminDep = Annotated[None, Depends(verify_admin)]
 
 
 async def verify_authorized(
-    user_id: Annotated[UUID, Path()],
+    id: Annotated[UUID, Path()],
     current_user_id: CurrentUserIdDep,
     service: UserProfileServiceDep,
 ) -> None:
-    if current_user_id == user_id:
+    if current_user_id == id:
         return
 
     await verify_admin(user_id=current_user_id, service=service)
