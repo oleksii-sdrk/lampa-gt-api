@@ -1,5 +1,6 @@
 from uuid import UUID
 
+from app.cars.exceptions import CarNotFoundError
 from app.cars.model import Car
 from app.cars.schemas import CarCreateDTO, CarReadDTO, CarUpdateDTO
 from app.core.repositories.base import AbstractRepository
@@ -29,10 +30,13 @@ class CarService:
         self,
         *,
         id: UUID,
-    ) -> CarViewDTO | None:
+    ) -> CarViewDTO:
         row = await self._repo.get_one(id=id)
 
-        return CarViewDTO.model_validate(row) if row else None
+        if row is None:
+            raise CarNotFoundError()
+
+        return CarViewDTO.model_validate(row)
 
     async def create_one(
         self,
@@ -47,16 +51,22 @@ class CarService:
         *,
         id: UUID,
         payload: CarUpdateDTO,
-    ) -> CarReadDTO | None:
+    ) -> CarReadDTO:
         row = await self._repo.update_one(id=id, payload=payload)
 
-        return CarReadDTO.model_validate(row) if row else None
+        if row is None:
+            raise CarNotFoundError()
+
+        return CarReadDTO.model_validate(row)
 
     async def delete_one(
         self,
         *,
         id: UUID,
-    ) -> CarReadDTO | None:
+    ) -> CarReadDTO:
         row = await self._repo.delete_one(id=id)
 
-        return CarReadDTO.model_validate(row) if row else None
+        if row is None:
+            raise CarNotFoundError()
+
+        return CarReadDTO.model_validate(row)

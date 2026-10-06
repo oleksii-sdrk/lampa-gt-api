@@ -1,6 +1,7 @@
 from uuid import UUID
 
 from app.core.repositories.base import AbstractRepository
+from app.tracks.exceptions import TrackNotFoundError
 from app.tracks.model import Track
 from app.tracks.schemas import (
     TrackCreateDTO,
@@ -29,11 +30,11 @@ class TrackService:
         self,
         *,
         id: UUID,
-    ) -> TrackViewDTO | None:
+    ) -> TrackViewDTO:
         row = await self._repo.get_one(id=id)
 
         if row is None:
-            return None
+            raise TrackNotFoundError()
 
         return TrackViewDTO.model_validate(row)
 
@@ -51,16 +52,22 @@ class TrackService:
         *,
         id: UUID,
         payload: TrackUpdateDTO,
-    ) -> TrackReadDTO | None:
+    ) -> TrackReadDTO:
         row = await self._repo.update_one(id=id, payload=payload)
 
-        return TrackReadDTO.model_validate(row) if row else None
+        if row is None:
+            raise TrackNotFoundError()
+
+        return TrackReadDTO.model_validate(row)
 
     async def delete_one(
         self,
         *,
         id: UUID,
-    ) -> TrackReadDTO | None:
+    ) -> TrackReadDTO:
         row = await self._repo.delete_one(id=id)
 
-        return TrackReadDTO.model_validate(row) if row else None
+        if row is None:
+            raise TrackNotFoundError()
+
+        return TrackReadDTO.model_validate(row)

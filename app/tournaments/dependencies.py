@@ -4,7 +4,6 @@ from uuid import UUID
 from fastapi import Depends, Path
 
 from app.auth.dependencies import CurrentUserIdDep, verify_admin
-from app.tournaments.exceptions import TournamentNotFoundError
 from app.tournaments.repository import TournamentRepository
 from app.tournaments.service import TournamentRepositoryABC, TournamentService
 from app.user_profiles.dependencies import UserProfileServiceDep
@@ -44,9 +43,6 @@ async def verify_organizer(
     under `/tournaments/{tournament_id}`, so this one guard covers all of them.
     """
     tournament = await service.get_one(id=tournament_id)
-
-    if tournament is None:
-        raise TournamentNotFoundError()
 
     if tournament.organizer_id == current_user_id:
         return

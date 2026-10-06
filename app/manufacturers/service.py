@@ -1,6 +1,7 @@
 from uuid import UUID
 
 from app.core.repositories.base import AbstractRepository
+from app.manufacturers.exceptions import ManufacturerNotFoundError
 from app.manufacturers.model import Manufacturer
 from app.manufacturers.schemas import (
     ManufacturerCreateDTO,
@@ -35,10 +36,13 @@ class ManufacturerService:
         self,
         *,
         id: UUID,
-    ) -> ManufacturerViewDTO | None:
+    ) -> ManufacturerViewDTO:
         row = await self._repo.get_one(id=id)
 
-        return ManufacturerViewDTO.model_validate(row) if row else None
+        if row is None:
+            raise ManufacturerNotFoundError()
+
+        return ManufacturerViewDTO.model_validate(row)
 
     async def create_one(
         self,
@@ -54,16 +58,22 @@ class ManufacturerService:
         *,
         id: UUID,
         payload: ManufacturerUpdateDTO,
-    ) -> ManufacturerReadDTO | None:
+    ) -> ManufacturerReadDTO:
         row = await self._repo.update_one(id=id, payload=payload)
 
-        return ManufacturerReadDTO.model_validate(row) if row else None
+        if row is None:
+            raise ManufacturerNotFoundError()
+
+        return ManufacturerReadDTO.model_validate(row)
 
     async def delete_one(
         self,
         *,
         id: UUID,
-    ) -> ManufacturerReadDTO | None:
+    ) -> ManufacturerReadDTO:
         row = await self._repo.delete_one(id=id)
 
-        return ManufacturerReadDTO.model_validate(row) if row else None
+        if row is None:
+            raise ManufacturerNotFoundError()
+
+        return ManufacturerReadDTO.model_validate(row)

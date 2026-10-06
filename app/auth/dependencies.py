@@ -68,7 +68,7 @@ async def verify_admin(
     user_id: CurrentUserIdDep,
     service: UserProfileServiceDep,
 ) -> None:
-    profile = await service.get_one(id=user_id)
+    profile = await service.find_one(id=user_id)
 
     if profile is None or profile.role != UserRole.ADMIN:
         raise ForbiddenError()

@@ -7,7 +7,6 @@ from pydantic import BaseModel, NonNegativeInt
 from app.auth.dependencies import CurrentUserIdDep
 from app.tournaments.dependencies import TournamentServiceDep, verify_organizer
 from app.tournaments.enums import TournamentStatus
-from app.tournaments.exceptions import TournamentNotFoundError
 from app.tournaments.schemas import (
     TournamentCreateDTO,
     TournamentUpdateDTO,
@@ -61,12 +60,7 @@ async def get_tournament(
     tournament_id: Annotated[UUID, Path()],
     service: TournamentServiceDep,
 ) -> TournamentDetailViewDTO:
-    result = await service.get_one_with_stages(id=tournament_id)
-
-    if result is None:
-        raise TournamentNotFoundError()
-
-    return result
+    return await service.get_one_with_stages(id=tournament_id)
 
 
 @tournament_router.patch(
@@ -79,12 +73,7 @@ async def update_tournament(
     payload: Annotated[TournamentUpdateDTO, Body()],
     service: TournamentServiceDep,
 ) -> TournamentViewDTO:
-    result = await service.update_one(id=tournament_id, payload=payload)
-
-    if result is None:
-        raise TournamentNotFoundError()
-
-    return result
+    return await service.update_one(id=tournament_id, payload=payload)
 
 
 @tournament_router.delete(
@@ -96,9 +85,4 @@ async def delete_tournament(
     tournament_id: Annotated[UUID, Path()],
     service: TournamentServiceDep,
 ) -> TournamentViewDTO:
-    result = await service.delete_one(id=tournament_id)
-
-    if result is None:
-        raise TournamentNotFoundError()
-
-    return result
+    return await service.delete_one(id=tournament_id)

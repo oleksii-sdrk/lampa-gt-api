@@ -1,5 +1,6 @@
 from uuid import UUID
 
+from app.car_listings.exceptions import CarListingNotFoundError
 from app.car_listings.model import CarListing
 from app.car_listings.schemas import (
     CarListingCreateDTO,
@@ -35,10 +36,13 @@ class CarListingService:
         self,
         *,
         id: UUID,
-    ) -> CarListingViewDTO | None:
+    ) -> CarListingViewDTO:
         row = await self._repo.get_one(id=id)
 
-        return CarListingViewDTO.model_validate(row) if row else None
+        if row is None:
+            raise CarListingNotFoundError()
+
+        return CarListingViewDTO.model_validate(row)
 
     async def create_one(
         self,
@@ -54,16 +58,22 @@ class CarListingService:
         *,
         id: UUID,
         payload: CarListingUpdateDTO,
-    ) -> CarListingReadDTO | None:
+    ) -> CarListingReadDTO:
         row = await self._repo.update_one(id=id, payload=payload)
 
-        return CarListingReadDTO.model_validate(row) if row else None
+        if row is None:
+            raise CarListingNotFoundError()
+
+        return CarListingReadDTO.model_validate(row)
 
     async def delete_one(
         self,
         *,
         id: UUID,
-    ) -> CarListingReadDTO | None:
+    ) -> CarListingReadDTO:
         row = await self._repo.delete_one(id=id)
 
-        return CarListingReadDTO.model_validate(row) if row else None
+        if row is None:
+            raise CarListingNotFoundError()
+
+        return CarListingReadDTO.model_validate(row)

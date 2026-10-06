@@ -8,7 +8,6 @@ from app.auth.dependencies import (
     verify_admin,
 )
 from app.cars.dependencies import CarServiceDep
-from app.cars.exceptions import CarNotFoundError
 from app.cars.schemas import CarCreateDTO, CarReadDTO, CarUpdateDTO
 from app.views.cars import CarViewDTO
 
@@ -57,12 +56,7 @@ async def get_car(
     id: Annotated[UUID, Path()],
     service: CarServiceDep,
 ) -> CarViewDTO:
-    result = await service.get_one(id=id)
-
-    if result is None:
-        raise CarNotFoundError()
-
-    return result
+    return await service.get_one(id=id)
 
 
 @car_router.patch(
@@ -75,12 +69,7 @@ async def update_car(
     payload: Annotated[CarUpdateDTO, Body()],
     service: CarServiceDep,
 ) -> CarReadDTO:
-    result = await service.update_one(id=id, payload=payload)
-
-    if result is None:
-        raise CarNotFoundError()
-
-    return result
+    return await service.update_one(id=id, payload=payload)
 
 
 @car_router.delete(
@@ -92,9 +81,4 @@ async def delete_car(
     id: Annotated[UUID, Path()],
     service: CarServiceDep,
 ) -> CarReadDTO:
-    result = await service.delete_one(id=id)
-
-    if result is None:
-        raise CarNotFoundError()
-
-    return result
+    return await service.delete_one(id=id)

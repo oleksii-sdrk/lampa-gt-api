@@ -4,11 +4,8 @@ from uuid import UUID
 from fastapi import APIRouter, Body, Depends, Path, Query, status
 from pydantic import BaseModel, NonNegativeInt
 
-from app.auth.dependencies import (
-    verify_admin,
-)
+from app.auth.dependencies import verify_admin
 from app.manufacturers.dependencies import ManufacturerServiceDep
-from app.manufacturers.exceptions import ManufacturerNotFoundError
 from app.manufacturers.schemas import (
     ManufacturerCreateDTO,
     ManufacturerReadDTO,
@@ -61,12 +58,7 @@ async def get_manufacturer(
     id: Annotated[UUID, Path()],
     service: ManufacturerServiceDep,
 ) -> ManufacturerViewDTO:
-    result = await service.get_one(id=id)
-
-    if result is None:
-        raise ManufacturerNotFoundError()
-
-    return result
+    return await service.get_one(id=id)
 
 
 @manufacturer_router.patch(
@@ -79,12 +71,7 @@ async def update_manufacturer(
     payload: Annotated[ManufacturerUpdateDTO, Body()],
     service: ManufacturerServiceDep,
 ) -> ManufacturerReadDTO:
-    result = await service.update_one(id=id, payload=payload)
-
-    if result is None:
-        raise ManufacturerNotFoundError()
-
-    return result
+    return await service.update_one(id=id, payload=payload)
 
 
 @manufacturer_router.delete(
@@ -96,9 +83,4 @@ async def delete_manufacturer(
     id: Annotated[UUID, Path()],
     service: ManufacturerServiceDep,
 ) -> ManufacturerReadDTO:
-    result = await service.delete_one(id=id)
-
-    if result is None:
-        raise ManufacturerNotFoundError()
-
-    return result
+    return await service.delete_one(id=id)

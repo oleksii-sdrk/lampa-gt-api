@@ -1,6 +1,7 @@
 from uuid import UUID
 
 from app.core.repositories.base import AbstractRepository
+from app.track_layouts.exceptions import TrackLayoutNotFoundError
 from app.track_layouts.model import TrackLayout
 from app.track_layouts.schemas import (
     TrackLayoutCreateDTO,
@@ -33,11 +34,11 @@ class TrackLayoutService:
         self,
         *,
         id: UUID,
-    ) -> TrackLayoutViewDTO | None:
+    ) -> TrackLayoutViewDTO:
         row = await self._repo.get_one(id=id)
 
         if row is None:
-            return None
+            raise TrackLayoutNotFoundError()
 
         return TrackLayoutViewDTO.model_validate(row)
 
@@ -55,16 +56,22 @@ class TrackLayoutService:
         *,
         id: UUID,
         payload: TrackLayoutUpdateDTO,
-    ) -> TrackLayoutReadDTO | None:
+    ) -> TrackLayoutReadDTO:
         row = await self._repo.update_one(id=id, payload=payload)
 
-        return TrackLayoutReadDTO.model_validate(row) if row else None
+        if row is None:
+            raise TrackLayoutNotFoundError()
+
+        return TrackLayoutReadDTO.model_validate(row)
 
     async def delete_one(
         self,
         *,
         id: UUID,
-    ) -> TrackLayoutReadDTO | None:
+    ) -> TrackLayoutReadDTO:
         row = await self._repo.delete_one(id=id)
 
-        return TrackLayoutReadDTO.model_validate(row) if row else None
+        if row is None:
+            raise TrackLayoutNotFoundError()
+
+        return TrackLayoutReadDTO.model_validate(row)

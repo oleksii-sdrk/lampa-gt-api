@@ -5,7 +5,6 @@ from fastapi import APIRouter, Body, Depends, Path, Query, status
 
 from app.core.schemas.base import BaseDeleteDTO
 from app.tournament_stages.dependencies import TournamentStageServiceDep
-from app.tournament_stages.exceptions import TournamentStageNotFoundError
 from app.tournament_stages.schemas import (
     TournamentStagesBulkCreateDTO,
     TournamentStagesBulkUpdateDTO,
@@ -29,7 +28,10 @@ async def bulk_create_tournament_stages(
     payload: Annotated[TournamentStagesBulkCreateDTO, Body()],
     service: TournamentStageServiceDep,
 ) -> list[TournamentStageViewDTO]:
-    return await service.create_many(tournament_id=tournament_id, payload=payload)
+    return await service.create_many(
+        tournament_id=tournament_id,
+        payload=payload,
+    )
 
 
 @tournament_stage_router.patch(
@@ -42,7 +44,10 @@ async def bulk_update_tournament_stages(
     payload: Annotated[TournamentStagesBulkUpdateDTO, Body()],
     service: TournamentStageServiceDep,
 ) -> list[TournamentStageViewDTO]:
-    return await service.update_many(tournament_id=tournament_id, payload=payload)
+    return await service.update_many(
+        tournament_id=tournament_id,
+        payload=payload,
+    )
 
 
 @tournament_stage_router.delete(
@@ -55,9 +60,7 @@ async def bulk_delete_tournament_stages(
     q: Annotated[BaseDeleteDTO, Query()],
     service: TournamentStageServiceDep,
 ) -> list[TournamentStageViewDTO]:
-    result = await service.delete_many(ids=q.ids, tournament_id=tournament_id)
-
-    if not result:
-        raise TournamentStageNotFoundError()
-
-    return result
+    return await service.delete_many(
+        ids=q.ids,
+        tournament_id=tournament_id,
+    )

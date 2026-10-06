@@ -6,7 +6,6 @@ from pydantic import BaseModel, NonNegativeInt
 
 from app.auth.dependencies import verify_admin
 from app.track_layouts.dependencies import TrackLayoutServiceDep
-from app.track_layouts.exceptions import TrackLayoutNotFoundError
 from app.track_layouts.schemas import (
     TrackLayoutCreateDTO,
     TrackLayoutReadDTO,
@@ -59,12 +58,7 @@ async def get_track_layout(
     id: Annotated[UUID, Path()],
     service: TrackLayoutServiceDep,
 ) -> TrackLayoutViewDTO:
-    result = await service.get_one(id=id)
-
-    if result is None:
-        raise TrackLayoutNotFoundError()
-
-    return result
+    return await service.get_one(id=id)
 
 
 @track_layout_router.patch(
@@ -77,12 +71,7 @@ async def update_track_layout(
     payload: Annotated[TrackLayoutUpdateDTO, Body()],
     service: TrackLayoutServiceDep,
 ) -> TrackLayoutReadDTO:
-    result = await service.update_one(id=id, payload=payload)
-
-    if result is None:
-        raise TrackLayoutNotFoundError()
-
-    return result
+    return await service.update_one(id=id, payload=payload)
 
 
 @track_layout_router.delete(
@@ -94,9 +83,4 @@ async def delete_track_layout(
     id: Annotated[UUID, Path()],
     service: TrackLayoutServiceDep,
 ) -> TrackLayoutReadDTO:
-    result = await service.delete_one(id=id)
-
-    if result is None:
-        raise TrackLayoutNotFoundError()
-
-    return result
+    return await service.delete_one(id=id)

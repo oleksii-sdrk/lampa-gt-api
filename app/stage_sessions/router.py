@@ -5,7 +5,6 @@ from fastapi import APIRouter, Body, Depends, Path, Query, status
 
 from app.core.schemas.base import BaseDeleteDTO
 from app.stage_sessions.dependencies import StageSessionServiceDep
-from app.stage_sessions.exceptions import StageSessionNotFoundError
 from app.stage_sessions.schemas import (
     StageSessionReadDTO,
     StageSessionsBulkCreateDTO,
@@ -64,13 +63,8 @@ async def bulk_delete_stage_session(
     q: Annotated[BaseDeleteDTO, Query()],
     service: StageSessionServiceDep,
 ) -> list[StageSessionReadDTO]:
-    result = await service.delete_many(
+    return await service.delete_many(
         tournament_id=tournament_id,
         stage_id=stage_id,
         ids=q.ids,
     )
-
-    if not result:
-        raise StageSessionNotFoundError()
-
-    return result

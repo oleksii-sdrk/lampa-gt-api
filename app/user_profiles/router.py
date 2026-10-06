@@ -10,7 +10,6 @@ from app.auth.dependencies import (
     verify_authorized,
 )
 from app.user_profiles.dependencies import UserProfileServiceDep
-from app.user_profiles.exceptions import UserProfileNotFoundError
 from app.user_profiles.schemas import (
     UserProfileBaseDTO,
     UserProfileCreateDTO,
@@ -35,7 +34,7 @@ async def get_current(
     service: UserProfileServiceDep,
 ) -> UserProfileReadDTO | None:
     # None means: authenticated, but hasn't completed their profile yet.
-    return await service.get_one(id=current_user_id)
+    return await service.find_one(id=current_user_id)
 
 
 @user_profile_router.post(
@@ -79,12 +78,7 @@ async def get_user_profile(
     id: Annotated[UUID, Path()],
     service: UserProfileServiceDep,
 ) -> UserProfileReadDTO:
-    result = await service.get_one(id=id)
-
-    if result is None:
-        raise UserProfileNotFoundError()
-
-    return result
+    return await service.get_one(id=id)
 
 
 @user_profile_router.patch(
@@ -97,12 +91,7 @@ async def update_user_profile(
     payload: Annotated[UserProfileUpdateDTO, Body()],
     service: UserProfileServiceDep,
 ) -> UserProfileReadDTO:
-    result = await service.update_one(id=id, payload=payload)
-
-    if result is None:
-        raise UserProfileNotFoundError()
-
-    return result
+    return await service.update_one(id=id, payload=payload)
 
 
 @user_profile_router.delete(
@@ -114,9 +103,4 @@ async def delete_user_profile(
     id: Annotated[UUID, Path()],
     service: UserProfileServiceDep,
 ) -> UserProfileReadDTO:
-    result = await service.delete_one(id=id)
-
-    if result is None:
-        raise UserProfileNotFoundError()
-
-    return result
+    return await service.delete_one(id=id)

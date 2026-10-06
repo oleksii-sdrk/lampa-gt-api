@@ -6,7 +6,6 @@ from pydantic import BaseModel, NonNegativeInt
 
 from app.auth.dependencies import verify_admin
 from app.tracks.dependencies import TrackServiceDep
-from app.tracks.exceptions import TrackNotFoundError
 from app.tracks.schemas import TrackCreateDTO, TrackReadDTO, TrackUpdateDTO
 from app.views.tracks import TrackViewDTO
 
@@ -55,12 +54,7 @@ async def get_track(
     id: Annotated[UUID, Path()],
     service: TrackServiceDep,
 ) -> TrackViewDTO:
-    result = await service.get_one(id=id)
-
-    if result is None:
-        raise TrackNotFoundError()
-
-    return result
+    return await service.get_one(id=id)
 
 
 @track_router.patch(
@@ -73,12 +67,7 @@ async def update_track(
     payload: Annotated[TrackUpdateDTO, Body()],
     service: TrackServiceDep,
 ) -> TrackReadDTO:
-    result = await service.update_one(id=id, payload=payload)
-
-    if result is None:
-        raise TrackNotFoundError()
-
-    return result
+    return await service.update_one(id=id, payload=payload)
 
 
 @track_router.delete(
@@ -90,9 +79,4 @@ async def delete_track(
     id: Annotated[UUID, Path()],
     service: TrackServiceDep,
 ) -> TrackReadDTO:
-    result = await service.delete_one(id=id)
-
-    if result is None:
-        raise TrackNotFoundError()
-
-    return result
+    return await service.delete_one(id=id)

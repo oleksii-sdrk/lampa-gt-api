@@ -1,6 +1,7 @@
 from uuid import UUID
 
 from app.core.repositories.base import AbstractRepository
+from app.user_profiles.exceptions import UserProfileNotFoundError
 from app.user_profiles.model import UserProfile
 from app.user_profiles.schemas import (
     UserProfileCreateDTO,
@@ -26,17 +27,21 @@ class UserProfileService:
         rows = await self._repo.get_many(limit=limit, offset=offset)
         return [UserProfileReadDTO.model_validate(row) for row in rows]
 
+    async def find_one(self, *, id: UUID) -> UserProfileReadDTO | None:
+        row = await self._repo.get_one(id=id)
+        return UserProfileReadDTO.model_validate(row) if row else None
+
     async def get_one(
         self,
         *,
         id: UUID,
-    ) -> UserProfileReadDTO | None:
-        row = await self._repo.get_one(id=id)
+    ) -> UserProfileReadDTO:
+        profile = await self.find_one(id=id)
 
-        if row is None:
-            return None
+        if profile is None:
+            raise UserProfileNotFoundError()
 
-        return UserProfileReadDTO.model_validate(row)
+        return profile
 
     async def create_one(
         self,
@@ -52,16 +57,22 @@ class UserProfileService:
         *,
         id: UUID,
         payload: UserProfileUpdateDTO,
-    ) -> UserProfileReadDTO | None:
+    ) -> UserProfileReadDTO:
         row = await self._repo.update_one(id=id, payload=payload)
 
-        return UserProfileReadDTO.model_validate(row) if row else None
+        if row is None:
+            raise UserProfileNotFoundError()
+
+        return UserProfileReadDTO.model_validate(row)
 
     async def delete_one(
         self,
         *,
         id: UUID,
-    ) -> UserProfileReadDTO | None:
+    ) -> UserProfileReadDTO:
         row = await self._repo.delete_one(id=id)
 
-        return UserProfileReadDTO.model_validate(row) if row else None
+        if row is None:
+            raise UserProfileNotFoundError()
+
+        return UserProfileReadDTO.model_validate(row)
