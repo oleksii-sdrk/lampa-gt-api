@@ -74,9 +74,6 @@ async def verify_admin(
         raise ForbiddenError()
 
 
-type RequireAdminDep = Annotated[None, Depends(verify_admin)]
-
-
 async def verify_authorized(
     id: Annotated[UUID, Path()],
     current_user_id: CurrentUserIdDep,

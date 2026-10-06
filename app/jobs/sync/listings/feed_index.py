@@ -46,10 +46,6 @@ def _to_feed_listing_entry(
         ) from err
 
 
-def is_permanent_stock(entry: FeedListingEntryDTO) -> bool:
-    return entry.estimate_days == -2
-
-
 def feed_entry_key(dealership: ListingDealership, car_id: int) -> str:
     return f"{dealership.value}:{car_id}"
 
