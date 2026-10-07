@@ -12,7 +12,7 @@ from app.core.models.utils import enum_column, text_array_literal
 from app.manufacturers.enums import Country, Region
 
 if TYPE_CHECKING:
-    from app.stage_sessions.model import StageSession
+    from app.tournament_stage_sessions.model import TournamentStageSession
     from app.tournaments.model import Tournament
 
 START_TIME_UNIQUE = "uq_tournament_stages_tournament_id_starts_at"
@@ -77,12 +77,12 @@ class TournamentStage(TimestampMixin, UUIDPKMixin, Base):
     max_hp_power: Mapped[int] = mapped_column(server_default=sa.text("0"))
     min_weight: Mapped[int] = mapped_column(server_default=sa.text("0"))
 
-    sessions: Mapped[list["StageSession"]] = relationship(
+    sessions: Mapped[list["TournamentStageSession"]] = relationship(
         back_populates="stage",
         lazy="raise",
         cascade="all, delete-orphan",
         passive_deletes=True,
-        order_by="StageSession.session_order",
+        order_by="TournamentStageSession.session_order",
     )
     tournament_id: Mapped[UUID] = mapped_column(
         sa.ForeignKey("tournaments.id", ondelete="CASCADE"),

@@ -16,7 +16,7 @@ from app.core.schemas.base import (
     TimestampMixin,
     UniqueList,
 )
-from app.stage_sessions.enums import (
+from app.tournament_stage_sessions.enums import (
     DurationKind,
     PenaltyKind,
     StartType,
@@ -49,7 +49,7 @@ def _check_refuel_pairing(
         )
 
 
-class StageSessionCoreDTO(BaseDTO):
+class TournamentStageSessionCoreDTO(BaseDTO):
     """Fields an organizer sets when creating a session and may edit later.
 
     `stage_id` comes from the path.
@@ -87,7 +87,7 @@ class StageSessionCoreDTO(BaseDTO):
     flag_rules: bool = True
 
     @model_validator(mode="after")
-    def _check_consistency(self) -> "StageSessionCoreDTO":
+    def _check_consistency(self) -> "TournamentStageSessionCoreDTO":
         _check_qualifier_is_timed(self.is_qualifier, self.duration_kind)
         _check_required_within_allowed(
             self.required_tyre_compounds, self.allowed_tyre_compounds
@@ -96,38 +96,40 @@ class StageSessionCoreDTO(BaseDTO):
         return self
 
 
-class StageSessionCreateDTO(StageSessionCoreDTO):
+class TournamentStageSessionCreateDTO(TournamentStageSessionCoreDTO):
     """One item of a bulk create, as sent by the client."""
 
     model_config = ConfigDict(extra="forbid")
 
 
-class StageSessionsBulkCreateDTO(BaseDTO):
+class TournamentStageSessionsBulkCreateDTO(BaseDTO):
     """Sessions are created in one transaction, even if there is only one."""
 
     model_config = ConfigDict(extra="forbid")
 
-    items: list[StageSessionCreateDTO] = Field(min_length=1)
+    items: list[TournamentStageSessionCreateDTO] = Field(min_length=1)
 
     @model_validator(mode="after")
-    def _check_unique_orders(self) -> "StageSessionsBulkCreateDTO":
+    def _check_unique_orders(self) -> "TournamentStageSessionsBulkCreateDTO":
         orders = [item.session_order for item in self.items]
         if len(set(orders)) != len(orders):
             raise ValueError("session_order must not repeat within one request")
         return self
 
 
-class StageSessionInsertDTO(StageSessionCreateDTO):
+class TournamentStageSessionInsertDTO(TournamentStageSessionCreateDTO):
     """What the repository inserts: a bulk item plus the stage from the path."""
 
     stage_id: UUID
 
 
-class StageSessionReadDTO(IDMixin, TimestampMixin, StageSessionCoreDTO):
+class TournamentStageSessionReadDTO(
+    IDMixin, TimestampMixin, TournamentStageSessionCoreDTO
+):
     stage_id: UUID
 
 
-class StageSessionUpdateDTO(BasePatchDTO):
+class TournamentStageSessionUpdateDTO(BasePatchDTO):
     """Partial update. `stage_id` is immutable.
 
     Fields that are nullable in the table (`required_car_id`,
@@ -176,7 +178,7 @@ class StageSessionUpdateDTO(BasePatchDTO):
     flag_rules: bool | None = None
 
     @model_validator(mode="after")
-    def _validate_patch(self) -> "StageSessionUpdateDTO":
+    def _validate_patch(self) -> "TournamentStageSessionUpdateDTO":
         sent = self.model_fields_set
 
         def pair(a: str, b: str) -> bool:
@@ -206,11 +208,11 @@ class StageSessionUpdateDTO(BasePatchDTO):
         return self
 
 
-class StageSessionBulkUpdateItemDTO(StageSessionUpdateDTO):
+class TournamentStageSessionBulkUpdateItemDTO(TournamentStageSessionUpdateDTO):
     id: UUID
 
 
-class StageSessionsBulkUpdateDTO(BaseDTO):
+class TournamentStageSessionsBulkUpdateDTO(BaseDTO):
     """Only the sent fields of each item are applied.
 
     A reorder is items like `{"id": ..., "session_order": ...}`, an edit is
@@ -220,10 +222,10 @@ class StageSessionsBulkUpdateDTO(BaseDTO):
 
     model_config = ConfigDict(extra="forbid")
 
-    items: list[StageSessionBulkUpdateItemDTO] = Field(min_length=1)
+    items: list[TournamentStageSessionBulkUpdateItemDTO] = Field(min_length=1)
 
     @model_validator(mode="after")
-    def _check_unique(self) -> "StageSessionsBulkUpdateDTO":
+    def _check_unique(self) -> "TournamentStageSessionsBulkUpdateDTO":
         ids = [item.id for item in self.items]
         if len(set(ids)) != len(ids):
             raise ValueError("id must not repeat within one request")

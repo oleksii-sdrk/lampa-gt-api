@@ -4,14 +4,20 @@ from uuid import UUID
 from sqlalchemy import ColumnElement, delete, exists, select
 
 from app.core.db.errors import ConstraintMessage
-from app.stage_sessions.model import SESSION_ORDER_UNIQUE, StageSession
-from app.stage_sessions.schemas import StageSessionInsertDTO, StageSessionUpdateDTO
-from app.stage_sessions.service import StageSessionRepositoryABC
+from app.tournament_stage_sessions.model import (
+    SESSION_ORDER_UNIQUE,
+    TournamentStageSession,
+)
+from app.tournament_stage_sessions.schemas import (
+    TournamentStageSessionInsertDTO,
+    TournamentStageSessionUpdateDTO,
+)
+from app.tournament_stage_sessions.service import TournamentStageSessionRepositoryABC
 from app.tournament_stages.model import TournamentStage
 
 
-class StageSessionRepository(StageSessionRepositoryABC):
-    entity_name = "Stage session"
+class TournamentStageSessionRepository(TournamentStageSessionRepositoryABC):
+    entity_name = "Tournament stage session"
     constraint_messages = {
         SESSION_ORDER_UNIQUE: ConstraintMessage(
             "session_order_taken",
@@ -40,11 +46,13 @@ class StageSessionRepository(StageSessionRepositoryABC):
         limit: int | None = None,
         offset: int = 0,
         filters: Sequence[ColumnElement[bool]] = (),
-    ) -> Sequence[StageSession]:
+    ) -> Sequence[TournamentStageSession]:
         stmt = (
-            select(StageSession)
+            select(TournamentStageSession)
             .where(*filters)
-            .order_by(StageSession.stage_id, StageSession.session_order)
+            .order_by(
+                TournamentStageSession.stage_id, TournamentStageSession.session_order
+            )
             .limit(limit)
             .offset(offset)
         )
@@ -52,9 +60,9 @@ class StageSessionRepository(StageSessionRepositoryABC):
         return result.scalars().all()
 
     async def create_many(
-        self, *, payloads: Sequence[StageSessionInsertDTO]
-    ) -> Sequence[StageSession]:
-        rows = [StageSession(**payload.model_dump()) for payload in payloads]
+        self, *, payloads: Sequence[TournamentStageSessionInsertDTO]
+    ) -> Sequence[TournamentStageSession]:
+        rows = [TournamentStageSession(**payload.model_dump()) for payload in payloads]
         self._db.add_all(rows)
         await self._flush()
         return rows
@@ -62,12 +70,12 @@ class StageSessionRepository(StageSessionRepositoryABC):
     async def update_many(
         self,
         *,
-        payloads: Mapping[UUID, StageSessionUpdateDTO],
+        payloads: Mapping[UUID, TournamentStageSessionUpdateDTO],
         filters: Sequence[ColumnElement[bool]] = (),
-    ) -> Sequence[StageSession]:
+    ) -> Sequence[TournamentStageSession]:
         result = await self._db.execute(
-            select(StageSession)
-            .where(StageSession.id.in_(payloads))
+            select(TournamentStageSession)
+            .where(TournamentStageSession.id.in_(payloads))
             .where(*filters)
             .execution_options(populate_existing=True)
         )
@@ -91,12 +99,12 @@ class StageSessionRepository(StageSessionRepositoryABC):
         *,
         ids: list[UUID],
         filters: Sequence[ColumnElement[bool]] = (),
-    ) -> Sequence[StageSession]:
+    ) -> Sequence[TournamentStageSession]:
         stmt = (
-            delete(StageSession)
-            .where(StageSession.id.in_(ids))
+            delete(TournamentStageSession)
+            .where(TournamentStageSession.id.in_(ids))
             .where(*filters)
-            .returning(StageSession)
+            .returning(TournamentStageSession)
         )
         rows = await self._guard(self._db.execute(stmt))
         return rows.scalars().all()

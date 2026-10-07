@@ -25,7 +25,7 @@ if config.config_file_name is not None:
 import app.car_listings.model
 import app.cars.model
 import app.manufacturers.model
-import app.stage_sessions.model
+import app.tournament_stage_sessions.model
 import app.tournament_stages.model
 import app.tournaments.model
 import app.track_layouts.model

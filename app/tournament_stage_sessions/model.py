@@ -7,7 +7,7 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.core.models.base import Base, TimestampMixin, UUIDPKMixin
 from app.core.models.utils import enum_column, text_array_literal
-from app.stage_sessions.enums import (
+from app.tournament_stage_sessions.enums import (
     DurationKind,
     PenaltyKind,
     StartType,
@@ -21,13 +21,13 @@ if TYPE_CHECKING:
     from app.tournament_stages.model import TournamentStage
     from app.track_layouts.model import TrackLayout
 
-SESSION_ORDER_UNIQUE = "uq_stage_sessions_stage_id_session_order"
+SESSION_ORDER_UNIQUE = "uq_tournament_stage_sessions_stage_id_session_order"
 
 
-class StageSession(TimestampMixin, UUIDPKMixin, Base):
+class TournamentStageSession(TimestampMixin, UUIDPKMixin, Base):
     """One race or qualifying session ("заїзд") of a tournament stage."""
 
-    __tablename__ = "stage_sessions"
+    __tablename__ = "tournament_stage_sessions"
     __table_args__ = (
         # Deferrable but IMMEDIATE by default: a plain insert/update fails at once.
         # A bulk reorder runs `SET CONSTRAINTS ... DEFERRED` for its own transaction
@@ -40,63 +40,66 @@ class StageSession(TimestampMixin, UUIDPKMixin, Base):
             initially="IMMEDIATE",
         ),
         sa.CheckConstraint(
-            "session_order >= 1", name="ck_stage_sessions_session_order_positive"
+            "session_order >= 1",
+            name="ck_tournament_stage_sessions_session_order_positive",
         ),
         sa.CheckConstraint(
-            "duration_value > 0", name="ck_stage_sessions_duration_value_positive"
+            "duration_value > 0",
+            name="ck_tournament_stage_sessions_duration_value_positive",
         ),
         # Qualifying is always timed, never a lap race.
         sa.CheckConstraint(
             "NOT is_qualifier OR duration_kind = 'minute'",
-            name="ck_stage_sessions_qualifier_is_timed",
+            name="ck_tournament_stage_sessions_qualifier_is_timed",
         ),
         sa.CheckConstraint(
             "cardinality(allowed_tyre_compounds) >= 1",
-            name="ck_stage_sessions_allowed_tyre_compounds_not_empty",
+            name="ck_tournament_stage_sessions_allowed_tyre_compounds_not_empty",
         ),
         sa.CheckConstraint(
             f"allowed_tyre_compounds <@ {text_array_literal(TyreCompound)}",
-            name="ck_stage_sessions_allowed_tyre_compounds_valid",
+            name="ck_tournament_stage_sessions_allowed_tyre_compounds_valid",
         ),
         sa.CheckConstraint(
             f"required_tyre_compounds <@ {text_array_literal(TyreCompound)}",
-            name="ck_stage_sessions_required_tyre_compounds_valid",
+            name="ck_tournament_stage_sessions_required_tyre_compounds_valid",
         ),
         sa.CheckConstraint(
             "required_tyre_compounds <@ allowed_tyre_compounds",
-            name="ck_stage_sessions_required_within_allowed_tyre_compounds",
+            name="ck_tournament_stage_sessions_required_within_allowed_compounds",
         ),
         sa.CheckConstraint(
-            "min_pit_stops >= 0", name="ck_stage_sessions_min_pit_stops_not_negative"
+            "min_pit_stops >= 0",
+            name="ck_tournament_stage_sessions_min_pit_stops_not_negative",
         ),
         sa.CheckConstraint(
             "fuel_consumption_rate IS NULL OR fuel_consumption_rate > 0",
-            name="ck_stage_sessions_fuel_consumption_rate_positive",
+            name="ck_tournament_stage_sessions_fuel_consumption_rate_positive",
         ),
         sa.CheckConstraint(
             "tyre_wear_rate > 0",
-            name="ck_stage_sessions_tyre_wear_rate_positive",
+            name="ck_tournament_stage_sessions_tyre_wear_rate_positive",
         ),
         sa.CheckConstraint(
             "time_progression_rate > 0",
-            name="ck_stage_sessions_time_progression_rate_positive",
+            name="ck_tournament_stage_sessions_time_progression_rate_positive",
         ),
         sa.CheckConstraint(
             "refuel_speed IS NULL OR refuel_speed > 0",
-            name="ck_stage_sessions_refuel_speed_positive",
+            name="ck_tournament_stage_sessions_refuel_speed_positive",
         ),
         # Refuelling only makes sense when fuel is consumed, and is required then.
         sa.CheckConstraint(
             "(fuel_consumption_rate IS NULL) = (refuel_speed IS NULL)",
-            name="ck_stage_sessions_refuel_speed_iff_fuel_consumption",
+            name="ck_tournament_stage_sessions_refuel_speed_iff_fuel_consumption",
         ),
         sa.CheckConstraint(
             "start_fuel IS NULL OR start_fuel > 0",
-            name="ck_stage_sessions_start_fuel_positive",
+            name="ck_tournament_stage_sessions_start_fuel_positive",
         ),
         sa.CheckConstraint(
             "start_time IN (" + ", ".join(f"'{m.value}'" for m in TimeAtStart) + ")",
-            name="ck_stage_sessions_start_time_valid",
+            name="ck_tournament_stage_sessions_start_time_valid",
         ),
     )
 
