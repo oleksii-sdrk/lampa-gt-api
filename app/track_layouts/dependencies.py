@@ -18,7 +18,9 @@ type TrackLayoutRepositoryDep = Annotated[
 ]
 
 
-def make_track_layout_service(repo: TrackLayoutRepositoryDep) -> TrackLayoutService:
+def make_track_layout_service(
+    repo: TrackLayoutRepositoryDep,
+) -> TrackLayoutService:
     return TrackLayoutService(repo)
 
 

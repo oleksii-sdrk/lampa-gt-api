@@ -20,14 +20,16 @@ class TrackLayout(ArchivableMixin, TimestampMixin, UUIDPKMixin, Base):
             name="ck_track_layouts_external_id_not_blank",
         ),
         sa.CheckConstraint(
-            "char_length(btrim(name)) > 0", name="ck_track_layouts_name_not_blank"
+            "char_length(btrim(name)) > 0",
+            name="ck_track_layouts_name_not_blank",
         ),
         sa.CheckConstraint("length_m > 0", name="ck_track_layouts_length_m_positive"),
         sa.CheckConstraint(
             "straight_m > 0", name="ck_track_layouts_straight_m_positive"
         ),
         sa.CheckConstraint(
-            "elevation_gap_m >= 0", name="ck_track_layouts_elevation_gap_m_not_negative"
+            "elevation_gap_m >= 0",
+            name="ck_track_layouts_elevation_gap_m_not_negative",
         ),
         sa.CheckConstraint(
             "corner_count > 0", name="ck_track_layouts_corner_count_positive"

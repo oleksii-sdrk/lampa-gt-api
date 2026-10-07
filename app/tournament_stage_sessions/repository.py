@@ -12,7 +12,9 @@ from app.tournament_stage_sessions.schemas import (
     TournamentStageSessionInsertDTO,
     TournamentStageSessionUpdateDTO,
 )
-from app.tournament_stage_sessions.service import TournamentStageSessionRepositoryABC
+from app.tournament_stage_sessions.service import (
+    TournamentStageSessionRepositoryABC,
+)
 from app.tournament_stages.model import TournamentStage
 
 
@@ -51,7 +53,8 @@ class TournamentStageSessionRepository(TournamentStageSessionRepositoryABC):
             select(TournamentStageSession)
             .where(*filters)
             .order_by(
-                TournamentStageSession.stage_id, TournamentStageSession.session_order
+                TournamentStageSession.stage_id,
+                TournamentStageSession.session_order,
             )
             .limit(limit)
             .offset(offset)

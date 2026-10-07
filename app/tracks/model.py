@@ -20,7 +20,8 @@ class Track(ArchivableMixin, TimestampMixin, UUIDPKMixin, Base):
             "char_length(btrim(name)) > 0", name="ck_tracks_name_not_blank"
         ),
         sa.CheckConstraint(
-            "char_length(btrim(country)) > 0", name="ck_tracks_country_not_blank"
+            "char_length(btrim(country)) > 0",
+            name="ck_tracks_country_not_blank",
         ),
         sa.CheckConstraint(
             "char_length(btrim(thumbnail_url)) > 0",

@@ -2,7 +2,9 @@ from typing import Annotated
 
 from fastapi import Depends
 
-from app.tournament_stage_sessions.repository import TournamentStageSessionRepository
+from app.tournament_stage_sessions.repository import (
+    TournamentStageSessionRepository,
+)
 from app.tournament_stage_sessions.service import (
     TournamentStageSessionRepositoryABC,
     TournamentStageSessionService,
