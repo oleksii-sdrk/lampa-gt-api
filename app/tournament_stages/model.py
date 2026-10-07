@@ -12,6 +12,7 @@ from app.core.models.utils import enum_column, text_array_literal
 from app.manufacturers.enums import Country, Region
 
 if TYPE_CHECKING:
+    from app.tournament_participants.model import TournamentStageParticipant
     from app.tournament_stage_sessions.model import TournamentStageSession
     from app.tournaments.model import Tournament
 
@@ -37,6 +38,11 @@ class TournamentStage(TimestampMixin, UUIDPKMixin, Base):
             deferrable=True,
             initially="IMMEDIATE",
         ),
+        sa.UniqueConstraint(
+            "id",
+            "tournament_id",
+            name="uq_tournament_stages_id_tournament_id",
+        ),
         sa.CheckConstraint(
             "allowed_region IS NULL OR allowed_country IS NULL",
             name="ck_tournament_stages_allowed_region_or_country",
@@ -47,13 +53,16 @@ class TournamentStage(TimestampMixin, UUIDPKMixin, Base):
         ),
         # 0 means "no limit".
         sa.CheckConstraint(
-            "max_pp >= 0", name="ck_tournament_stages_max_pp_not_negative"
+            "max_pp >= 0",
+            name="ck_tournament_stages_max_pp_not_negative",
         ),
         sa.CheckConstraint(
-            "max_hp_power >= 0", name="ck_tournament_stages_max_hp_power_not_negative"
+            "max_hp_power >= 0",
+            name="ck_tournament_stages_max_hp_power_not_negative",
         ),
         sa.CheckConstraint(
-            "min_weight >= 0", name="ck_tournament_stages_min_weight_not_negative"
+            "min_weight >= 0",
+            name="ck_tournament_stages_min_weight_not_negative",
         ),
     )
 
@@ -92,3 +101,12 @@ class TournamentStage(TimestampMixin, UUIDPKMixin, Base):
         back_populates="stages",
         lazy="raise",
     )
+    confirmed_participants: Mapped[list["TournamentStageParticipant"]] = relationship(
+        viewonly=True,
+        lazy="raise",
+        order_by="[TournamentStageParticipant.created_at, TournamentStageParticipant.user_id]",
+    )
+
+    @property
+    def confirmed_participant_ids(self) -> list[UUID]:
+        return [c.user_id for c in self.confirmed_participants]

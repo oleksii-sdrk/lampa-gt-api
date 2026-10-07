@@ -5,6 +5,11 @@ from fastapi import APIRouter, Body, Depends, Path, Query, status
 
 from app.auth.dependencies import CurrentUserIdDep
 from app.core.schemas.base import PaginationQuery
+from app.tournament_participants.dependencies import ParticipantServiceDep
+from app.tournament_participants.schemas import (
+    TournamentParticipationPublicDTO,
+    TournamentStageParticipationPublicDTO,
+)
 from app.tournaments.dependencies import TournamentServiceDep, verify_organizer
 from app.tournaments.enums import TournamentStatus
 from app.tournaments.schemas import (
@@ -58,7 +63,7 @@ async def get_tournament(
     tournament_id: Annotated[UUID, Path()],
     service: TournamentServiceDep,
 ) -> TournamentDetailViewDTO:
-    return await service.get_one_with_stages(id=tournament_id)
+    return await service.get_one_detailed(id=tournament_id)
 
 
 @tournament_router.patch(
@@ -84,3 +89,67 @@ async def delete_tournament(
     service: TournamentServiceDep,
 ) -> TournamentViewDTO:
     return await service.delete_one(id=tournament_id)
+
+
+@tournament_router.post(
+    "/{tournament_id}/participants/current",
+    status_code=status.HTTP_201_CREATED,
+)
+async def add_tournament_participant(
+    tournament_id: Annotated[UUID, Path()],
+    current_user_id: CurrentUserIdDep,
+    service: ParticipantServiceDep,
+) -> TournamentParticipationPublicDTO:
+    return await service.add_tournament_participant(
+        tournament_id=tournament_id,
+        user_id=current_user_id,
+    )
+
+
+@tournament_router.delete(
+    "/{tournament_id}/participants/current",
+    status_code=status.HTTP_200_OK,
+)
+async def remove_tournament_participant(
+    tournament_id: Annotated[UUID, Path()],
+    current_user_id: CurrentUserIdDep,
+    service: ParticipantServiceDep,
+) -> TournamentParticipationPublicDTO:
+    return await service.remove_tournament_participant(
+        tournament_id=tournament_id,
+        user_id=current_user_id,
+    )
+
+
+@tournament_router.post(
+    "/{tournament_id}/stages/{stage_id}/participants/current",
+    status_code=status.HTTP_201_CREATED,
+)
+async def add_stage_participant(
+    tournament_id: Annotated[UUID, Path()],
+    stage_id: Annotated[UUID, Path()],
+    current_user_id: CurrentUserIdDep,
+    service: ParticipantServiceDep,
+) -> TournamentStageParticipationPublicDTO:
+    return await service.add_stage_participant(
+        tournament_id=tournament_id,
+        stage_id=stage_id,
+        user_id=current_user_id,
+    )
+
+
+@tournament_router.delete(
+    "/{tournament_id}/stages/{stage_id}/participants/current",
+    status_code=status.HTTP_200_OK,
+)
+async def remove_stage_participant(
+    tournament_id: Annotated[UUID, Path()],
+    stage_id: Annotated[UUID, Path()],
+    current_user_id: CurrentUserIdDep,
+    service: ParticipantServiceDep,
+) -> TournamentStageParticipationPublicDTO:
+    return await service.remove_stage_participant(
+        tournament_id=tournament_id,
+        stage_id=stage_id,
+        user_id=current_user_id,
+    )

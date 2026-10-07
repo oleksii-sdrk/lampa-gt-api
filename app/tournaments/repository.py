@@ -17,7 +17,14 @@ def _banned_cars_option():
 
 
 def _stages_option():
-    return selectinload(Tournament.stages).selectinload(TournamentStage.sessions)
+    return selectinload(Tournament.stages).options(
+        selectinload(TournamentStage.sessions),
+        selectinload(TournamentStage.confirmed_participants),
+    )
+
+
+def _participants_option():
+    return selectinload(Tournament.participants)
 
 
 class TournamentRepository(TournamentRepositoryABC):
@@ -39,7 +46,11 @@ class TournamentRepository(TournamentRepositoryABC):
     ) -> Sequence[Tournament]:
         stmt = (
             select(Tournament)
-            .options(_banned_cars_option(), _stages_option())
+            .options(
+                _banned_cars_option(),
+                _stages_option(),
+                _participants_option(),
+            )
             .where(*filters)
             .order_by(Tournament.created_at.desc())
             .limit(limit)
@@ -58,10 +69,25 @@ class TournamentRepository(TournamentRepositoryABC):
         result = await self._db.execute(stmt)
         return result.scalar_one_or_none()
 
+    async def get_one_detailed(self, *, id: UUID) -> Tournament | None:
+        stmt = (
+            select(Tournament)
+            .options(
+                _banned_cars_option(),
+                _stages_option(),
+                _participants_option(),
+            )
+            .where(Tournament.id == id)
+            .execution_options(populate_existing=True)
+        )
+
+        result = await self._db.execute(stmt)
+        return result.scalar_one_or_none()
+
     async def get_one_with_stages(self, *, id: UUID) -> Tournament | None:
         stmt = (
             select(Tournament)
-            .options(_banned_cars_option(), _stages_option())
+            .options(selectinload(Tournament.stages))
             .where(Tournament.id == id)
             .execution_options(populate_existing=True)
         )

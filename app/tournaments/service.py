@@ -18,6 +18,9 @@ class TournamentRepositoryABC(
     AbstractRepository[Tournament, TournamentInsertDTO, TournamentUpdateDTO]
 ):
     @abstractmethod
+    async def get_one_detailed(self, *, id: UUID) -> Tournament | None: ...
+
+    @abstractmethod
     async def get_one_with_stages(self, *, id: UUID) -> Tournament | None: ...
 
 
@@ -53,12 +56,12 @@ class TournamentService:
 
         return TournamentPublicDTO.model_validate(row)
 
-    async def get_one_with_stages(
+    async def get_one_detailed(
         self,
         *,
         id: UUID,
     ) -> TournamentDetailViewDTO:
-        row = await self._repo.get_one_with_stages(id=id)
+        row = await self._repo.get_one_detailed(id=id)
 
         if row is None:
             raise TournamentNotFoundError()

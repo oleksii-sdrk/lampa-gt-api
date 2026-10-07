@@ -31,7 +31,8 @@ class Tournament(TimestampMixin, UUIDPKMixin, Base):
     __tablename__ = "tournaments"
     __table_args__ = (
         sa.CheckConstraint(
-            "max_pilots BETWEEN 1 AND 16", name="ck_tournaments_max_pilots_valid"
+            "max_pilots BETWEEN 1 AND 16",
+            name="ck_tournaments_max_pilots_valid",
         ),
         # A reason is stored if and only if the tournament is cancelled.
         sa.CheckConstraint(
@@ -41,7 +42,8 @@ class Tournament(TimestampMixin, UUIDPKMixin, Base):
         ),
         # NULL passes `char_length(x) > 0`, so nullable columns need no extra guard.
         sa.CheckConstraint(
-            "char_length(title) > 0", name="ck_tournaments_title_not_empty"
+            "char_length(title) > 0",
+            name="ck_tournaments_title_not_empty",
         ),
         sa.CheckConstraint(
             "char_length(community_name) > 0",
@@ -132,4 +134,10 @@ class Tournament(TimestampMixin, UUIDPKMixin, Base):
         cascade="all, delete-orphan",
         passive_deletes=True,
         order_by="TournamentStage.starts_at",
+    )
+    participants: Mapped[list["UserProfile"]] = relationship(
+        secondary="tournament_participants",
+        viewonly=True,
+        lazy="raise",
+        order_by="TournamentParticipant.created_at",
     )

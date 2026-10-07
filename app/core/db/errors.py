@@ -44,18 +44,32 @@ def map_db_error(
 
         if sqlstate == "23505":
             if known:
-                return ConflictError(known.detail, code=known.code)
-            return ConflictError(f"{entity_name} already exists", code="already_exists")
+                return ConflictError(
+                    detail=known.detail,
+                    code=known.code,
+                )
+            return ConflictError(
+                detail=f"{entity_name} already exists",
+                code="already_exists",
+            )
 
         if sqlstate == "23514":
             if known:
-                return ConstraintViolationError(known.detail, code=known.code)
-            return ConstraintViolationError("Value violates a constraint")
+                return ConstraintViolationError(
+                    detail=known.detail,
+                    code=known.code,
+                )
+            return ConstraintViolationError(
+                detail="Value violates a constraint",
+            )
 
         if sqlstate == "23502":
             column = getattr(orig.__cause__, "column_name", None)
+            detail = (
+                f"{column} is required" if column else "A required value is missing"
+            )
             return ConstraintViolationError(
-                f"{column} is required" if column else "A required value is missing",
+                detail=detail,
                 code="field_required",
             )
 
@@ -64,8 +78,13 @@ def map_db_error(
             # server locale: a DELETE hit a reference, a write points nowhere.
             if (err.statement or "").lstrip().upper().startswith("DELETE"):
                 return ConflictError(
-                    "Record is still referenced by other records",
+                    detail="Record is still referenced by other records",
                     code="still_referenced",
+                )
+            if known:
+                return ConflictError(
+                    detail=known.detail,
+                    code=known.code,
                 )
             return InvalidReferenceError()
 
