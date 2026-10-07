@@ -5,6 +5,7 @@ from app.user_profiles.exceptions import UserProfileNotFoundError
 from app.user_profiles.model import UserProfile
 from app.user_profiles.schemas import (
     UserProfileCreateDTO,
+    UserProfilePublicDTO,
     UserProfileReadDTO,
     UserProfileUpdateDTO,
 )
@@ -23,9 +24,9 @@ class UserProfileService:
         *,
         limit: int = 100,
         offset: int = 0,
-    ) -> list[UserProfileReadDTO]:
+    ) -> list[UserProfilePublicDTO]:
         rows = await self._repo.get_many(limit=limit, offset=offset)
-        return [UserProfileReadDTO.model_validate(row) for row in rows]
+        return [UserProfilePublicDTO.model_validate(row) for row in rows]
 
     async def find_one(self, *, id: UUID) -> UserProfileReadDTO | None:
         row = await self._repo.get_one(id=id)
@@ -42,6 +43,14 @@ class UserProfileService:
             raise UserProfileNotFoundError()
 
         return profile
+
+    async def get_one_public(self, *, id: UUID) -> UserProfilePublicDTO:
+        row = await self._repo.get_one(id=id)
+
+        if row is None:
+            raise UserProfileNotFoundError()
+
+        return UserProfilePublicDTO.model_validate(row)
 
     async def create_one(
         self,

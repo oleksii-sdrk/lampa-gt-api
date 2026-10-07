@@ -13,6 +13,7 @@ from app.user_profiles.dependencies import UserProfileServiceDep
 from app.user_profiles.schemas import (
     UserProfileBaseDTO,
     UserProfileCreateDTO,
+    UserProfilePublicDTO,
     UserProfileReadDTO,
     UserProfileUpdateDTO,
 )
@@ -57,7 +58,7 @@ async def create_current_user_profile(
 async def get_user_profiles(
     q: Annotated[PaginationQuery, Query()],
     service: UserProfileServiceDep,
-) -> list[UserProfileReadDTO]:
+) -> list[UserProfilePublicDTO]:
     return await service.get_many(
         limit=q.limit,
         offset=q.offset,
@@ -69,11 +70,11 @@ async def get_user_profiles(
     status_code=status.HTTP_200_OK,
     dependencies=[Depends(get_current_user_id)],
 )
-async def get_user_profile(
+async def get_user_public_profile(
     id: Annotated[UUID, Path()],
     service: UserProfileServiceDep,
-) -> UserProfileReadDTO:
-    return await service.get_one(id=id)
+) -> UserProfilePublicDTO:
+    return await service.get_one_public(id=id)
 
 
 @user_profile_router.patch(

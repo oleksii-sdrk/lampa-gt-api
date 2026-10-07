@@ -31,9 +31,20 @@ class UserProfileBaseDTO(BaseDTO):
     full_name: str | None = None
     location: str | None = None
 
-    telegram_slug: str | None = None
     avatar_url: str | None = None
     youtube_url: str | None = None
+    telegram_slug: str | None = None
+
+
+class UserProfilePublicDTO(BaseDTO):
+    user_id: UUID
+
+    psn_id: PsnIdStr
+    display_name: DisplayNameStr = None
+    avatar_url: str | None = None
+    youtube_url: str | None = None
+
+    has_telegram: bool
 
 
 class UserProfileCreateDTO(UserProfileBaseDTO):

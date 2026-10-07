@@ -49,3 +49,7 @@ class UserProfile(TimestampMixin, Base):
         default=UserRole.USER,
         server_default=UserRole.USER,
     )
+
+    @property
+    def has_telegram(self) -> bool:
+        return self.telegram_slug is not None and len(self.telegram_slug) != 0
