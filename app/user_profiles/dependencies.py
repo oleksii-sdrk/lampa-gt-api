@@ -3,7 +3,10 @@ from typing import Annotated
 from fastapi import Depends
 
 from app.user_profiles.repository import UserProfileRepository
-from app.user_profiles.service import UserProfileRepositoryABC, UserProfileService
+from app.user_profiles.service import (
+    UserProfileRepositoryABC,
+    UserProfileService,
+)
 
 
 def make_user_profile_repository(
@@ -18,7 +21,9 @@ type UserProfileRepositoryDep = Annotated[
 ]
 
 
-def make_user_profile_service(repo: UserProfileRepositoryDep) -> UserProfileService:
+def make_user_profile_service(
+    repo: UserProfileRepositoryDep,
+) -> UserProfileService:
     return UserProfileService(repo)
 
 

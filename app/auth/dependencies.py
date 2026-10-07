@@ -46,7 +46,9 @@ async def get_current_user_id(
         # get_signing_key_from_jwt does a blocking HTTP call on a cache
         # miss (first request, or key rotation) -- keep it off the event
         # loop even though the common case is served from cache.
-        signing_key = await asyncio.to_thread(_jwks.get_signing_key_from_jwt, token)
+        signing_key = await asyncio.to_thread(
+            _jwks.get_signing_key_from_jwt, token
+        )
 
         payload = jwt.decode(
             token,

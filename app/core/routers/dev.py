@@ -28,7 +28,9 @@ async def get_dev_auth_tokens(
     payload: DevAuthTokensRequestDTO,
 ) -> DevAuthTokensResponseDTO:
     if not settings.supabase_publishable_key:
-        raise ConfigurationError(detail="SUPABASE_PUBLISHABLE_KEY is not configured")
+        raise ConfigurationError(
+            detail="SUPABASE_PUBLISHABLE_KEY is not configured"
+        )
 
     async with httpx.AsyncClient() as client:
         response = await client.post(

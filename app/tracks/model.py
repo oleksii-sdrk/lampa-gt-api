@@ -3,7 +3,12 @@ from typing import TYPE_CHECKING
 import sqlalchemy as sa
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
-from app.core.models.base import ArchivableMixin, Base, TimestampMixin, UUIDPKMixin
+from app.core.models.base import (
+    ArchivableMixin,
+    Base,
+    TimestampMixin,
+    UUIDPKMixin,
+)
 
 if TYPE_CHECKING:
     from app.track_layouts.model import TrackLayout
@@ -35,7 +40,7 @@ class Track(ArchivableMixin, TimestampMixin, UUIDPKMixin, Base):
     country: Mapped[str] = mapped_column(index=True)
     thumbnail_url: Mapped[str]
 
-    layouts: Mapped[list["TrackLayout"]] = relationship(
+    layouts: Mapped[list[TrackLayout]] = relationship(
         back_populates="track",
         lazy="raise",
         cascade="all, delete-orphan",

@@ -98,44 +98,43 @@ class TournamentStageSession(TimestampMixin, UUIDPKMixin, Base):
             name="ck_tournament_stage_sessions_start_fuel_positive",
         ),
         sa.CheckConstraint(
-            "start_time IN (" + ", ".join(f"'{m.value}'" for m in TimeAtStart) + ")",
+            "start_time IN ("
+            + ", ".join(f"'{m.value}'" for m in TimeAtStart)
+            + ")",
             name="ck_tournament_stage_sessions_start_time_valid",
         ),
     )
 
     stage_id: Mapped[UUID] = mapped_column(
-        sa.ForeignKey("tournament_stages.id", ondelete="CASCADE"),
-        index=True,
+        sa.ForeignKey("tournament_stages.id", ondelete="CASCADE"), index=True
     )
-    stage: Mapped["TournamentStage"] = relationship(
-        back_populates="sessions",
-        lazy="raise",
+    stage: Mapped[TournamentStage] = relationship(
+        back_populates="sessions", lazy="raise"
     )
     session_order: Mapped[int]
     is_qualifier: Mapped[bool] = mapped_column(server_default=sa.false())
 
     track_layout_id: Mapped[UUID] = mapped_column(
-        sa.ForeignKey("track_layouts.id", ondelete="RESTRICT"),
-        index=True,
+        sa.ForeignKey("track_layouts.id", ondelete="RESTRICT"), index=True
     )
-    track_layout: Mapped["TrackLayout"] = relationship(lazy="raise")
+    track_layout: Mapped[TrackLayout] = relationship(lazy="raise")
     required_car_id: Mapped[UUID | None] = mapped_column(
-        sa.ForeignKey("cars.id", ondelete="RESTRICT"),
-        index=True,
+        sa.ForeignKey("cars.id", ondelete="RESTRICT"), index=True
     )
-    required_car: Mapped["Car | None"] = relationship(lazy="raise")
+    required_car: Mapped[Car | None] = relationship(lazy="raise")
     duration_kind: Mapped[DurationKind] = mapped_column(
-        enum_column(DurationKind, "duration_kind"),
+        enum_column(DurationKind, "duration_kind")
     )
     duration_value: Mapped[int]
 
     tyre_class: Mapped[TyreClass] = mapped_column(
-        enum_column(TyreClass, "tyre_class"),
+        enum_column(TyreClass, "tyre_class")
     )
-    allowed_tyre_compounds: Mapped[list[str]] = mapped_column(pg.ARRAY(sa.Text))
+    allowed_tyre_compounds: Mapped[list[str]] = mapped_column(
+        pg.ARRAY(sa.Text)
+    )
     required_tyre_compounds: Mapped[list[str]] = mapped_column(
-        pg.ARRAY(sa.Text),
-        server_default=sa.text("'{}'"),
+        pg.ARRAY(sa.Text), server_default=sa.text("'{}'")
     )
     min_pit_stops: Mapped[int] = mapped_column(server_default=sa.text("0"))
 
@@ -146,7 +145,7 @@ class TournamentStageSession(TimestampMixin, UUIDPKMixin, Base):
     refuel_speed: Mapped[int | None]
 
     start_type: Mapped[StartType | None] = mapped_column(
-        enum_column(StartType, "start_type"),
+        enum_column(StartType, "start_type")
     )
     start_fuel: Mapped[int | None]
     start_time: Mapped[str] = mapped_column(sa.Text)

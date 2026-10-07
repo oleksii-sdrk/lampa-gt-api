@@ -20,10 +20,7 @@ class UserProfileService:
         self._repo = repo
 
     async def get_many(
-        self,
-        *,
-        limit: int = 100,
-        offset: int = 0,
+        self, *, limit: int = 100, offset: int = 0
     ) -> list[UserProfilePublicDTO]:
         rows = await self._repo.get_many(limit=limit, offset=offset)
         return [UserProfilePublicDTO.model_validate(row) for row in rows]
@@ -32,11 +29,7 @@ class UserProfileService:
         row = await self._repo.get_one(id=id)
         return UserProfileReadDTO.model_validate(row) if row else None
 
-    async def get_one(
-        self,
-        *,
-        id: UUID,
-    ) -> UserProfileReadDTO:
+    async def get_one(self, *, id: UUID) -> UserProfileReadDTO:
         profile = await self.find_one(id=id)
 
         if profile is None:
@@ -53,19 +46,14 @@ class UserProfileService:
         return UserProfilePublicDTO.model_validate(row)
 
     async def create_one(
-        self,
-        *,
-        payload: UserProfileCreateDTO,
+        self, *, payload: UserProfileCreateDTO
     ) -> UserProfileReadDTO:
         row = await self._repo.create_one(payload=payload)
 
         return UserProfileReadDTO.model_validate(row)
 
     async def update_one(
-        self,
-        *,
-        id: UUID,
-        payload: UserProfileUpdateDTO,
+        self, *, id: UUID, payload: UserProfileUpdateDTO
     ) -> UserProfileReadDTO:
         row = await self._repo.update_one(id=id, payload=payload)
 
@@ -74,11 +62,7 @@ class UserProfileService:
 
         return UserProfileReadDTO.model_validate(row)
 
-    async def delete_one(
-        self,
-        *,
-        id: UUID,
-    ) -> UserProfileReadDTO:
+    async def delete_one(self, *, id: UUID) -> UserProfileReadDTO:
         row = await self._repo.delete_one(id=id)
 
         if row is None:

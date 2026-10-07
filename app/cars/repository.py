@@ -1,4 +1,4 @@
-from typing import Sequence
+from collections.abc import Sequence
 from uuid import UUID
 
 from sqlalchemy import ColumnElement, select
@@ -43,7 +43,9 @@ class CarRepository(AbstractRepository[Car, CarCreateDTO, CarUpdateDTO]):
         await self._db.refresh(row, attribute_names=["manufacturer"])
         return row
 
-    async def update_one(self, *, id: UUID, payload: CarUpdateDTO) -> Car | None:
+    async def update_one(
+        self, *, id: UUID, payload: CarUpdateDTO
+    ) -> Car | None:
         stmt = select(Car).where(Car.id == id)
         result = await self._db.execute(stmt)
         row = result.scalar_one_or_none()

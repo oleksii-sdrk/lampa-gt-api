@@ -27,10 +27,7 @@ async def get_manufacturers(
     q: Annotated[CatalogQuery, Query()],
     service: ManufacturerServiceDep,
 ) -> list[ManufacturerViewDTO]:
-    return await service.get_many(
-        limit=q.limit,
-        offset=q.offset,
-    )
+    return await service.get_many(limit=q.limit, offset=q.offset)
 
 
 @manufacturer_router.post(

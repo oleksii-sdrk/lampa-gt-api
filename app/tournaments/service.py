@@ -44,11 +44,7 @@ class TournamentService:
 
         return [TournamentDetailViewDTO.model_validate(row) for row in rows]
 
-    async def get_one(
-        self,
-        *,
-        id: UUID,
-    ) -> TournamentPublicDTO:
+    async def get_one(self, *, id: UUID) -> TournamentPublicDTO:
         row = await self._repo.get_one(id=id)
 
         if row is None:
@@ -56,11 +52,7 @@ class TournamentService:
 
         return TournamentPublicDTO.model_validate(row)
 
-    async def get_one_detailed(
-        self,
-        *,
-        id: UUID,
-    ) -> TournamentDetailViewDTO:
+    async def get_one_detailed(self, *, id: UUID) -> TournamentDetailViewDTO:
         row = await self._repo.get_one_detailed(id=id)
 
         if row is None:
@@ -69,10 +61,7 @@ class TournamentService:
         return TournamentDetailViewDTO.model_validate(row)
 
     async def create_one(
-        self,
-        *,
-        payload: TournamentCreateDTO,
-        organizer_id: UUID,
+        self, *, payload: TournamentCreateDTO, organizer_id: UUID
     ) -> TournamentViewDTO:
         row = await self._repo.create_one(
             payload=TournamentInsertDTO(
@@ -84,10 +73,7 @@ class TournamentService:
         return TournamentViewDTO.model_validate(row)
 
     async def update_one(
-        self,
-        *,
-        id: UUID,
-        payload: TournamentUpdateDTO,
+        self, *, id: UUID, payload: TournamentUpdateDTO
     ) -> TournamentViewDTO:
         row = await self._repo.update_one(id=id, payload=payload)
 
@@ -96,11 +82,7 @@ class TournamentService:
 
         return TournamentViewDTO.model_validate(row)
 
-    async def delete_one(
-        self,
-        *,
-        id: UUID,
-    ) -> TournamentViewDTO:
+    async def delete_one(self, *, id: UUID) -> TournamentViewDTO:
         row = await self._repo.delete_one(id=id)
 
         if row is None:

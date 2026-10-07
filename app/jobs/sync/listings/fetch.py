@@ -15,7 +15,9 @@ async def fetch_listings_snapshot(
     try:
         payload = response.json()
     except ValueError as err:
-        raise UpstreamError(f"Failed to parse listings feed JSON from {url}") from err
+        raise UpstreamError(
+            f"Failed to parse listings feed JSON from {url}"
+        ) from err
 
     try:
         return RawListingsFeedDTO.model_validate(payload)

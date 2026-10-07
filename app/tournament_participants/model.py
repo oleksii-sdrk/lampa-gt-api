@@ -26,7 +26,7 @@ class TournamentParticipant(CreatedAtMixin, Base):
         sa.ForeignKey(
             "tournaments.id",
             ondelete="CASCADE",
-        ),
+        )
     )
     user_id: Mapped[UUID] = mapped_column(
         sa.ForeignKey(

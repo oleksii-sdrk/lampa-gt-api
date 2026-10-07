@@ -1,4 +1,5 @@
-from typing import Mapping, Sequence
+from collections.abc import Mapping, Sequence
+from typing import ClassVar
 from uuid import UUID
 
 from sqlalchemy import ColumnElement, delete, select
@@ -14,7 +15,7 @@ from app.tournament_stages.service import TournamentStageRepositoryABC
 
 class TournamentStageRepository(TournamentStageRepositoryABC):
     entity_name = "Tournament stage"
-    constraint_messages = {
+    constraint_messages: ClassVar[Mapping[str, ConstraintMessage]] = {
         START_TIME_UNIQUE: ConstraintMessage(
             "stage_start_time_taken",
             "Another stage of this tournament starts at the same time",
@@ -41,7 +42,9 @@ class TournamentStageRepository(TournamentStageRepositoryABC):
     async def create_many(
         self, *, payloads: Sequence[TournamentStageInsertDTO]
     ) -> Sequence[TournamentStage]:
-        rows = [TournamentStage(**payload.model_dump()) for payload in payloads]
+        rows = [
+            TournamentStage(**payload.model_dump()) for payload in payloads
+        ]
         self._db.add_all(rows)
         await self._flush()
         return rows
@@ -66,7 +69,9 @@ class TournamentStageRepository(TournamentStageRepositoryABC):
         await self._defer(START_TIME_UNIQUE)
 
         for row in rows:
-            for k, v in payloads[row.id].model_dump(exclude_unset=True).items():
+            for k, v in (
+                payloads[row.id].model_dump(exclude_unset=True).items()
+            ):
                 setattr(row, k, v)
 
         await self._flush()
@@ -74,10 +79,7 @@ class TournamentStageRepository(TournamentStageRepositoryABC):
         return rows
 
     async def delete_many(
-        self,
-        *,
-        ids: list[UUID],
-        filters: Sequence[ColumnElement[bool]] = (),
+        self, *, ids: list[UUID], filters: Sequence[ColumnElement[bool]] = ()
     ) -> Sequence[TournamentStage]:
         stmt = (
             delete(TournamentStage)

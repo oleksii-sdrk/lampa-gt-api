@@ -14,7 +14,9 @@ _LISTING_STATUS_VALUES = {member.value for member in ListingStatus}
 
 def _section_key_to_dealership(section: str) -> ListingDealership:
     return (
-        ListingDealership.LEGENDARY if section == "legend" else ListingDealership.USED
+        ListingDealership.LEGENDARY
+        if section == "legend"
+        else ListingDealership.USED
     )
 
 
@@ -50,7 +52,9 @@ def feed_entry_key(dealership: ListingDealership, car_id: int) -> str:
     return f"{dealership.value}:{car_id}"
 
 
-def index_feed_entries(feed: RawListingsFeedDTO) -> dict[str, FeedListingEntryDTO]:
+def index_feed_entries(
+    feed: RawListingsFeedDTO,
+) -> dict[str, FeedListingEntryDTO]:
     entries: dict[str, FeedListingEntryDTO] = {}
     sections = (("used", feed.used.cars), ("legend", feed.legend.cars))
 

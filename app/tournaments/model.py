@@ -87,10 +87,16 @@ class Tournament(TimestampMixin, UUIDPKMixin, Base):
 
     is_abs_allowed: Mapped[bool] = mapped_column(server_default=sa.true())
     is_tcs_allowed: Mapped[bool] = mapped_column(server_default=sa.true())
-    is_driving_line_allowed: Mapped[bool] = mapped_column(server_default=sa.true())
+    is_driving_line_allowed: Mapped[bool] = mapped_column(
+        server_default=sa.true()
+    )
     is_asm_allowed: Mapped[bool] = mapped_column(server_default=sa.false())
-    is_countersteer_allowed: Mapped[bool] = mapped_column(server_default=sa.false())
-    is_auto_drive_allowed: Mapped[bool] = mapped_column(server_default=sa.false())
+    is_countersteer_allowed: Mapped[bool] = mapped_column(
+        server_default=sa.false()
+    )
+    is_auto_drive_allowed: Mapped[bool] = mapped_column(
+        server_default=sa.false()
+    )
 
     damage_level: Mapped[DamageLevel] = mapped_column(
         enum_column(DamageLevel, "damage_level"),
@@ -103,12 +109,11 @@ class Tournament(TimestampMixin, UUIDPKMixin, Base):
     # Cars removed from the pool for every stage, e.g. the unbalanced ones.
     # A plain array without a FK: the list is tiny and read together with the row.
     banned_car_ids: Mapped[list[UUID]] = mapped_column(
-        pg.ARRAY(sa.Uuid),
-        server_default=sa.text("'{}'"),
+        pg.ARRAY(sa.Uuid), server_default=sa.text("'{}'")
     )
     # Read-only view of `banned_car_ids`: write through the array. One-directional,
     # a car does not know which tournaments ban it. The order is not guaranteed.
-    banned_cars: Mapped[list["Car"]] = relationship(
+    banned_cars: Mapped[list[Car]] = relationship(
         primaryjoin="Car.id == any_(foreign(Tournament.banned_car_ids))",
         viewonly=True,
         uselist=True,
@@ -123,19 +128,18 @@ class Tournament(TimestampMixin, UUIDPKMixin, Base):
     cancel_reason: Mapped[str | None] = mapped_column(sa.Text)
 
     organizer_id: Mapped[UUID] = mapped_column(
-        sa.ForeignKey("user_profiles.user_id", ondelete="RESTRICT"),
-        index=True,
+        sa.ForeignKey("user_profiles.user_id", ondelete="RESTRICT"), index=True
     )
-    organizer: Mapped["UserProfile"] = relationship(lazy="raise")
+    organizer: Mapped[UserProfile] = relationship(lazy="raise")
 
-    stages: Mapped[list["TournamentStage"]] = relationship(
+    stages: Mapped[list[TournamentStage]] = relationship(
         back_populates="tournament",
         lazy="raise",
         cascade="all, delete-orphan",
         passive_deletes=True,
         order_by="TournamentStage.starts_at",
     )
-    participants: Mapped[list["UserProfile"]] = relationship(
+    participants: Mapped[list[UserProfile]] = relationship(
         secondary="tournament_participants",
         viewonly=True,
         lazy="raise",

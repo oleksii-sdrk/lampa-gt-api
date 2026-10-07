@@ -25,10 +25,7 @@ async def get_cars(
     q: Annotated[CatalogQuery, Query()],
     service: CarServiceDep,
 ) -> list[CarViewDTO]:
-    return await service.get_many(
-        limit=q.limit,
-        offset=q.offset,
-    )
+    return await service.get_many(limit=q.limit, offset=q.offset)
 
 
 @car_router.post(

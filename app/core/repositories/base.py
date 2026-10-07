@@ -1,5 +1,6 @@
 from abc import ABC, abstractmethod
-from typing import Awaitable, ClassVar, Mapping, Sequence
+from collections.abc import Awaitable, Mapping, Sequence
+from typing import ClassVar
 from uuid import UUID
 
 from sqlalchemy import ColumnElement, text
@@ -88,7 +89,9 @@ class AbstractBulkRepository[
         )
 
     @abstractmethod
-    async def create_many(self, *, payloads: Sequence[C]) -> Sequence[ModelT]: ...
+    async def create_many(
+        self, *, payloads: Sequence[C]
+    ) -> Sequence[ModelT]: ...
 
     @abstractmethod
     async def update_many(
@@ -101,8 +104,5 @@ class AbstractBulkRepository[
 
     @abstractmethod
     async def delete_many(
-        self,
-        *,
-        ids: list[UUID],
-        filters: Sequence[ColumnElement[bool]] = (),
+        self, *, ids: list[UUID], filters: Sequence[ColumnElement[bool]] = ()
     ) -> Sequence[ModelT]: ...

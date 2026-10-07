@@ -25,10 +25,7 @@ class TournamentStageService:
         self._repo = repo
 
     async def create_many(
-        self,
-        *,
-        tournament_id: UUID,
-        payload: TournamentStagesBulkCreateDTO,
+        self, *, tournament_id: UUID, payload: TournamentStagesBulkCreateDTO
     ) -> list[TournamentStageViewDTO]:
         rows = await self._repo.create_many(
             payloads=[
@@ -43,10 +40,7 @@ class TournamentStageService:
         return [TournamentStageViewDTO.model_validate(row) for row in rows]
 
     async def update_many(
-        self,
-        *,
-        tournament_id: UUID,
-        payload: TournamentStagesBulkUpdateDTO,
+        self, *, tournament_id: UUID, payload: TournamentStagesBulkUpdateDTO
     ) -> list[TournamentStageViewDTO]:
         rows = await self._repo.update_many(
             payloads={
@@ -64,10 +58,7 @@ class TournamentStageService:
         return [TournamentStageViewDTO.model_validate(row) for row in rows]
 
     async def delete_many(
-        self,
-        *,
-        ids: list[UUID],
-        tournament_id: UUID,
+        self, *, ids: list[UUID], tournament_id: UUID
     ) -> list[TournamentStageViewDTO]:
         rows = await self._repo.delete_many(
             ids=ids,

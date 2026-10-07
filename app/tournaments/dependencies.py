@@ -21,7 +21,9 @@ type TournamentRepositoryDep = Annotated[
 ]
 
 
-def make_tournament_service(repo: TournamentRepositoryDep) -> TournamentService:
+def make_tournament_service(
+    repo: TournamentRepositoryDep,
+) -> TournamentService:
     return TournamentService(repo)
 
 

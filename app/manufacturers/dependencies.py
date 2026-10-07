@@ -3,7 +3,10 @@ from typing import Annotated
 from fastapi import Depends
 
 from app.manufacturers.repository import ManufacturerRepository
-from app.manufacturers.service import ManufacturerRepositoryABC, ManufacturerService
+from app.manufacturers.service import (
+    ManufacturerRepositoryABC,
+    ManufacturerService,
+)
 
 
 def make_manufacturer_repository(
@@ -18,7 +21,9 @@ type ManufacturerRepositoryDep = Annotated[
 ]
 
 
-def make_manufacturer_service(repo: ManufacturerRepositoryDep) -> ManufacturerService:
+def make_manufacturer_service(
+    repo: ManufacturerRepositoryDep,
+) -> ManufacturerService:
     return ManufacturerService(repo)
 
 

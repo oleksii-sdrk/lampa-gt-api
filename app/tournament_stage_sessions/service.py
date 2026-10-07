@@ -2,7 +2,9 @@ from abc import abstractmethod
 from uuid import UUID
 
 from app.core.repositories.base import AbstractBulkRepository
-from app.tournament_stage_sessions.exceptions import TournamentStageSessionNotFoundError
+from app.tournament_stage_sessions.exceptions import (
+    TournamentStageSessionNotFoundError,
+)
 from app.tournament_stage_sessions.model import TournamentStageSession
 from app.tournament_stage_sessions.schemas import (
     TournamentStageSessionInsertDTO,
@@ -23,7 +25,9 @@ class TournamentStageSessionRepositoryABC(
     ]
 ):
     @abstractmethod
-    async def stage_exists(self, *, stage_id: UUID, tournament_id: UUID) -> bool: ...
+    async def stage_exists(
+        self, *, stage_id: UUID, tournament_id: UUID
+    ) -> bool: ...
 
 
 class TournamentStageSessionService:
@@ -33,10 +37,7 @@ class TournamentStageSessionService:
     reached through the tournament it belongs to.
     """
 
-    def __init__(
-        self,
-        repo: TournamentStageSessionRepositoryABC,
-    ):
+    def __init__(self, repo: TournamentStageSessionRepositoryABC):
         self._repo = repo
 
     async def create_many(
@@ -56,12 +57,16 @@ class TournamentStageSessionService:
 
         rows = await self._repo.create_many(
             payloads=[
-                TournamentStageSessionInsertDTO(**item.model_dump(), stage_id=stage_id)
+                TournamentStageSessionInsertDTO(
+                    **item.model_dump(), stage_id=stage_id
+                )
                 for item in payload.items
             ]
         )
 
-        return [TournamentStageSessionReadDTO.model_validate(row) for row in rows]
+        return [
+            TournamentStageSessionReadDTO.model_validate(row) for row in rows
+        ]
 
     async def update_many(
         self,
@@ -88,14 +93,12 @@ class TournamentStageSessionService:
         if len(rows) != len(payload.items):
             raise TournamentStageSessionNotFoundError()
 
-        return [TournamentStageSessionReadDTO.model_validate(row) for row in rows]
+        return [
+            TournamentStageSessionReadDTO.model_validate(row) for row in rows
+        ]
 
     async def delete_many(
-        self,
-        *,
-        tournament_id: UUID,
-        stage_id: UUID,
-        ids: list[UUID],
+        self, *, tournament_id: UUID, stage_id: UUID, ids: list[UUID]
     ) -> list[TournamentStageSessionReadDTO]:
         rows = await self._repo.delete_many(
             ids=ids,
@@ -110,4 +113,6 @@ class TournamentStageSessionService:
         if len(rows) != len(ids):
             raise TournamentStageSessionNotFoundError()
 
-        return [TournamentStageSessionReadDTO.model_validate(row) for row in rows]
+        return [
+            TournamentStageSessionReadDTO.model_validate(row) for row in rows
+        ]

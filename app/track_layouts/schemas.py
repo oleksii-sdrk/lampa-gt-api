@@ -34,7 +34,9 @@ class TrackLayoutCreateDTO(TrackLayoutBaseDTO):
     pass
 
 
-class TrackLayoutReadDTO(IDMixin, TimestampMixin, ArchivableMixin, TrackLayoutBaseDTO):
+class TrackLayoutReadDTO(
+    IDMixin, TimestampMixin, ArchivableMixin, TrackLayoutBaseDTO
+):
     pass
 
 

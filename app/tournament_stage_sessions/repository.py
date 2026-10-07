@@ -1,4 +1,5 @@
-from typing import Mapping, Sequence
+from collections.abc import Mapping, Sequence
+from typing import ClassVar
 from uuid import UUID
 
 from sqlalchemy import ColumnElement, delete, exists, select
@@ -20,7 +21,7 @@ from app.tournament_stages.model import TournamentStage
 
 class TournamentStageSessionRepository(TournamentStageSessionRepositoryABC):
     entity_name = "Tournament stage session"
-    constraint_messages = {
+    constraint_messages: ClassVar[Mapping[str, ConstraintMessage]] = {
         SESSION_ORDER_UNIQUE: ConstraintMessage(
             "session_order_taken",
             "Another session of this stage has the same order",
@@ -28,10 +29,7 @@ class TournamentStageSessionRepository(TournamentStageSessionRepositoryABC):
     }
 
     async def stage_exists(
-        self,
-        *,
-        stage_id: UUID,
-        tournament_id: UUID,
+        self, *, stage_id: UUID, tournament_id: UUID
     ) -> bool:
         stmt = select(
             exists().where(
@@ -65,7 +63,10 @@ class TournamentStageSessionRepository(TournamentStageSessionRepositoryABC):
     async def create_many(
         self, *, payloads: Sequence[TournamentStageSessionInsertDTO]
     ) -> Sequence[TournamentStageSession]:
-        rows = [TournamentStageSession(**payload.model_dump()) for payload in payloads]
+        rows = [
+            TournamentStageSession(**payload.model_dump())
+            for payload in payloads
+        ]
         self._db.add_all(rows)
         await self._flush()
         return rows
@@ -89,7 +90,9 @@ class TournamentStageSessionRepository(TournamentStageSessionRepositoryABC):
         await self._defer(SESSION_ORDER_UNIQUE)
 
         for row in rows:
-            for k, v in payloads[row.id].model_dump(exclude_unset=True).items():
+            for k, v in (
+                payloads[row.id].model_dump(exclude_unset=True).items()
+            ):
                 setattr(row, k, v)
 
         await self._flush()
@@ -98,10 +101,7 @@ class TournamentStageSessionRepository(TournamentStageSessionRepositoryABC):
         return rows
 
     async def delete_many(
-        self,
-        *,
-        ids: list[UUID],
-        filters: Sequence[ColumnElement[bool]] = (),
+        self, *, ids: list[UUID], filters: Sequence[ColumnElement[bool]] = ()
     ) -> Sequence[TournamentStageSession]:
         stmt = (
             delete(TournamentStageSession)

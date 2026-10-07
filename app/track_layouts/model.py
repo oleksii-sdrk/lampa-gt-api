@@ -5,7 +5,12 @@ import sqlalchemy as sa
 from sqlalchemy.dialects import postgresql as pg
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
-from app.core.models.base import ArchivableMixin, Base, TimestampMixin, UUIDPKMixin
+from app.core.models.base import (
+    ArchivableMixin,
+    Base,
+    TimestampMixin,
+    UUIDPKMixin,
+)
 from app.track_layouts.enums import TimeAtStart
 
 if TYPE_CHECKING:
@@ -23,7 +28,9 @@ class TrackLayout(ArchivableMixin, TimestampMixin, UUIDPKMixin, Base):
             "char_length(btrim(name)) > 0",
             name="ck_track_layouts_name_not_blank",
         ),
-        sa.CheckConstraint("length_m > 0", name="ck_track_layouts_length_m_positive"),
+        sa.CheckConstraint(
+            "length_m > 0", name="ck_track_layouts_length_m_positive"
+        ),
         sa.CheckConstraint(
             "straight_m > 0", name="ck_track_layouts_straight_m_positive"
         ),
@@ -43,10 +50,9 @@ class TrackLayout(ArchivableMixin, TimestampMixin, UUIDPKMixin, Base):
     )
 
     track_id: Mapped[UUID] = mapped_column(
-        sa.ForeignKey("tracks.id", ondelete="CASCADE"),
-        index=True,
+        sa.ForeignKey("tracks.id", ondelete="CASCADE"), index=True
     )
-    track: Mapped["Track"] = relationship(back_populates="layouts", lazy="raise")
+    track: Mapped[Track] = relationship(back_populates="layouts", lazy="raise")
     external_id: Mapped[str] = mapped_column(unique=True)
     name: Mapped[str]
     length_m: Mapped[int]
@@ -55,8 +61,9 @@ class TrackLayout(ArchivableMixin, TimestampMixin, UUIDPKMixin, Base):
     corner_count: Mapped[int]
     has_rain: Mapped[bool] = mapped_column(server_default=sa.false())
     has_night: Mapped[bool] = mapped_column(server_default=sa.false())
-    weather_slot_duration: Mapped[int] = mapped_column(server_default=sa.text("0"))
+    weather_slot_duration: Mapped[int] = mapped_column(
+        server_default=sa.text("0")
+    )
     time_at_start: Mapped[list[str]] = mapped_column(
-        pg.ARRAY(sa.Text),
-        server_default=sa.text("'{}'"),
+        pg.ARRAY(sa.Text), server_default=sa.text("'{}'")
     )

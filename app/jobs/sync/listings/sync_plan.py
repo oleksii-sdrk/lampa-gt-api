@@ -14,7 +14,9 @@ def plan_listings_sync(
     existing_visible: list[ExistingVisibleListingDTO],
     synced_at: datetime,
 ) -> ListingsSyncPlanDTO:
-    existing_by_car_id = {listing.car_id: listing for listing in existing_visible}
+    existing_by_car_id = {
+        listing.car_id: listing for listing in existing_visible
+    }
     today_car_ids: set[int] = set()
 
     upserts: list[PlannedListingUpsertDTO] = []

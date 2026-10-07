@@ -30,8 +30,7 @@ class UserProfile(TimestampMixin, Base):
     __tablename__ = "user_profiles"
 
     user_id: Mapped[UUID] = mapped_column(
-        PG_UUID(as_uuid=True),
-        primary_key=True,
+        PG_UUID(as_uuid=True), primary_key=True
     )
 
     psn_id: Mapped[str] = mapped_column(unique=True, index=True)

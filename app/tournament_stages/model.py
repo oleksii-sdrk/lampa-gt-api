@@ -72,21 +72,22 @@ class TournamentStage(TimestampMixin, UUIDPKMixin, Base):
 
     # Origin of the cars: one region or one country, not both.
     allowed_region: Mapped[Region | None] = mapped_column(
-        enum_column(Region, "manufacturer_region"),
+        enum_column(Region, "manufacturer_region")
     )
     allowed_country: Mapped[Country | None] = mapped_column(
-        enum_column(Country, "manufacturer_country"),
+        enum_column(Country, "manufacturer_country")
     )
 
     allowed_groups: Mapped[list[str]] = mapped_column(
-        pg.ARRAY(sa.Text),
-        server_default=sa.text("'{}'"),
+        pg.ARRAY(sa.Text), server_default=sa.text("'{}'")
     )
-    max_pp: Mapped[float] = mapped_column(sa.Double, server_default=sa.text("0"))
+    max_pp: Mapped[float] = mapped_column(
+        sa.Double, server_default=sa.text("0")
+    )
     max_hp_power: Mapped[int] = mapped_column(server_default=sa.text("0"))
     min_weight: Mapped[int] = mapped_column(server_default=sa.text("0"))
 
-    sessions: Mapped[list["TournamentStageSession"]] = relationship(
+    sessions: Mapped[list[TournamentStageSession]] = relationship(
         back_populates="stage",
         lazy="raise",
         cascade="all, delete-orphan",
@@ -94,17 +95,17 @@ class TournamentStage(TimestampMixin, UUIDPKMixin, Base):
         order_by="TournamentStageSession.session_order",
     )
     tournament_id: Mapped[UUID] = mapped_column(
-        sa.ForeignKey("tournaments.id", ondelete="CASCADE"),
-        index=True,
+        sa.ForeignKey("tournaments.id", ondelete="CASCADE"), index=True
     )
-    tournament: Mapped["Tournament"] = relationship(
-        back_populates="stages",
-        lazy="raise",
+    tournament: Mapped[Tournament] = relationship(
+        back_populates="stages", lazy="raise"
     )
-    confirmed_participants: Mapped[list["TournamentStageParticipant"]] = relationship(
-        viewonly=True,
-        lazy="raise",
-        order_by="[TournamentStageParticipant.created_at, TournamentStageParticipant.user_id]",
+    confirmed_participants: Mapped[list[TournamentStageParticipant]] = (
+        relationship(
+            viewonly=True,
+            lazy="raise",
+            order_by="[TournamentStageParticipant.created_at, TournamentStageParticipant.user_id]",
+        )
     )
 
     @property

@@ -1,4 +1,4 @@
-from typing import Sequence
+from collections.abc import Sequence
 from uuid import UUID
 
 from sqlalchemy import ColumnElement, select
@@ -9,7 +9,13 @@ from app.tracks.model import Track
 from app.tracks.schemas import TrackCreateDTO, TrackUpdateDTO
 
 
-class TrackRepository(AbstractRepository[Track, TrackCreateDTO, TrackUpdateDTO]):
+class TrackRepository(
+    AbstractRepository[
+        Track,
+        TrackCreateDTO,
+        TrackUpdateDTO,
+    ]
+):
     entity_name = "Track"
 
     async def get_many(
@@ -32,7 +38,11 @@ class TrackRepository(AbstractRepository[Track, TrackCreateDTO, TrackUpdateDTO])
         return rows
 
     async def get_one(self, *, id: UUID) -> Track | None:
-        stmt = select(Track).options(joinedload(Track.layouts)).where(Track.id == id)
+        stmt = (
+            select(Track)
+            .options(joinedload(Track.layouts))
+            .where(Track.id == id)
+        )
         result = await self._db.execute(stmt)
         row = result.unique().scalar_one_or_none()
         return row
@@ -44,8 +54,14 @@ class TrackRepository(AbstractRepository[Track, TrackCreateDTO, TrackUpdateDTO])
         await self._db.refresh(row, attribute_names=["layouts"])
         return row
 
-    async def update_one(self, *, id: UUID, payload: TrackUpdateDTO) -> Track | None:
-        stmt = select(Track).options(joinedload(Track.layouts)).where(Track.id == id)
+    async def update_one(
+        self, *, id: UUID, payload: TrackUpdateDTO
+    ) -> Track | None:
+        stmt = (
+            select(Track)
+            .options(joinedload(Track.layouts))
+            .where(Track.id == id)
+        )
         result = await self._db.execute(stmt)
         row = result.unique().scalar_one_or_none()
 
@@ -59,7 +75,11 @@ class TrackRepository(AbstractRepository[Track, TrackCreateDTO, TrackUpdateDTO])
         return row
 
     async def delete_one(self, *, id: UUID) -> Track | None:
-        stmt = select(Track).options(joinedload(Track.layouts)).where(Track.id == id)
+        stmt = (
+            select(Track)
+            .options(joinedload(Track.layouts))
+            .where(Track.id == id)
+        )
         result = await self._db.execute(stmt)
         row = result.unique().scalar_one_or_none()
 

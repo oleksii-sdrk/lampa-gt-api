@@ -28,9 +28,13 @@ from app.track_layouts.enums import TimeAtStart
 type TyreCompoundList = UniqueList[TyreCompound]
 
 
-def _check_qualifier_is_timed(is_qualifier: bool, duration_kind: DurationKind) -> None:
+def _check_qualifier_is_timed(
+    is_qualifier: bool, duration_kind: DurationKind
+) -> None:
     if is_qualifier and duration_kind != DurationKind.MINUTE:
-        raise ValueError("A qualifying session must be timed (duration_kind=minute)")
+        raise ValueError(
+            "A qualifying session must be timed (duration_kind=minute)"
+        )
 
 
 def _check_required_within_allowed(
@@ -87,7 +91,7 @@ class TournamentStageSessionCoreDTO(BaseDTO):
     flag_rules: bool = True
 
     @model_validator(mode="after")
-    def _check_consistency(self) -> "TournamentStageSessionCoreDTO":
+    def _check_consistency(self) -> TournamentStageSessionCoreDTO:
         _check_qualifier_is_timed(self.is_qualifier, self.duration_kind)
         _check_required_within_allowed(
             self.required_tyre_compounds, self.allowed_tyre_compounds
@@ -110,10 +114,12 @@ class TournamentStageSessionsBulkCreateDTO(BaseDTO):
     items: list[TournamentStageSessionCreateDTO] = Field(min_length=1)
 
     @model_validator(mode="after")
-    def _check_unique_orders(self) -> "TournamentStageSessionsBulkCreateDTO":
+    def _check_unique_orders(self) -> TournamentStageSessionsBulkCreateDTO:
         orders = [item.session_order for item in self.items]
         if len(set(orders)) != len(orders):
-            raise ValueError("session_order must not repeat within one request")
+            raise ValueError(
+                "session_order must not repeat within one request"
+            )
         return self
 
 
@@ -159,9 +165,9 @@ class TournamentStageSessionUpdateDTO(BasePatchDTO):
     duration_kind: DurationKind | None = None
     duration_value: PositiveInt | None = None
     tyre_class: TyreClass | None = None
-    allowed_tyre_compounds: Annotated[TyreCompoundList, Field(min_length=1)] | None = (
-        None
-    )
+    allowed_tyre_compounds: (
+        Annotated[TyreCompoundList, Field(min_length=1)] | None
+    ) = None
     required_tyre_compounds: TyreCompoundList | None = None
     min_pit_stops: NonNegativeInt | None = None
     fuel_consumption_rate: PositiveInt | None = None
@@ -178,7 +184,7 @@ class TournamentStageSessionUpdateDTO(BasePatchDTO):
     flag_rules: bool | None = None
 
     @model_validator(mode="after")
-    def _validate_patch(self) -> "TournamentStageSessionUpdateDTO":
+    def _validate_patch(self) -> TournamentStageSessionUpdateDTO:
         sent = self.model_fields_set
 
         def pair(a: str, b: str) -> bool:
@@ -203,7 +209,9 @@ class TournamentStageSessionUpdateDTO(BasePatchDTO):
             )
 
         if pair("fuel_consumption_rate", "refuel_speed"):
-            _check_refuel_pairing(self.fuel_consumption_rate, self.refuel_speed)
+            _check_refuel_pairing(
+                self.fuel_consumption_rate, self.refuel_speed
+            )
 
         return self
 
@@ -225,15 +233,19 @@ class TournamentStageSessionsBulkUpdateDTO(BaseDTO):
     items: list[TournamentStageSessionBulkUpdateItemDTO] = Field(min_length=1)
 
     @model_validator(mode="after")
-    def _check_unique(self) -> "TournamentStageSessionsBulkUpdateDTO":
+    def _check_unique(self) -> TournamentStageSessionsBulkUpdateDTO:
         ids = [item.id for item in self.items]
         if len(set(ids)) != len(ids):
             raise ValueError("id must not repeat within one request")
 
         orders = [
-            item.session_order for item in self.items if item.session_order is not None
+            item.session_order
+            for item in self.items
+            if item.session_order is not None
         ]
         if len(set(orders)) != len(orders):
-            raise ValueError("session_order must not repeat within one request")
+            raise ValueError(
+                "session_order must not repeat within one request"
+            )
 
         return self

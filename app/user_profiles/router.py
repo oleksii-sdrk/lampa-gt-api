@@ -43,8 +43,7 @@ async def create_current_user_profile(
     service: UserProfileServiceDep,
 ) -> UserProfileReadDTO:
     payload = UserProfileCreateDTO(
-        user_id=current_user_id,
-        **body.model_dump(),
+        user_id=current_user_id, **body.model_dump()
     )
 
     return await service.create_one(payload=payload)
@@ -59,10 +58,7 @@ async def get_user_profiles(
     q: Annotated[PaginationQuery, Query()],
     service: UserProfileServiceDep,
 ) -> list[UserProfilePublicDTO]:
-    return await service.get_many(
-        limit=q.limit,
-        offset=q.offset,
-    )
+    return await service.get_many(limit=q.limit, offset=q.offset)
 
 
 @user_profile_router.get(

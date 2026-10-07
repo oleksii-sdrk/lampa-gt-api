@@ -8,19 +8,11 @@ from app.user_profiles.model import UserRole
 
 type PsnIdStr = Annotated[
     str,
-    StringConstraints(
-        strip_whitespace=True,
-        min_length=3,
-        max_length=128,
-    ),
+    StringConstraints(strip_whitespace=True, min_length=3, max_length=128),
 ]
 type DisplayNameStr = Annotated[
     str | None,
-    StringConstraints(
-        strip_whitespace=True,
-        min_length=3,
-        max_length=16,
-    ),
+    StringConstraints(strip_whitespace=True, min_length=3, max_length=16),
 ]
 
 

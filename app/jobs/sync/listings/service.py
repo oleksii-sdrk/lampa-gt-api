@@ -1,4 +1,4 @@
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from uuid import UUID
 
 import httpx
@@ -32,10 +32,12 @@ class ListingsSyncService:
         self._data_url = data_url or GT7_LISTINGS_DATA_URL
 
     async def run(self) -> ListingsSyncStatsDTO:
-        synced_at = datetime.now(timezone.utc)
+        synced_at = datetime.now(UTC)
 
         async with httpx.AsyncClient() as client:
-            feed = await fetch_listings_snapshot(url=self._data_url, client=client)
+            feed = await fetch_listings_snapshot(
+                url=self._data_url, client=client
+            )
 
         feed_entries = index_feed_entries(feed)
 
@@ -44,7 +46,9 @@ class ListingsSyncService:
         )
         feed_cars = await self._car_repo.get_many(
             filters=[
-                Car.external_id.in_({entry.car_id for entry in feed_entries.values()})
+                Car.external_id.in_(
+                    {entry.car_id for entry in feed_entries.values()}
+                )
             ]
         )
         car_by_external_id = {car.external_id: car for car in feed_cars}
@@ -95,7 +99,8 @@ class ListingsSyncService:
         await self._listing_repo.upsert_many(payload=list(payloads.values()))
 
         absent_car_uuids = [
-            listing_car_uuid_by_external_id[car_id] for car_id in plan.absent_car_ids
+            listing_car_uuid_by_external_id[car_id]
+            for car_id in plan.absent_car_ids
         ]
         if absent_car_uuids:
             await self._listing_repo.update_many(

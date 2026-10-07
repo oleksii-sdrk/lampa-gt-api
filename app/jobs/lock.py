@@ -17,7 +17,11 @@ class JobLock(IntEnum):
 
 async def lock_content_sync(db: DBSessionBeforeResponseDep) -> None:
     acquired = await db.scalar(
-        select(func.pg_try_advisory_xact_lock(LOCK_NAMESPACE, JobLock.CONTENT_SYNC))
+        select(
+            func.pg_try_advisory_xact_lock(
+                LOCK_NAMESPACE, JobLock.CONTENT_SYNC
+            )
+        )
     )
     if not acquired:
         raise JobAlreadyRunningError()

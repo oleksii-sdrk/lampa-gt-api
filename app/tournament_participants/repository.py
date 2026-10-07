@@ -1,4 +1,5 @@
-from typing import Sequence
+from collections.abc import Mapping, Sequence
+from typing import ClassVar
 from uuid import UUID
 
 from sqlalchemy import ColumnElement, delete, insert, select
@@ -20,7 +21,7 @@ from app.tournament_participants.service import (
 class TournamentParticipantRepository(TournamentParticipantRepositoryABC):
     entity_name = "Tournament participant"
 
-    constraint_messages = {
+    constraint_messages: ClassVar[Mapping[str, ConstraintMessage]] = {
         TOURNAMENT_PARTICIPANT_PK: ConstraintMessage(
             code="already_registered",
             detail="You are already registered for this tournament",
@@ -45,10 +46,7 @@ class TournamentParticipantRepository(TournamentParticipantRepositoryABC):
         return result.scalars().all()
 
     async def create_one(
-        self,
-        *,
-        tournament_id: UUID,
-        user_id: UUID,
+        self, *, tournament_id: UUID, user_id: UUID
     ) -> TournamentParticipant:
         stmt = (
             insert(TournamentParticipant)
@@ -62,10 +60,7 @@ class TournamentParticipantRepository(TournamentParticipantRepositoryABC):
         return result.scalar_one()
 
     async def delete_one(
-        self,
-        *,
-        tournament_id: UUID,
-        user_id: UUID,
+        self, *, tournament_id: UUID, user_id: UUID
     ) -> TournamentParticipant | None:
         stmt = (
             delete(TournamentParticipant)
@@ -79,10 +74,12 @@ class TournamentParticipantRepository(TournamentParticipantRepositoryABC):
         return result.scalar_one_or_none()
 
 
-class TournamentStageParticipantRepository(TournamentStageParticipantRepositoryABC):
+class TournamentStageParticipantRepository(
+    TournamentStageParticipantRepositoryABC
+):
     entity_name = "Tournament stage participant"
 
-    constraint_messages = {
+    constraint_messages: ClassVar[Mapping[str, ConstraintMessage]] = {
         TOURNAMENT_STAGE_PARTICIPANT_PK: ConstraintMessage(
             code="already_confirmed",
             detail="You already confirmed this stage",
@@ -111,11 +108,7 @@ class TournamentStageParticipantRepository(TournamentStageParticipantRepositoryA
         return result.scalars().all()
 
     async def create_one(
-        self,
-        *,
-        tournament_id: UUID,
-        stage_id: UUID,
-        user_id: UUID,
+        self, *, tournament_id: UUID, stage_id: UUID, user_id: UUID
     ) -> TournamentStageParticipant:
         stmt = (
             insert(TournamentStageParticipant)
@@ -130,11 +123,7 @@ class TournamentStageParticipantRepository(TournamentStageParticipantRepositoryA
         return result.scalar_one()
 
     async def delete_one(
-        self,
-        *,
-        tournament_id: UUID,
-        stage_id: UUID,
-        user_id: UUID,
+        self, *, tournament_id: UUID, stage_id: UUID, user_id: UUID
     ) -> TournamentStageParticipant | None:
         stmt = (
             delete(TournamentStageParticipant)

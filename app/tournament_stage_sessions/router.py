@@ -32,9 +32,7 @@ async def bulk_create_sessions(
     service: TournamentStageSessionServiceDep,
 ) -> list[TournamentStageSessionReadDTO]:
     return await service.create_many(
-        tournament_id=tournament_id,
-        stage_id=stage_id,
-        payload=payload,
+        tournament_id=tournament_id, stage_id=stage_id, payload=payload
     )
 
 
@@ -66,7 +64,5 @@ async def bulk_delete_sessions(
     service: TournamentStageSessionServiceDep,
 ) -> list[TournamentStageSessionReadDTO]:
     return await service.delete_many(
-        tournament_id=tournament_id,
-        stage_id=stage_id,
-        ids=q.ids,
+        tournament_id=tournament_id, stage_id=stage_id, ids=q.ids
     )

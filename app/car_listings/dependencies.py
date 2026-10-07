@@ -18,7 +18,9 @@ type CarListingRepositoryDep = Annotated[
 ]
 
 
-def make_car_listing_service(repo: CarListingRepositoryDep) -> CarListingService:
+def make_car_listing_service(
+    repo: CarListingRepositoryDep,
+) -> CarListingService:
     return CarListingService(repo)
 
 

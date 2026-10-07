@@ -4,9 +4,6 @@ from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
-logger = logging.getLogger(__name__)
-
-
 from app.car_listings.router import car_listing_router
 from app.cars.router import car_router
 from app.core.config import settings
@@ -16,12 +13,16 @@ from app.core.routers.dev import dev_router
 from app.core.routers.root import root_router
 from app.jobs.router import job_router
 from app.manufacturers.router import manufacturer_router
-from app.tournament_stage_sessions.router import tournament_stage_session_router
+from app.tournament_stage_sessions.router import (
+    tournament_stage_session_router,
+)
 from app.tournament_stages.router import tournament_stage_router
 from app.tournaments.router import tournament_router
 from app.track_layouts.router import track_layout_router
 from app.tracks.router import track_router
 from app.user_profiles.router import user_profile_router
+
+logger = logging.getLogger(__name__)
 
 openapi_tags = [
     {"name": "Server"},

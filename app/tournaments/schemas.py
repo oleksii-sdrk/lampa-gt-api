@@ -124,19 +124,25 @@ class TournamentUpdateDTO(BasePatchDTO):
     banned_car_ids: UniqueList[UUID] | None = None
 
     @model_validator(mode="after")
-    def _validate_patch(self) -> "TournamentUpdateDTO":
+    def _validate_patch(self) -> TournamentUpdateDTO:
         sent = self.model_fields_set
 
         if "status" not in sent:
             if "cancel_reason" in sent:
-                raise ValueError("cancel_reason must be sent together with status")
+                raise ValueError(
+                    "cancel_reason must be sent together with status"
+                )
             return self
 
         if self.status == TournamentStatus.CANCELLED:
             if self.cancel_reason is None:
-                raise ValueError("cancel_reason is required for a cancelled tournament")
+                raise ValueError(
+                    "cancel_reason is required for a cancelled tournament"
+                )
         elif self.cancel_reason is not None:
-            raise ValueError("cancel_reason is allowed only for a cancelled tournament")
+            raise ValueError(
+                "cancel_reason is allowed only for a cancelled tournament"
+            )
         else:
             # Assigning marks the field as set, so the update clears the stored reason.
             self.cancel_reason = None

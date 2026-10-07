@@ -10,7 +10,9 @@ logger = logging.getLogger("lampa.http")
 if not logger.handlers:
     _handler = logging.StreamHandler(sys.stdout)
     _handler.setFormatter(
-        logging.Formatter("%(asctime)s  %(levelname)s  %(message)s", "%H:%M:%S")
+        logging.Formatter(
+            "%(asctime)s  %(levelname)s  %(message)s", "%H:%M:%S"
+        )
     )
     logger.addHandler(_handler)
 logger.setLevel(logging.INFO)

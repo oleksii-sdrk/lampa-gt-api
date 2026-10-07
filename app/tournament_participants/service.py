@@ -27,7 +27,9 @@ from app.tournaments.exceptions import (
 from app.tournaments.service import TournamentRepositoryABC
 
 
-class TournamentParticipantRepositoryABC(BaseRepository[TournamentParticipant]):
+class TournamentParticipantRepositoryABC(
+    BaseRepository[TournamentParticipant]
+):
     @abstractmethod
     async def create_one(
         self, *, tournament_id: UUID, user_id: UUID
@@ -66,9 +68,7 @@ class ParticipantService:
         self.stage_participant_repo = stage_participant_repo
 
     async def _require_tournament_registration_open(
-        self,
-        *,
-        tournament_id: UUID,
+        self, *, tournament_id: UUID
     ) -> None:
         tournament = await self.tournament_repo.get_one(id=tournament_id)
 
@@ -79,10 +79,7 @@ class ParticipantService:
             raise RegistrationClosedError()
 
     async def _require_stage_confirmation_open(
-        self,
-        *,
-        tournament_id: UUID,
-        stage_id: UUID,
+        self, *, tournament_id: UUID, stage_id: UUID
     ) -> None:
         tournament = await self.tournament_repo.get_one_with_stages(
             id=tournament_id,
@@ -103,10 +100,7 @@ class ParticipantService:
             raise StageStartedError()
 
     async def add_tournament_participant(
-        self,
-        *,
-        tournament_id: UUID,
-        user_id: UUID,
+        self, *, tournament_id: UUID, user_id: UUID
     ) -> TournamentParticipationPublicDTO:
         await self._require_tournament_registration_open(
             tournament_id=tournament_id,
@@ -119,10 +113,7 @@ class ParticipantService:
         return TournamentParticipationPublicDTO.model_validate(row)
 
     async def remove_tournament_participant(
-        self,
-        *,
-        tournament_id: UUID,
-        user_id: UUID,
+        self, *, tournament_id: UUID, user_id: UUID
     ) -> TournamentParticipationPublicDTO:
         await self._require_tournament_registration_open(
             tournament_id=tournament_id,
@@ -138,11 +129,7 @@ class ParticipantService:
         return TournamentParticipationPublicDTO.model_validate(row)
 
     async def add_stage_participant(
-        self,
-        *,
-        tournament_id: UUID,
-        stage_id: UUID,
-        user_id: UUID,
+        self, *, tournament_id: UUID, stage_id: UUID, user_id: UUID
     ) -> TournamentStageParticipationPublicDTO:
         await self._require_stage_confirmation_open(
             tournament_id=tournament_id,
@@ -157,11 +144,7 @@ class ParticipantService:
         return TournamentStageParticipationPublicDTO.model_validate(row)
 
     async def remove_stage_participant(
-        self,
-        *,
-        tournament_id: UUID,
-        stage_id: UUID,
-        user_id: UUID,
+        self, *, tournament_id: UUID, stage_id: UUID, user_id: UUID
     ) -> TournamentStageParticipationPublicDTO:
         await self._require_stage_confirmation_open(
             tournament_id=tournament_id,

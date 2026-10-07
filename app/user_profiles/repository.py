@@ -1,11 +1,14 @@
-from typing import Sequence
+from collections.abc import Sequence
 from uuid import UUID
 
 from sqlalchemy import ColumnElement, select
 
 from app.core.repositories.base import AbstractRepository
 from app.user_profiles.model import UserProfile
-from app.user_profiles.schemas import UserProfileCreateDTO, UserProfileUpdateDTO
+from app.user_profiles.schemas import (
+    UserProfileCreateDTO,
+    UserProfileUpdateDTO,
+)
 
 
 class UserProfileRepository(
@@ -37,7 +40,9 @@ class UserProfileRepository(
         row = result.scalar_one_or_none()
         return row
 
-    async def create_one(self, *, payload: UserProfileCreateDTO) -> UserProfile:
+    async def create_one(
+        self, *, payload: UserProfileCreateDTO
+    ) -> UserProfile:
         row = UserProfile(**payload.model_dump())
         self._db.add(row)
         await self._flush()

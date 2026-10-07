@@ -3,7 +3,10 @@ from typing import Annotated
 from fastapi import Depends
 
 from app.track_layouts.repository import TrackLayoutRepository
-from app.track_layouts.service import TrackLayoutRepositoryABC, TrackLayoutService
+from app.track_layouts.service import (
+    TrackLayoutRepositoryABC,
+    TrackLayoutService,
+)
 
 
 def make_track_layout_repository(

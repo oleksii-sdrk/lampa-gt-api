@@ -1,4 +1,4 @@
-from typing import Sequence
+from collections.abc import Sequence
 from uuid import UUID
 
 from sqlalchemy import ColumnElement, select
@@ -6,7 +6,10 @@ from sqlalchemy.orm import joinedload, selectinload
 
 from app.core.repositories.base import AbstractRepository
 from app.manufacturers.model import Manufacturer
-from app.manufacturers.schemas import ManufacturerCreateDTO, ManufacturerUpdateDTO
+from app.manufacturers.schemas import (
+    ManufacturerCreateDTO,
+    ManufacturerUpdateDTO,
+)
 
 
 class ManufacturerRepository(
@@ -47,7 +50,9 @@ class ManufacturerRepository(
         row = result.unique().scalar_one_or_none()
         return row
 
-    async def create_one(self, *, payload: ManufacturerCreateDTO) -> Manufacturer:
+    async def create_one(
+        self, *, payload: ManufacturerCreateDTO
+    ) -> Manufacturer:
         row = Manufacturer(**payload.model_dump())
         self._db.add(row)
         await self._flush()

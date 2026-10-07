@@ -1,4 +1,4 @@
-from typing import Sequence
+from collections.abc import Sequence
 from uuid import UUID
 
 from sqlalchemy import ColumnElement, select
@@ -6,7 +6,10 @@ from sqlalchemy.orm import joinedload, selectinload
 
 from app.core.repositories.base import AbstractRepository
 from app.track_layouts.model import TrackLayout
-from app.track_layouts.schemas import TrackLayoutCreateDTO, TrackLayoutUpdateDTO
+from app.track_layouts.schemas import (
+    TrackLayoutCreateDTO,
+    TrackLayoutUpdateDTO,
+)
 
 
 class TrackLayoutRepository(
@@ -43,7 +46,9 @@ class TrackLayoutRepository(
         row = result.scalar_one_or_none()
         return row
 
-    async def create_one(self, *, payload: TrackLayoutCreateDTO) -> TrackLayout:
+    async def create_one(
+        self, *, payload: TrackLayoutCreateDTO
+    ) -> TrackLayout:
         row = TrackLayout(**payload.model_dump())
         self._db.add(row)
         await self._flush()

@@ -16,10 +16,9 @@ class CarListing(Base):
     __tablename__ = "car_listings"
 
     car_id: Mapped[UUID] = mapped_column(
-        sa.ForeignKey("cars.id", ondelete="CASCADE"),
-        primary_key=True,
+        sa.ForeignKey("cars.id", ondelete="CASCADE"), primary_key=True
     )
-    car: Mapped["Car"] = relationship(back_populates="listing", lazy="raise")
+    car: Mapped[Car] = relationship(back_populates="listing", lazy="raise")
 
     dealership: Mapped[ListingDealership] = mapped_column(
         sa.Enum(
@@ -27,7 +26,7 @@ class CarListing(Base):
             name="dealership",
             create_type=False,
             values_callable=lambda e: [m.value for m in e],
-        ),
+        )
     )
     status: Mapped[ListingStatus] = mapped_column(
         sa.Enum(
@@ -35,7 +34,7 @@ class CarListing(Base):
             name="status",
             create_type=False,
             values_callable=lambda e: [m.value for m in e],
-        ),
+        )
     )
     estimate_days: Mapped[int | None]
     price: Mapped[int]

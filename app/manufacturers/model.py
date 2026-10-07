@@ -3,7 +3,12 @@ from typing import TYPE_CHECKING
 import sqlalchemy as sa
 from sqlalchemy.orm import Mapped, mapped_column, relationship, validates
 
-from app.core.models.base import ArchivableMixin, Base, TimestampMixin, UUIDPKMixin
+from app.core.models.base import (
+    ArchivableMixin,
+    Base,
+    TimestampMixin,
+    UUIDPKMixin,
+)
 from app.manufacturers.enums import COUNTRY_TO_REGION, Country, Region
 
 if TYPE_CHECKING:
@@ -34,9 +39,8 @@ class Manufacturer(ArchivableMixin, TimestampMixin, UUIDPKMixin, Base):
         ),
         index=True,
     )
-    car_list: Mapped[list["Car"]] = relationship(
-        back_populates="manufacturer",
-        lazy="raise",
+    car_list: Mapped[list[Car]] = relationship(
+        back_populates="manufacturer", lazy="raise"
     )
 
     @validates("country")

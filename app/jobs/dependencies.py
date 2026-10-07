@@ -16,12 +16,16 @@ def make_car_repo(db: DBSessionBeforeResponseDep) -> CarRepository:
     return CarRepository(db)
 
 
-def make_car_listing_repo(db: DBSessionBeforeResponseDep) -> CarListingRepository:
+def make_car_listing_repo(
+    db: DBSessionBeforeResponseDep,
+) -> CarListingRepository:
     return CarListingRepository(db)
 
 
 def make_listings_sync_service(
-    listing_repo: Annotated[CarListingRepository, Depends(make_car_listing_repo)],
+    listing_repo: Annotated[
+        CarListingRepository, Depends(make_car_listing_repo)
+    ],
     car_repo: Annotated[CarRepository, Depends(make_car_repo)],
 ) -> ListingsSyncService:
     return ListingsSyncService(listing_repo=listing_repo, car_repo=car_repo)

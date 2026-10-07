@@ -19,5 +19,7 @@ job_router = APIRouter(
 
 
 @job_router.get("/listings-sync", status_code=status.HTTP_200_OK)
-async def run_listings_sync(service: ListingsSyncServiceDep) -> ListingsSyncStatsDTO:
+async def run_listings_sync(
+    service: ListingsSyncServiceDep,
+) -> ListingsSyncStatsDTO:
     return await service.run()

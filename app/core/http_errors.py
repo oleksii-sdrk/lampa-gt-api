@@ -24,6 +24,10 @@ STATUS_BY_ERROR: dict[type[DomainError], int] = {
 
 def get_status_for(exc: DomainError) -> int:
     return next(
-        (code for cls, code in STATUS_BY_ERROR.items() if isinstance(exc, cls)),
+        (
+            code
+            for cls, code in STATUS_BY_ERROR.items()
+            if isinstance(exc, cls)
+        ),
         500,
     )

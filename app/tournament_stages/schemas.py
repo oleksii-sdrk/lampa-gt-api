@@ -21,9 +21,13 @@ from app.core.schemas.base import (
 from app.manufacturers.enums import Country, Region
 
 
-def _check_region_or_country(region: Region | None, country: Country | None) -> None:
+def _check_region_or_country(
+    region: Region | None, country: Country | None
+) -> None:
     if region is not None and country is not None:
-        raise ValueError("Only one of allowed_region and allowed_country can be set")
+        raise ValueError(
+            "Only one of allowed_region and allowed_country can be set"
+        )
 
 
 class TournamentStageCoreDTO(BaseDTO):
@@ -45,7 +49,7 @@ class TournamentStageCoreDTO(BaseDTO):
     min_weight: NonNegativeInt = 0
 
     @model_validator(mode="after")
-    def _check_consistency(self) -> "TournamentStageCoreDTO":
+    def _check_consistency(self) -> TournamentStageCoreDTO:
         _check_region_or_country(self.allowed_region, self.allowed_country)
         return self
 
@@ -68,7 +72,9 @@ class TournamentStageInsertDTO(TournamentStageCreateDTO):
     tournament_id: UUID
 
 
-class TournamentStagePublicDTO(IDMixin, TimestampMixin, TournamentStageCoreDTO):
+class TournamentStagePublicDTO(
+    IDMixin, TimestampMixin, TournamentStageCoreDTO
+):
     tournament_id: UUID
 
 
@@ -106,11 +112,13 @@ class TournamentStageUpdateDTO(BasePatchDTO):
     min_weight: NonNegativeInt | None = None
 
     @model_validator(mode="after")
-    def _validate_patch(self) -> "TournamentStageUpdateDTO":
+    def _validate_patch(self) -> TournamentStageUpdateDTO:
         sent = self.model_fields_set
 
         if ("allowed_region" in sent) != ("allowed_country" in sent):
-            raise ValueError("allowed_region and allowed_country must be sent together")
+            raise ValueError(
+                "allowed_region and allowed_country must be sent together"
+            )
         _check_region_or_country(self.allowed_region, self.allowed_country)
 
         return self
@@ -133,12 +141,14 @@ class TournamentStagesBulkUpdateDTO(BaseDTO):
     items: list[TournamentStageBulkUpdateItemDTO] = Field(min_length=1)
 
     @model_validator(mode="after")
-    def _check_unique(self) -> "TournamentStagesBulkUpdateDTO":
+    def _check_unique(self) -> TournamentStagesBulkUpdateDTO:
         ids = [item.id for item in self.items]
         if len(set(ids)) != len(ids):
             raise ValueError("id must not repeat within one request")
 
-        starts = [item.starts_at for item in self.items if item.starts_at is not None]
+        starts = [
+            item.starts_at for item in self.items if item.starts_at is not None
+        ]
         if len(set(starts)) != len(starts):
             raise ValueError("starts_at must not repeat within one request")
 

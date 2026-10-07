@@ -37,9 +37,7 @@ async def get_tournaments(
     service: TournamentServiceDep,
 ) -> list[TournamentDetailViewDTO]:
     return await service.get_many(
-        limit=q.limit,
-        offset=q.offset,
-        status=q.status,
+        limit=q.limit, offset=q.offset, status=q.status
     )
 
 
@@ -52,7 +50,9 @@ async def create_tournament(
     current_user_id: CurrentUserIdDep,
     service: TournamentServiceDep,
 ) -> TournamentViewDTO:
-    return await service.create_one(payload=payload, organizer_id=current_user_id)
+    return await service.create_one(
+        payload=payload, organizer_id=current_user_id
+    )
 
 
 @tournament_router.get(
@@ -101,8 +101,7 @@ async def add_tournament_participant(
     service: ParticipantServiceDep,
 ) -> TournamentParticipationPublicDTO:
     return await service.add_tournament_participant(
-        tournament_id=tournament_id,
-        user_id=current_user_id,
+        tournament_id=tournament_id, user_id=current_user_id
     )
 
 
@@ -116,8 +115,7 @@ async def remove_tournament_participant(
     service: ParticipantServiceDep,
 ) -> TournamentParticipationPublicDTO:
     return await service.remove_tournament_participant(
-        tournament_id=tournament_id,
-        user_id=current_user_id,
+        tournament_id=tournament_id, user_id=current_user_id
     )
 
 
@@ -132,9 +130,7 @@ async def add_stage_participant(
     service: ParticipantServiceDep,
 ) -> TournamentStageParticipationPublicDTO:
     return await service.add_stage_participant(
-        tournament_id=tournament_id,
-        stage_id=stage_id,
-        user_id=current_user_id,
+        tournament_id=tournament_id, stage_id=stage_id, user_id=current_user_id
     )
 
 
@@ -149,7 +145,5 @@ async def remove_stage_participant(
     service: ParticipantServiceDep,
 ) -> TournamentStageParticipationPublicDTO:
     return await service.remove_stage_participant(
-        tournament_id=tournament_id,
-        stage_id=stage_id,
-        user_id=current_user_id,
+        tournament_id=tournament_id, stage_id=stage_id, user_id=current_user_id
     )

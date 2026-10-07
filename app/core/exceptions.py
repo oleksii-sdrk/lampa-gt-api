@@ -13,10 +13,7 @@ class DomainError(Exception):
 
 
 class NotFoundError(DomainError):
-    def __init__(
-        self,
-        entity_name: str,
-    ) -> None:
+    def __init__(self, entity_name: str) -> None:
         slug = entity_name.strip().lower().replace(" ", "_")
         super().__init__(f"{entity_name} not found", code=f"{slug}_not_found")
 
@@ -32,20 +29,14 @@ class ConfigurationError(DomainError):
 class ForbiddenError(DomainError):
     code = "forbidden"
 
-    def __init__(
-        self,
-        detail: str = "Forbidden",
-    ) -> None:
+    def __init__(self, detail: str = "Forbidden") -> None:
         super().__init__(detail)
 
 
 class UnauthenticatedError(DomainError):
     code = "unauthenticated"
 
-    def __init__(
-        self,
-        detail: str = "Not authenticated",
-    ) -> None:
+    def __init__(self, detail: str = "Not authenticated") -> None:
         super().__init__(detail)
 
 

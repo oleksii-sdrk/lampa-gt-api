@@ -29,8 +29,7 @@ async def bulk_create_tournament_stages(
     service: TournamentStageServiceDep,
 ) -> list[TournamentStageViewDTO]:
     return await service.create_many(
-        tournament_id=tournament_id,
-        payload=payload,
+        tournament_id=tournament_id, payload=payload
     )
 
 
@@ -45,8 +44,7 @@ async def bulk_update_tournament_stages(
     service: TournamentStageServiceDep,
 ) -> list[TournamentStageViewDTO]:
     return await service.update_many(
-        tournament_id=tournament_id,
-        payload=payload,
+        tournament_id=tournament_id, payload=payload
     )
 
 
@@ -60,7 +58,4 @@ async def bulk_delete_tournament_stages(
     q: Annotated[BaseDeleteDTO, Query()],
     service: TournamentStageServiceDep,
 ) -> list[TournamentStageViewDTO]:
-    return await service.delete_many(
-        ids=q.ids,
-        tournament_id=tournament_id,
-    )
+    return await service.delete_many(ids=q.ids, tournament_id=tournament_id)

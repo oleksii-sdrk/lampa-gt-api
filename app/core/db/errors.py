@@ -35,12 +35,16 @@ def map_db_error(
             return err
 
         sqlstate = getattr(orig, "sqlstate", None)
-        constraint: str | None = getattr(orig.__cause__, "constraint_name", None)
+        constraint: str | None = getattr(
+            orig.__cause__, "constraint_name", None
+        )
         known = messages.get(constraint) if constraint else None
 
         if sqlstate in ("23505", "23514") and known is None:
             # Internal names stay out of the response but not out of the logs.
-            logger.warning("No message registered for constraint %s", constraint)
+            logger.warning(
+                "No message registered for constraint %s", constraint
+            )
 
         if sqlstate == "23505":
             if known:
@@ -66,7 +70,9 @@ def map_db_error(
         if sqlstate == "23502":
             column = getattr(orig.__cause__, "column_name", None)
             detail = (
-                f"{column} is required" if column else "A required value is missing"
+                f"{column} is required"
+                if column
+                else "A required value is missing"
             )
             return ConstraintViolationError(
                 detail=detail,

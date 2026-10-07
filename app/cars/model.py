@@ -5,7 +5,12 @@ import sqlalchemy as sa
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.cars.enums import Aspiration, CarCategory, CarGroup, DriveTrain
-from app.core.models.base import ArchivableMixin, Base, TimestampMixin, UUIDPKMixin
+from app.core.models.base import (
+    ArchivableMixin,
+    Base,
+    TimestampMixin,
+    UUIDPKMixin,
+)
 
 if TYPE_CHECKING:
     from app.car_listings.model import CarListing
@@ -16,7 +21,8 @@ class Car(ArchivableMixin, TimestampMixin, UUIDPKMixin, Base):
     __tablename__ = "cars"
     __table_args__ = (
         sa.CheckConstraint(
-            "char_length(description) > 0", name="ck_cars_description_not_empty"
+            "char_length(description) > 0",
+            name="ck_cars_description_not_empty",
         ),
     )
 
@@ -28,12 +34,11 @@ class Car(ArchivableMixin, TimestampMixin, UUIDPKMixin, Base):
         name="manufacturer_id",
     )
     # Every car view carries its manufacturer, so it is always loaded with the car.
-    manufacturer: Mapped["Manufacturer"] = relationship(
-        back_populates="car_list",
-        lazy="joined",
+    manufacturer: Mapped[Manufacturer] = relationship(
+        back_populates="car_list", lazy="joined"
     )
 
-    listing: Mapped["CarListing | None"] = relationship(
+    listing: Mapped[CarListing | None] = relationship(
         back_populates="car",
         lazy="raise",
         cascade="all, delete-orphan",
@@ -42,12 +47,16 @@ class Car(ArchivableMixin, TimestampMixin, UUIDPKMixin, Base):
 
     external_id: Mapped[int] = mapped_column(unique=True)
     model: Mapped[str] = mapped_column(sa.Text())
-    tagline: Mapped[str] = mapped_column(sa.Text(), default="", server_default="")
+    tagline: Mapped[str] = mapped_column(
+        sa.Text(), default="", server_default=""
+    )
     thumbnail_url: Mapped[str] = mapped_column(sa.Text())
     details_url: Mapped[str] = mapped_column(sa.Text())
     description: Mapped[str] = mapped_column(sa.Text())
     pp: Mapped[float | None] = mapped_column(sa.Double)
-    engines: Mapped[int] = mapped_column(default=1, server_default=sa.text("1"))
+    engines: Mapped[int] = mapped_column(
+        default=1, server_default=sa.text("1")
+    )
     displacement: Mapped[int | None]
     hp_power: Mapped[int | None]
     bhp_power: Mapped[str | None] = mapped_column(sa.Text())

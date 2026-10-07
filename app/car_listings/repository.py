@@ -1,4 +1,4 @@
-from typing import Sequence
+from collections.abc import Sequence
 from uuid import UUID
 
 from sqlalchemy import ColumnElement, select, update
@@ -86,7 +86,9 @@ class CarListingRepository(
         await self._flush()
         return row
 
-    async def upsert_many(self, *, payload: Sequence[CarListingCreateDTO]) -> None:
+    async def upsert_many(
+        self, *, payload: Sequence[CarListingCreateDTO]
+    ) -> None:
         result = await self._db.execute(
             select(CarListing).where(
                 CarListing.car_id.in_([item.car_id for item in payload])
@@ -101,7 +103,9 @@ class CarListingRepository(
                 self._db.add(row)
                 continue
 
-            data = item.model_dump(exclude={"car_id", "price_in_brands_central"})
+            data = item.model_dump(
+                exclude={"car_id", "price_in_brands_central"}
+            )
             for k, v in data.items():
                 setattr(row, k, v)
 

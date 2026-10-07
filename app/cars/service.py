@@ -14,10 +14,7 @@ class CarService:
         self._repo = repo
 
     async def get_many(
-        self,
-        *,
-        limit: int | None,
-        offset: int,
+        self, *, limit: int | None, offset: int
     ) -> list[CarViewDTO]:
         rows = await self._repo.get_many(
             limit=limit,
@@ -26,11 +23,7 @@ class CarService:
 
         return [CarViewDTO.model_validate(row) for row in rows]
 
-    async def get_one(
-        self,
-        *,
-        id: UUID,
-    ) -> CarViewDTO:
+    async def get_one(self, *, id: UUID) -> CarViewDTO:
         row = await self._repo.get_one(id=id)
 
         if row is None:
@@ -38,19 +31,12 @@ class CarService:
 
         return CarViewDTO.model_validate(row)
 
-    async def create_one(
-        self,
-        *,
-        payload: CarCreateDTO,
-    ) -> CarReadDTO:
+    async def create_one(self, *, payload: CarCreateDTO) -> CarReadDTO:
         row = await self._repo.create_one(payload=payload)
         return CarReadDTO.model_validate(row)
 
     async def update_one(
-        self,
-        *,
-        id: UUID,
-        payload: CarUpdateDTO,
+        self, *, id: UUID, payload: CarUpdateDTO
     ) -> CarReadDTO:
         row = await self._repo.update_one(id=id, payload=payload)
 
@@ -59,11 +45,7 @@ class CarService:
 
         return CarReadDTO.model_validate(row)
 
-    async def delete_one(
-        self,
-        *,
-        id: UUID,
-    ) -> CarReadDTO:
+    async def delete_one(self, *, id: UUID) -> CarReadDTO:
         row = await self._repo.delete_one(id=id)
 
         if row is None:
