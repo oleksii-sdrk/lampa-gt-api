@@ -1,0 +1,6 @@
+line-length = 79
+extend-exclude = ["alembic"]
+force-exclude = true
+
+[lint]
+extend-select = ["ARG", "ERA", "UP"]
