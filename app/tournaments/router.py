@@ -3,7 +3,7 @@ from uuid import UUID
 
 from fastapi import APIRouter, Body, Depends, Path, Query, status
 
-from app.auth.dependencies import CurrentUserIdDep
+from app.auth.dependencies import CurrentUserIdDep, verify_profile_complete
 from app.core.schemas.base import PaginationQuery
 from app.tournament_participants.dependencies import ParticipantServiceDep
 from app.tournament_participants.schemas import (
@@ -44,6 +44,7 @@ async def get_tournaments(
 @tournament_router.post(
     "/",
     status_code=status.HTTP_201_CREATED,
+    dependencies=[Depends(verify_profile_complete)],
 )
 async def create_tournament(
     payload: Annotated[TournamentCreateDTO, Body()],
@@ -94,6 +95,7 @@ async def delete_tournament(
 @tournament_router.post(
     "/{tournament_id}/participants/current",
     status_code=status.HTTP_201_CREATED,
+    dependencies=[Depends(verify_profile_complete)],
 )
 async def add_tournament_participant(
     tournament_id: Annotated[UUID, Path()],

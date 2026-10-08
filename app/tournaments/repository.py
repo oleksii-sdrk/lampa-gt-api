@@ -1,5 +1,4 @@
-from collections.abc import Mapping, Sequence
-from typing import ClassVar
+from collections.abc import Sequence
 from uuid import UUID
 
 import sqlalchemy as sa
@@ -7,10 +6,9 @@ from sqlalchemy import ColumnElement, select
 from sqlalchemy.orm import joinedload, selectinload
 from sqlalchemy.orm.attributes import set_committed_value
 
-from app.core.db.errors import ConstraintMessage
 from app.tournament_stage_sessions.model import TournamentStageSession
 from app.tournament_stages.model import TournamentStage
-from app.tournaments.model import TOURNAMENT_ORGANIZER_FK, Tournament
+from app.tournaments.model import Tournament
 from app.tournaments.schemas import TournamentInsertDTO, TournamentUpdateDTO
 from app.tournaments.service import TournamentRepositoryABC
 from app.track_layouts.model import TrackLayout
@@ -38,13 +36,6 @@ def _participants_option():
 
 class TournamentRepository(TournamentRepositoryABC):
     entity_name = "Tournament"
-
-    constraint_messages: ClassVar[Mapping[str, ConstraintMessage]] = {
-        TOURNAMENT_ORGANIZER_FK: ConstraintMessage(
-            code="profile_required",
-            detail="Complete profile required for this action",
-        ),
-    }
 
     async def _load_banned_cars(self, row: Tournament) -> None:
         """Loads `banned_cars` onto an already loaded row, skipping the query if empty."""

@@ -13,9 +13,6 @@ from app.tournaments.enums import (
     TournamentStatus,
 )
 
-# Unnamed in the migration, so this is the name Postgres generated.
-TOURNAMENT_ORGANIZER_FK = "tournaments_organizer_id_fkey"
-
 if TYPE_CHECKING:
     from app.cars.model import Car
     from app.tournament_stages.model import TournamentStage
