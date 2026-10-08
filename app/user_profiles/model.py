@@ -63,15 +63,17 @@ class UserProfile(TimestampMixin, Base):
         PG_UUID(as_uuid=True), primary_key=True
     )
 
-    psn_id: Mapped[str | None] = mapped_column(unique=True, index=True)
+    psn_id: Mapped[str | None] = mapped_column(
+        sa.Text, unique=True, index=True
+    )
 
-    display_name: Mapped[str | None] = mapped_column(unique=True)
-    full_name: Mapped[str | None]
-    location: Mapped[str | None]
+    display_name: Mapped[str | None] = mapped_column(sa.Text, unique=True)
+    full_name: Mapped[str | None] = mapped_column(sa.Text)
+    location: Mapped[str | None] = mapped_column(sa.Text)
 
-    avatar_url: Mapped[str | None]
-    telegram_slug: Mapped[str | None] = mapped_column(unique=True)
-    youtube_url: Mapped[str | None] = mapped_column(unique=True)
+    avatar_url: Mapped[str | None] = mapped_column(sa.Text)
+    telegram_slug: Mapped[str | None] = mapped_column(sa.Text, unique=True)
+    youtube_url: Mapped[str | None] = mapped_column(sa.Text, unique=True)
 
     role: Mapped[UserRole] = mapped_column(
         sa.Enum(UserRole, name="user_role"),

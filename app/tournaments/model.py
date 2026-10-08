@@ -71,10 +71,10 @@ class Tournament(TimestampMixin, UUIDPKMixin, Base):
         ),
     )
 
-    title: Mapped[str]
-    community_name: Mapped[str | None]
-    community_url: Mapped[str | None]
-    cover_image_url: Mapped[str | None]
+    title: Mapped[str] = mapped_column(sa.Text)
+    community_name: Mapped[str | None] = mapped_column(sa.Text)
+    community_url: Mapped[str | None] = mapped_column(sa.Text)
+    cover_image_url: Mapped[str | None] = mapped_column(sa.Text)
     max_pilots: Mapped[int] = mapped_column(server_default=sa.text("16"))
 
     description_md: Mapped[str | None] = mapped_column(sa.Text)

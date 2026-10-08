@@ -49,7 +49,7 @@ class TrackLayout(ArchivableMixin, TimestampMixin, UUIDPKMixin, Base):
         sa.ForeignKey("tracks.id", ondelete="CASCADE"), index=True
     )
     track: Mapped[Track] = relationship(back_populates="layouts", lazy="raise")
-    name: Mapped[str]
+    name: Mapped[str] = mapped_column(sa.Text)
     length_m: Mapped[int]
     straight_m: Mapped[float] = mapped_column(sa.Double)
     elevation_gap_m: Mapped[float] = mapped_column(sa.Double)

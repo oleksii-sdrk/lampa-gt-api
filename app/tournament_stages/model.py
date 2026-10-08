@@ -67,7 +67,7 @@ class TournamentStage(TimestampMixin, UUIDPKMixin, Base):
     )
 
     starts_at: Mapped[datetime] = mapped_column(sa.DateTime(timezone=True))
-    title: Mapped[str | None]
+    title: Mapped[str | None] = mapped_column(sa.Text)
     description_md: Mapped[str | None] = mapped_column(sa.Text)
 
     # Origin of the cars: one region or one country, not both.

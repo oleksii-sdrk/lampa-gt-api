@@ -30,9 +30,9 @@ class Track(ArchivableMixin, TimestampMixin, UUIDPKMixin, Base):
         ),
     )
 
-    name: Mapped[str]
-    country: Mapped[str] = mapped_column(index=True)
-    thumbnail_url: Mapped[str]
+    name: Mapped[str] = mapped_column(sa.Text)
+    country: Mapped[str] = mapped_column(sa.Text, index=True)
+    thumbnail_url: Mapped[str] = mapped_column(sa.Text)
 
     layouts: Mapped[list[TrackLayout]] = relationship(
         back_populates="track",
