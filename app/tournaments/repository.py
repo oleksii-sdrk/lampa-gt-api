@@ -4,14 +4,16 @@ from uuid import UUID
 
 import sqlalchemy as sa
 from sqlalchemy import ColumnElement, select
-from sqlalchemy.orm import selectinload
+from sqlalchemy.orm import joinedload, selectinload
 from sqlalchemy.orm.attributes import set_committed_value
 
 from app.core.db.errors import ConstraintMessage
+from app.tournament_stage_sessions.model import TournamentStageSession
 from app.tournament_stages.model import TournamentStage
 from app.tournaments.model import TOURNAMENT_ORGANIZER_FK, Tournament
 from app.tournaments.schemas import TournamentInsertDTO, TournamentUpdateDTO
 from app.tournaments.service import TournamentRepositoryABC
+from app.track_layouts.model import TrackLayout
 
 
 def _banned_cars_option():
@@ -20,7 +22,12 @@ def _banned_cars_option():
 
 def _stages_option():
     return selectinload(Tournament.stages).options(
-        selectinload(TournamentStage.sessions),
+        selectinload(TournamentStage.sessions).options(
+            joinedload(TournamentStageSession.track_layout).joinedload(
+                TrackLayout.track
+            ),
+            joinedload(TournamentStageSession.required_car),
+        ),
         selectinload(TournamentStage.confirmed_participants),
     )
 
