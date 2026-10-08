@@ -15,14 +15,10 @@ class RegionMixin(BaseModel):
     region: Region
 
 
-class ManufacturerCoreDTO(BaseDTO):
+class ManufacturerBaseDTO(BaseDTO):
     brand: NonEmptyString
     logo_url: str
     country: Country
-
-
-class ManufacturerBaseDTO(ManufacturerCoreDTO):
-    external_id: int
 
 
 class ManufacturerCreateDTO(ManufacturerBaseDTO):
@@ -36,13 +32,12 @@ class ManufacturerReadDTO(
 
 
 class ManufacturerPublicDTO(
-    IDMixin, TimestampMixin, ArchivableMixin, RegionMixin, ManufacturerCoreDTO
+    IDMixin, TimestampMixin, ArchivableMixin, RegionMixin, ManufacturerBaseDTO
 ):
     pass
 
 
 class ManufacturerUpdateDTO(BasePatchDTO):
-    external_id: int | None = None
     brand: NonEmptyString | None = None
     logo_url: str | None = None
     country: Country | None = None

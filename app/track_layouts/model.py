@@ -21,10 +21,6 @@ class TrackLayout(ArchivableMixin, TimestampMixin, UUIDPKMixin, Base):
     __tablename__ = "track_layouts"
     __table_args__ = (
         sa.CheckConstraint(
-            "char_length(btrim(external_id)) > 0",
-            name="ck_track_layouts_external_id_not_blank",
-        ),
-        sa.CheckConstraint(
             "char_length(btrim(name)) > 0",
             name="ck_track_layouts_name_not_blank",
         ),
@@ -53,7 +49,6 @@ class TrackLayout(ArchivableMixin, TimestampMixin, UUIDPKMixin, Base):
         sa.ForeignKey("tracks.id", ondelete="CASCADE"), index=True
     )
     track: Mapped[Track] = relationship(back_populates="layouts", lazy="raise")
-    external_id: Mapped[str] = mapped_column(unique=True)
     name: Mapped[str]
     length_m: Mapped[int]
     straight_m: Mapped[float] = mapped_column(sa.Double)

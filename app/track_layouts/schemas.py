@@ -26,7 +26,6 @@ class TrackLayoutCoreDTO(BaseDTO):
 
 
 class TrackLayoutBaseDTO(TrackLayoutCoreDTO):
-    external_id: NonEmptyString
     track_id: UUID
 
 
@@ -48,7 +47,6 @@ class TrackLayoutPublicDTO(
 
 class TrackLayoutUpdateDTO(BasePatchDTO):
     track_id: UUID | None = None
-    external_id: NonEmptyString | None = None
     name: NonEmptyString | None = None
     length_m: PositiveInt | None = None
     straight_m: PositiveFloat | None = None

@@ -18,10 +18,6 @@ class Track(ArchivableMixin, TimestampMixin, UUIDPKMixin, Base):
     __tablename__ = "tracks"
     __table_args__ = (
         sa.CheckConstraint(
-            "char_length(btrim(external_id)) > 0",
-            name="ck_tracks_external_id_not_blank",
-        ),
-        sa.CheckConstraint(
             "char_length(btrim(name)) > 0", name="ck_tracks_name_not_blank"
         ),
         sa.CheckConstraint(
@@ -34,8 +30,6 @@ class Track(ArchivableMixin, TimestampMixin, UUIDPKMixin, Base):
         ),
     )
 
-    # GT7's base id (the `baseId` of its layouts), a 6-char hex string.
-    external_id: Mapped[str] = mapped_column(unique=True)
     name: Mapped[str]
     country: Mapped[str] = mapped_column(index=True)
     thumbnail_url: Mapped[str]
