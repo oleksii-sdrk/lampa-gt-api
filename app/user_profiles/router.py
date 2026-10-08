@@ -11,8 +11,6 @@ from app.auth.dependencies import (
 from app.core.schemas.base import PaginationQuery
 from app.user_profiles.dependencies import UserProfileServiceDep
 from app.user_profiles.schemas import (
-    UserProfileBaseDTO,
-    UserProfileCreateDTO,
     UserProfilePublicDTO,
     UserProfileReadDTO,
     UserProfileUpdateDTO,
@@ -28,25 +26,8 @@ user_profile_router = APIRouter(
 async def get_current(
     current_user_id: CurrentUserIdDep,
     service: UserProfileServiceDep,
-) -> UserProfileReadDTO | None:
-    # None means: authenticated, but hasn't completed their profile yet.
-    return await service.find_one(id=current_user_id)
-
-
-@user_profile_router.post(
-    "/current",
-    status_code=status.HTTP_201_CREATED,
-)
-async def create_current_user_profile(
-    current_user_id: CurrentUserIdDep,
-    body: Annotated[UserProfileBaseDTO, Body()],
-    service: UserProfileServiceDep,
 ) -> UserProfileReadDTO:
-    payload = UserProfileCreateDTO(
-        user_id=current_user_id, **body.model_dump()
-    )
-
-    return await service.create_one(payload=payload)
+    return await service.get_one(id=current_user_id)
 
 
 @user_profile_router.get(

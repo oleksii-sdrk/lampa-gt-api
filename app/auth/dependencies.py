@@ -9,6 +9,7 @@ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from app.core.config import settings
 from app.core.exceptions import ForbiddenError, UnauthenticatedError
 from app.user_profiles.dependencies import UserProfileServiceDep
+from app.user_profiles.exceptions import ProfileIncompleteError
 from app.user_profiles.model import UserRole
 
 # Verifies Supabase-issued access tokens locally against the project's
@@ -70,10 +71,20 @@ async def verify_admin(
     user_id: CurrentUserIdDep,
     service: UserProfileServiceDep,
 ) -> None:
-    profile = await service.find_one(id=user_id)
+    profile = await service.get_one(id=user_id)
 
-    if profile is None or profile.role != UserRole.ADMIN:
+    if profile.role != UserRole.ADMIN:
         raise ForbiddenError()
+
+
+async def verify_profile_complete(
+    user_id: CurrentUserIdDep,
+    service: UserProfileServiceDep,
+) -> None:
+    profile = await service.get_one(id=user_id)
+
+    if not profile.is_complete:
+        raise ProfileIncompleteError()
 
 
 async def verify_authorized(

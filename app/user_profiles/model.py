@@ -1,7 +1,7 @@
 from enum import StrEnum
 from uuid import UUID
 
-from sqlalchemy import Enum
+import sqlalchemy as sa
 from sqlalchemy.dialects.postgresql import UUID as PG_UUID
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -28,12 +28,42 @@ class UserProfile(TimestampMixin, Base):
     """
 
     __tablename__ = "user_profiles"
+    __table_args__ = (
+        sa.CheckConstraint(
+            "char_length(btrim(psn_id)) > 0",
+            name="ck_user_profiles_psn_id_not_blank",
+        ),
+        sa.CheckConstraint(
+            "char_length(btrim(display_name)) > 0",
+            name="ck_user_profiles_display_name_not_blank",
+        ),
+        sa.CheckConstraint(
+            "char_length(btrim(telegram_slug)) > 0",
+            name="ck_user_profiles_telegram_slug_not_blank",
+        ),
+        sa.CheckConstraint(
+            "char_length(btrim(full_name)) > 0",
+            name="ck_user_profiles_full_name_not_blank",
+        ),
+        sa.CheckConstraint(
+            "char_length(btrim(location)) > 0",
+            name="ck_user_profiles_location_not_blank",
+        ),
+        sa.CheckConstraint(
+            "char_length(btrim(avatar_url)) > 0",
+            name="ck_user_profiles_avatar_url_not_blank",
+        ),
+        sa.CheckConstraint(
+            "char_length(btrim(youtube_url)) > 0",
+            name="ck_user_profiles_youtube_url_not_blank",
+        ),
+    )
 
     user_id: Mapped[UUID] = mapped_column(
         PG_UUID(as_uuid=True), primary_key=True
     )
 
-    psn_id: Mapped[str] = mapped_column(unique=True, index=True)
+    psn_id: Mapped[str | None] = mapped_column(unique=True, index=True)
 
     display_name: Mapped[str | None] = mapped_column(unique=True)
     full_name: Mapped[str | None]
@@ -44,7 +74,7 @@ class UserProfile(TimestampMixin, Base):
     youtube_url: Mapped[str | None] = mapped_column(unique=True)
 
     role: Mapped[UserRole] = mapped_column(
-        Enum(UserRole, name="user_role"),
+        sa.Enum(UserRole, name="user_role"),
         default=UserRole.USER,
         server_default=UserRole.USER,
     )
@@ -52,3 +82,11 @@ class UserProfile(TimestampMixin, Base):
     @property
     def has_telegram(self) -> bool:
         return self.telegram_slug is not None and len(self.telegram_slug) != 0
+
+    @property
+    def is_complete(self) -> bool:
+        return (
+            self.psn_id is not None
+            and self.display_name is not None
+            and self.telegram_slug is not None
+        )
