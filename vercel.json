@@ -1,0 +1,16 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "git": {
+    "deploymentEnabled": {
+      "main": true,
+      "dev": true,
+      "*": false
+    }
+  },
+  "crons": [
+    {
+      "path": "/api/jobs/listings-sync",
+      "schedule": "0 5 * * *"
+    }
+  ]
+}

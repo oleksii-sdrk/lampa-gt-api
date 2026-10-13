@@ -1,7 +1,7 @@
 [project]
-name = "lampa-api"
+name = "lampa-gt-api"
 version = "0.1.0"
-description = "Lampa API allows users to create, manage and participate in custom hand-rolled Gran Turismo 7 tournaments"
+description = "Lampa GT API allows users to create, manage and participate in custom hand-rolled Gran Turismo 7 tournaments"
 readme = "README.md"
 requires-python = ">=3.14"
 dependencies = [

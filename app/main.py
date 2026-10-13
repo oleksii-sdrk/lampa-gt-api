@@ -67,6 +67,10 @@ app.add_middleware(
 )
 
 
+# wire dev router in debug mode only
+if settings.debug:
+    app.include_router(dev_router)
+
 # wire routers
 app.include_router(root_router)
 app.include_router(user_profile_router)
@@ -79,9 +83,6 @@ app.include_router(tournament_router)
 app.include_router(tournament_stage_router)
 app.include_router(tournament_stage_session_router)
 app.include_router(job_router)
-
-if settings.debug:
-    app.include_router(dev_router)
 
 
 # exception handlers

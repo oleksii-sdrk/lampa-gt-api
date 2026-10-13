@@ -554,7 +554,7 @@ wheels = [
 ]
 
 [[package]]
-name = "lampa-api"
+name = "lampa-gt-api"
 version = "0.1.0"
 source = { virtual = "." }
 dependencies = [

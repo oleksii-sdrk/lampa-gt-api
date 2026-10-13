@@ -8,7 +8,7 @@ class Settings(BaseSettings):
         env_file=".env", env_file_encoding="utf-8", extra="ignore"
     )
 
-    root_path: str = ""
+    root_path: str = "/api"
 
     cron_secret: str
 
