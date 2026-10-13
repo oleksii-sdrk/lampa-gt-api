@@ -25,6 +25,7 @@ class Settings(BaseSettings):
 
     # Comma-separated list, e.g. "http://localhost:3000,https://app.example.com"
     cors_origins: str = "http://localhost:3000"
+    cors_origin_regex: str | None = None
 
     @property
     def cors_origins_list(self) -> list[str]:
