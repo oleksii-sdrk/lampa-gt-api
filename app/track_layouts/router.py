@@ -27,7 +27,11 @@ async def get_track_layouts(
     q: Annotated[CatalogQuery, Query()],
     service: TrackLayoutServiceDep,
 ) -> list[TrackLayoutViewDTO]:
-    return await service.get_many(limit=q.limit, offset=q.offset)
+    return await service.get_many(
+        limit=q.limit,
+        offset=q.offset,
+        include_archived=q.include_archived,
+    )
 
 
 @track_layout_router.post(

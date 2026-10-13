@@ -20,11 +20,18 @@ class ManufacturerService:
         self._repo = repo
 
     async def get_many(
-        self, *, limit: int | None, offset: int
+        self,
+        *,
+        limit: int | None,
+        offset: int,
+        include_archived: bool,
     ) -> list[ManufacturerViewDTO]:
         rows = await self._repo.get_many(
             limit=limit,
             offset=offset,
+            filters=Manufacturer.archived_filter(
+                include_archived=include_archived,
+            ),
         )
 
         return [ManufacturerViewDTO.model_validate(row) for row in rows]
