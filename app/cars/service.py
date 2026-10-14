@@ -25,7 +25,6 @@ class CarService:
             offset=offset,
             filters=Car.archived_filter(include_archived=include_archived),
         )
-
         return [CarViewDTO.model_validate(row) for row in rows]
 
     async def get_one(self, *, id: UUID) -> CarViewDTO:

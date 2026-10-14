@@ -22,11 +22,7 @@ class CarListingService:
     async def get_many(
         self, *, limit: int | None = 100, offset: int = 0
     ) -> list[CarListingViewDTO]:
-        rows = await self._repo.get_many(
-            limit=limit,
-            offset=offset,
-        )
-
+        rows = await self._repo.get_many(limit=limit, offset=offset)
         return [CarListingViewDTO.model_validate(row) for row in rows]
 
     async def get_one(self, *, id: UUID) -> CarListingViewDTO:
@@ -41,7 +37,6 @@ class CarListingService:
         self, *, payload: CarListingCreateDTO
     ) -> CarListingReadDTO:
         row = await self._repo.create_one(payload=payload)
-
         return CarListingReadDTO.model_validate(row)
 
     async def update_one(
