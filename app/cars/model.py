@@ -35,7 +35,7 @@ class Car(ArchivableMixin, TimestampMixin, UUIDPKMixin, Base):
     )
     # Every car view carries its manufacturer, so it is always loaded with the car.
     manufacturer: Mapped[Manufacturer] = relationship(
-        back_populates="car_list", lazy="joined"
+        back_populates="cars", lazy="joined"
     )
 
     listing: Mapped[CarListing | None] = relationship(

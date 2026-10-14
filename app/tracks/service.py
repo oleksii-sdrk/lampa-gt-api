@@ -24,13 +24,8 @@ class TrackService:
         *,
         limit: int | None,
         offset: int,
-        include_archived: bool,
     ) -> list[TrackViewDTO]:
-        rows = await self._repo.get_many(
-            limit=limit,
-            offset=offset,
-            filters=Track.archived_filter(include_archived=include_archived),
-        )
+        rows = await self._repo.get_many(limit=limit, offset=offset)
         return [TrackViewDTO.model_validate(row) for row in rows]
 
     async def get_one(self, *, id: UUID) -> TrackViewDTO:

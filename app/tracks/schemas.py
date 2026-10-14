@@ -1,5 +1,4 @@
 from app.core.schemas.base import (
-    ArchivableMixin,
     BaseDTO,
     BasePatchDTO,
     IDMixin,
@@ -18,11 +17,11 @@ class TrackCreateDTO(TrackBaseDTO):
     pass
 
 
-class TrackReadDTO(IDMixin, TimestampMixin, ArchivableMixin, TrackBaseDTO):
+class TrackReadDTO(IDMixin, TimestampMixin, TrackBaseDTO):
     pass
 
 
-class TrackPublicDTO(IDMixin, TimestampMixin, ArchivableMixin, TrackBaseDTO):
+class TrackPublicDTO(IDMixin, TimestampMixin, TrackBaseDTO):
     pass
 
 
@@ -30,4 +29,3 @@ class TrackUpdateDTO(BasePatchDTO):
     name: NonEmptyString | None = None
     country: NonEmptyString | None = None
     thumbnail_url: NonEmptyString | None = None
-    is_archived: bool | None = None

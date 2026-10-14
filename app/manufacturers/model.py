@@ -4,7 +4,6 @@ import sqlalchemy as sa
 from sqlalchemy.orm import Mapped, mapped_column, relationship, validates
 
 from app.core.models.base import (
-    ArchivableMixin,
     Base,
     TimestampMixin,
     UUIDPKMixin,
@@ -15,7 +14,7 @@ if TYPE_CHECKING:
     from app.cars.model import Car
 
 
-class Manufacturer(ArchivableMixin, TimestampMixin, UUIDPKMixin, Base):
+class Manufacturer(TimestampMixin, UUIDPKMixin, Base):
     __tablename__ = "manufacturers"
 
     brand: Mapped[str] = mapped_column(sa.Text(), unique=True)
@@ -38,7 +37,7 @@ class Manufacturer(ArchivableMixin, TimestampMixin, UUIDPKMixin, Base):
         ),
         index=True,
     )
-    car_list: Mapped[list[Car]] = relationship(
+    cars: Mapped[list[Car]] = relationship(
         back_populates="manufacturer", lazy="raise"
     )
 

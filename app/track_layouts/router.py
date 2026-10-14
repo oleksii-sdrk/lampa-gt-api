@@ -4,7 +4,7 @@ from uuid import UUID
 from fastapi import APIRouter, Body, Depends, Path, Query, status
 
 from app.auth.dependencies import verify_admin
-from app.core.schemas.base import CatalogQuery
+from app.core.schemas.base import CatalogQuery, FilterQuery
 from app.track_layouts.dependencies import TrackLayoutServiceDep
 from app.track_layouts.schemas import (
     TrackLayoutCreateDTO,
@@ -12,6 +12,10 @@ from app.track_layouts.schemas import (
     TrackLayoutUpdateDTO,
 )
 from app.views.track_layouts import TrackLayoutViewDTO
+
+
+class TrackLayoutQuery(CatalogQuery, FilterQuery): ...
+
 
 track_layout_router = APIRouter(
     prefix="/track_layouts",
@@ -24,7 +28,7 @@ track_layout_router = APIRouter(
     status_code=status.HTTP_200_OK,
 )
 async def get_track_layouts(
-    q: Annotated[CatalogQuery, Query()],
+    q: Annotated[TrackLayoutQuery, Query()],
     service: TrackLayoutServiceDep,
 ) -> list[TrackLayoutViewDTO]:
     return await service.get_many(

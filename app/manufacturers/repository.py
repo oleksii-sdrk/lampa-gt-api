@@ -30,7 +30,7 @@ class ManufacturerRepository(
     ) -> Sequence[Manufacturer]:
         stmt = (
             select(Manufacturer)
-            .options(selectinload(Manufacturer.car_list))
+            .options(selectinload(Manufacturer.cars))
             .where(*filters)
             .limit(limit)
             .offset(offset)
@@ -43,7 +43,7 @@ class ManufacturerRepository(
     async def get_one(self, *, id: UUID) -> Manufacturer | None:
         stmt = (
             select(Manufacturer)
-            .options(joinedload(Manufacturer.car_list))
+            .options(joinedload(Manufacturer.cars))
             .where(Manufacturer.id == id)
         )
         result = await self._db.execute(stmt)
@@ -63,7 +63,7 @@ class ManufacturerRepository(
     ) -> Manufacturer | None:
         stmt = (
             select(Manufacturer)
-            .options(joinedload(Manufacturer.car_list))
+            .options(joinedload(Manufacturer.cars))
             .where(Manufacturer.id == id)
         )
         result = await self._db.execute(stmt)
@@ -81,7 +81,7 @@ class ManufacturerRepository(
     async def delete_one(self, *, id: UUID) -> Manufacturer | None:
         stmt = (
             select(Manufacturer)
-            .options(joinedload(Manufacturer.car_list))
+            .options(joinedload(Manufacturer.cars))
             .where(Manufacturer.id == id)
         )
         result = await self._db.execute(stmt)

@@ -23,11 +23,7 @@ async def get_tracks(
     q: Annotated[CatalogQuery, Query()],
     service: TrackServiceDep,
 ) -> list[TrackViewDTO]:
-    return await service.get_many(
-        limit=q.limit,
-        offset=q.offset,
-        include_archived=q.include_archived,
-    )
+    return await service.get_many(limit=q.limit, offset=q.offset)
 
 
 @track_router.post(
