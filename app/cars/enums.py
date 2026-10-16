@@ -7,9 +7,6 @@ class CarGroup(StrEnum):
     GR_3 = "3"
     GR_4 = "4"
     GR_B = "B"
-    GR_C = "C"
-    GR_N = "N"
-    GR_X = "X"
 
 
 class CarCategory(StrEnum):
