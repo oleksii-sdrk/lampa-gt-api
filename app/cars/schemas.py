@@ -21,7 +21,7 @@ class CarCoreDTO(BaseDTO):
     description: NonEmptyString
     category: CarCategory
     engines: PositiveInt
-    pp: NonNegativeFloat | None = None
+    pp: NonNegativeFloat
     displacement: NonNegativeInt | None = None
     hp_power: NonNegativeInt | None = None
     bhp_power: NonEmptyString | None = None
@@ -56,7 +56,6 @@ class CarPublicDTO(IDMixin, TimestampMixin, ArchivableMixin, CarCoreDTO):
 class CarUpdateDTO(BasePatchDTO):
     nullable_fields = frozenset(
         {
-            "pp",
             "displacement",
             "hp_power",
             "bhp_power",
