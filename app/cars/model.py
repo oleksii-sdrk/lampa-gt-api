@@ -24,6 +24,13 @@ class Car(ArchivableMixin, TimestampMixin, UUIDPKMixin, Base):
             "char_length(description) > 0",
             name="ck_cars_description_not_empty",
         ),
+        # road cars have no group, group cars have one, vgt cars either.
+        sa.CheckConstraint(
+            "category = 'vgt'"
+            " OR (category = 'road' AND \"group\" IS NULL)"
+            " OR (category = 'group' AND \"group\" IS NOT NULL)",
+            name="ck_cars_group_matches_category",
+        ),
     )
 
     manufacturer_id: Mapped[UUID] = mapped_column(
