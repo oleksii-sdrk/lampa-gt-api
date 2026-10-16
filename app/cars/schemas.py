@@ -34,7 +34,9 @@ def _check_group_for_category(
     return group
 
 
-class CarCoreDTO(BaseDTO):
+class CarBaseDTO(BaseDTO):
+    external_id: PositiveInt
+    manufacturer_id: UUID
     model: NonEmptyString
     tagline: str
     thumbnail_url: NonEmptyString
@@ -57,11 +59,6 @@ class CarCoreDTO(BaseDTO):
     price: NonNegativeInt | None = None
 
 
-class CarBaseDTO(CarCoreDTO):
-    external_id: PositiveInt
-    manufacturer_id: UUID
-
-
 class CarCreateDTO(CarBaseDTO):
     # Validated even when omitted, so a group car without `group` is rejected.
     group: CarGroup | None = Field(default=None, validate_default=True)
@@ -80,7 +77,7 @@ class CarReadDTO(IDMixin, TimestampMixin, ArchivableMixin, CarBaseDTO):
     pass
 
 
-class CarPublicDTO(IDMixin, TimestampMixin, ArchivableMixin, CarCoreDTO):
+class CarPublicDTO(IDMixin, TimestampMixin, ArchivableMixin, CarBaseDTO):
     pass
 
 
