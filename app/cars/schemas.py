@@ -38,12 +38,7 @@ class CarBaseDTO(BaseDTO):
     external_id: PositiveInt
     manufacturer_id: UUID
     model: NonEmptyString
-    tagline: str
-    thumbnail_url: NonEmptyString
-    details_url: NonEmptyString
-    description: NonEmptyString
     category: CarCategory
-    engines: PositiveInt
     pp: NonNegativeFloat
     displacement: NonNegativeInt | None = None
     hp_power: NonNegativeInt | None = None
@@ -74,11 +69,13 @@ class CarCreateDTO(CarBaseDTO):
 
 
 class CarReadDTO(IDMixin, TimestampMixin, ArchivableMixin, CarBaseDTO):
-    pass
+    thumbnail_url: NonEmptyString
+    details_url: NonEmptyString
 
 
 class CarPublicDTO(IDMixin, TimestampMixin, ArchivableMixin, CarBaseDTO):
-    pass
+    thumbnail_url: NonEmptyString
+    details_url: NonEmptyString
 
 
 class CarUpdateDTO(BasePatchDTO):
@@ -101,12 +98,7 @@ class CarUpdateDTO(BasePatchDTO):
 
     manufacturer_id: UUID | None = None
     model: NonEmptyString | None = None
-    tagline: str | None = None
-    thumbnail_url: NonEmptyString | None = None
-    details_url: NonEmptyString | None = None
-    description: NonEmptyString | None = None
     pp: NonNegativeFloat | None = None
-    engines: PositiveInt | None = None
     displacement: NonNegativeInt | None = None
     hp_power: NonNegativeInt | None = None
     bhp_power: NonEmptyString | None = None

@@ -20,10 +20,6 @@ if TYPE_CHECKING:
 class Car(ArchivableMixin, TimestampMixin, UUIDPKMixin, Base):
     __tablename__ = "cars"
     __table_args__ = (
-        sa.CheckConstraint(
-            "char_length(description) > 0",
-            name="ck_cars_description_not_empty",
-        ),
         # road cars have no group, group cars have one, vgt cars either.
         sa.CheckConstraint(
             "category = 'vgt'"
@@ -54,12 +50,6 @@ class Car(ArchivableMixin, TimestampMixin, UUIDPKMixin, Base):
 
     external_id: Mapped[int] = mapped_column(unique=True)
     model: Mapped[str] = mapped_column(sa.Text())
-    tagline: Mapped[str] = mapped_column(
-        sa.Text(), default="", server_default=""
-    )
-    thumbnail_url: Mapped[str] = mapped_column(sa.Text())
-    details_url: Mapped[str] = mapped_column(sa.Text())
-    description: Mapped[str] = mapped_column(sa.Text())
     pp: Mapped[float] = mapped_column(sa.Double)
     engines: Mapped[int] = mapped_column(
         default=1, server_default=sa.text("1")
@@ -110,3 +100,11 @@ class Car(ArchivableMixin, TimestampMixin, UUIDPKMixin, Base):
     width: Mapped[int | None]
     height: Mapped[int | None]
     price: Mapped[int | None]
+
+    @property
+    def details_url(self) -> str:
+        return f"https://www.gran-turismo.com/gb/gt7/carlist/id/car{self.external_id}"
+
+    @property
+    def thumbnail_url(self) -> str:
+        return f"https://www.gran-turismo.com/common/dist/gt7/carlist/car_thumbnails/car{self.external_id}.png"
