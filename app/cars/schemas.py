@@ -34,6 +34,20 @@ def _check_group_for_category(
     return group
 
 
+# A value may lack its rpm, but an rpm needs its value.
+_PAIRS = (
+    ("hp_power", "hp_power_rpm"),
+    ("max_torque", "max_torque_rpm"),
+)
+
+
+def _check_rpm_has_value(
+    value_name: str, value: object, rpm_name: str, rpm: object
+) -> None:
+    if rpm is not None and value is None:
+        raise ValueError(f"{rpm_name} requires {value_name}")
+
+
 class CarBaseDTO(BaseDTO):
     external_id: PositiveInt
     manufacturer_id: UUID
@@ -42,8 +56,9 @@ class CarBaseDTO(BaseDTO):
     pp: NonNegativeFloat
     displacement: NonNegativeInt | None = None
     hp_power: NonNegativeInt | None = None
-    bhp_power: NonEmptyString | None = None
-    max_torque: NonEmptyString | None = None
+    hp_power_rpm: NonNegativeInt | None = None
+    max_torque: NonNegativeFloat | None = None
+    max_torque_rpm: NonNegativeInt | None = None
     group: CarGroup | None = None
     drivetrain: DriveTrain | None = None
     aspiration: Aspiration | None = None
@@ -67,6 +82,15 @@ class CarCreateDTO(CarBaseDTO):
     ) -> CarGroup | None:
         return _check_group_for_category(value, info.data.get("category"))
 
+    @model_validator(mode="after")
+    def _rpm_has_value(self) -> CarCreateDTO:
+        for value, rpm in _PAIRS:
+            _check_rpm_has_value(
+                value, getattr(self, value), rpm, getattr(self, rpm)
+            )
+
+        return self
+
 
 class CarReadDTO(IDMixin, TimestampMixin, ArchivableMixin, CarBaseDTO):
     thumbnail_url: NonEmptyString
@@ -83,8 +107,9 @@ class CarUpdateDTO(BasePatchDTO):
         {
             "displacement",
             "hp_power",
-            "bhp_power",
+            "hp_power_rpm",
             "max_torque",
+            "max_torque_rpm",
             "group",
             "drivetrain",
             "aspiration",
@@ -101,8 +126,9 @@ class CarUpdateDTO(BasePatchDTO):
     pp: NonNegativeFloat | None = None
     displacement: NonNegativeInt | None = None
     hp_power: NonNegativeInt | None = None
-    bhp_power: NonEmptyString | None = None
-    max_torque: NonEmptyString | None = None
+    hp_power_rpm: NonNegativeInt | None = None
+    max_torque: NonNegativeFloat | None = None
+    max_torque_rpm: NonNegativeInt | None = None
     category: CarCategory | None = None
     group: CarGroup | None = None
     drivetrain: DriveTrain | None = None
@@ -140,5 +166,22 @@ class CarUpdateDTO(BasePatchDTO):
             self.group = None
         elif self.category == CarCategory.GROUP:
             raise ValueError("group must be sent with category 'group'")
+
+        return self
+
+    # A pair is patched as a whole: a lone half could contradict the stored
+    # other half, which is unknown here.
+    @model_validator(mode="after")
+    def _pairs_are_sent_together(self) -> CarUpdateDTO:
+        sent = self.model_fields_set
+
+        for value, rpm in _PAIRS:
+            if (value in sent) != (rpm in sent):
+                raise ValueError(f"{value} must be sent together with {rpm}")
+
+            if value in sent:
+                _check_rpm_has_value(
+                    value, getattr(self, value), rpm, getattr(self, rpm)
+                )
 
         return self

@@ -27,6 +27,15 @@ class Car(ArchivableMixin, TimestampMixin, UUIDPKMixin, Base):
             " OR (category = 'group' AND \"group\" IS NOT NULL)",
             name="ck_cars_group_matches_category",
         ),
+        # an rpm only makes sense next to its value; a value may lack its rpm.
+        sa.CheckConstraint(
+            "hp_power_rpm IS NULL OR hp_power IS NOT NULL",
+            name="ck_cars_hp_power_rpm_needs_value",
+        ),
+        sa.CheckConstraint(
+            "max_torque_rpm IS NULL OR max_torque IS NOT NULL",
+            name="ck_cars_max_torque_rpm_needs_value",
+        ),
     )
 
     manufacturer_id: Mapped[UUID] = mapped_column(
@@ -55,9 +64,12 @@ class Car(ArchivableMixin, TimestampMixin, UUIDPKMixin, Base):
         default=1, server_default=sa.text("1")
     )
     displacement: Mapped[int | None]
+    # metric hp
     hp_power: Mapped[int | None]
-    bhp_power: Mapped[str | None] = mapped_column(sa.Text())
-    max_torque: Mapped[str | None] = mapped_column(sa.Text())
+    hp_power_rpm: Mapped[int | None]
+    # N·m
+    max_torque: Mapped[float | None] = mapped_column(sa.Double)
+    max_torque_rpm: Mapped[int | None]
     category: Mapped[CarCategory] = mapped_column(
         sa.Enum(
             CarCategory,
