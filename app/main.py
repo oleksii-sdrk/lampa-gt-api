@@ -94,6 +94,9 @@ async def domain_error_handler(_: Request, exc: DomainError) -> JSONResponse:
     if status_code >= 500:
         logger.error("%s: %s", type(exc).__name__, exc.detail, exc_info=exc)
 
-    return JSONResponse(
-        {"detail": exc.detail, "code": exc.code}, status_code=status_code
-    )
+    body: dict[str, object] = {"detail": exc.detail, "code": exc.code}
+
+    if exc.fields:
+        body["fields"] = list(exc.fields)
+
+    return JSONResponse(body, status_code=status_code)

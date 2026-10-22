@@ -1,16 +1,25 @@
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
+from typing import ClassVar
 from uuid import UUID
 
 from sqlalchemy import ColumnElement, select
 from sqlalchemy.orm import joinedload
 
-from app.cars.model import Car
+from app.cars.model import EXTERNAL_ID_UNIQUE, Car
 from app.cars.schemas import CarCreateDTO, CarUpdateDTO
+from app.core.db.errors import ConstraintMessage
 from app.core.repositories.base import AbstractRepository
 
 
 class CarRepository(AbstractRepository[Car, CarCreateDTO, CarUpdateDTO]):
     entity_name = "Car"
+    constraint_messages: ClassVar[Mapping[str, ConstraintMessage]] = {
+        EXTERNAL_ID_UNIQUE: ConstraintMessage(
+            "car_external_id_taken",
+            "A car with this external_id already exists",
+            fields=("external_id",),
+        ),
+    }
 
     async def get_many(
         self,

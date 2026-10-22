@@ -1,3 +1,6 @@
+from collections.abc import Sequence
+
+
 class DomainError(Exception):
     """Base of every application error. Carries a message and a stable
     machine-readable `code` for clients to localize by. How it maps to an HTTP
@@ -5,8 +8,16 @@ class DomainError(Exception):
 
     code: str = "error"
 
-    def __init__(self, detail: str, *, code: str | None = None) -> None:
+    def __init__(
+        self,
+        detail: str,
+        *,
+        code: str | None = None,
+        fields: Sequence[str] = (),
+    ) -> None:
         self.detail = detail
+        # The request fields the error is about, for a client to point at.
+        self.fields = tuple(fields)
         if code is not None:
             self.code = code
         super().__init__(detail)

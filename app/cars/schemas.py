@@ -1,14 +1,18 @@
+from typing import Self
 from uuid import UUID
 
 from pydantic import (
+    BaseModel,
     Field,
     NonNegativeFloat,
     NonNegativeInt,
     PositiveInt,
+    ValidationError,
     ValidationInfo,
     field_validator,
     model_validator,
 )
+from pydantic_core import InitErrorDetails, PydanticCustomError
 
 from app.cars.enums import Aspiration, CarCategory, CarGroup, DriveTrain
 from app.core.schemas.base import (
@@ -41,11 +45,32 @@ _PAIRS = (
 )
 
 
-def _check_rpm_has_value(
-    value_name: str, value: object, rpm_name: str, rpm: object
-) -> None:
-    if rpm is not None and value is None:
-        raise ValueError(f"{rpm_name} requires {value_name}")
+class RpmNeedsValueMixin(BaseModel):
+    # A model validator, unlike a field one, may point an error at any field:
+    # here at the value, which is the one to fill in or the rpm to clear. The
+    # error is built by hand, with its own `loc`, for a client to show it there.
+    @model_validator(mode="after")
+    def _value_required_by_rpm(self) -> Self:
+        errors = [
+            InitErrorDetails(
+                type=PydanticCustomError(
+                    "required_by_other_field",
+                    "{field} is required when {other_field} is set",
+                    {"field": value, "other_field": rpm},
+                ),
+                loc=(value,),
+                input=None,
+            )
+            for value, rpm in _PAIRS
+            if getattr(self, value) is None and getattr(self, rpm) is not None
+        ]
+
+        if errors:
+            raise ValidationError.from_exception_data(
+                type(self).__name__, errors
+            )
+
+        return self
 
 
 class CarBaseDTO(BaseDTO):
@@ -69,7 +94,7 @@ class CarBaseDTO(BaseDTO):
     price: NonNegativeInt | None = None
 
 
-class CarCreateDTO(CarBaseDTO):
+class CarCreateDTO(RpmNeedsValueMixin, CarBaseDTO):
     # Validated even when omitted, so a group car without `group` is rejected.
     group: CarGroup | None = Field(default=None, validate_default=True)
 
@@ -82,15 +107,6 @@ class CarCreateDTO(CarBaseDTO):
     ) -> CarGroup | None:
         return _check_group_for_category(value, info.data.get("category"))
 
-    @model_validator(mode="after")
-    def _rpm_has_value(self) -> CarCreateDTO:
-        for value, rpm in _PAIRS:
-            _check_rpm_has_value(
-                value, getattr(self, value), rpm, getattr(self, rpm)
-            )
-
-        return self
-
 
 class CarReadDTO(IDMixin, TimestampMixin, ArchivableMixin, CarBaseDTO):
     thumbnail_url: NonEmptyString
@@ -102,7 +118,7 @@ class CarPublicDTO(IDMixin, TimestampMixin, ArchivableMixin, CarBaseDTO):
     details_url: NonEmptyString
 
 
-class CarUpdateDTO(BasePatchDTO):
+class CarUpdateDTO(RpmNeedsValueMixin, BasePatchDTO):
     nullable_fields = frozenset(
         {
             "displacement",
@@ -179,10 +195,5 @@ class CarUpdateDTO(BasePatchDTO):
         for value, rpm in _PAIRS:
             if (value in sent) != (rpm in sent):
                 raise ValueError(f"{value} must be sent together with {rpm}")
-
-            if value in sent:
-                _check_rpm_has_value(
-                    value, getattr(self, value), rpm, getattr(self, rpm)
-                )
 
         return self

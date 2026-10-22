@@ -20,6 +20,8 @@ class ConstraintMessage(NamedTuple):
 
     code: str
     detail: str
+    # The request fields that caused the violation.
+    fields: tuple[str, ...] = ()
 
 
 def map_db_error(
@@ -51,6 +53,7 @@ def map_db_error(
                 return ConflictError(
                     detail=known.detail,
                     code=known.code,
+                    fields=known.fields,
                 )
             return ConflictError(
                 detail=f"{entity_name} already exists",
@@ -62,6 +65,7 @@ def map_db_error(
                 return ConstraintViolationError(
                     detail=known.detail,
                     code=known.code,
+                    fields=known.fields,
                 )
             return ConstraintViolationError(
                 detail="Value violates a constraint",
@@ -91,6 +95,7 @@ def map_db_error(
                 return ConflictError(
                     detail=known.detail,
                     code=known.code,
+                    fields=known.fields,
                 )
             return InvalidReferenceError()
 

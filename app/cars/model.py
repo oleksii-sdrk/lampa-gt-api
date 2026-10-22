@@ -16,6 +16,9 @@ if TYPE_CHECKING:
     from app.car_listings.model import CarListing
     from app.manufacturers.model import Manufacturer
 
+# The name Postgres gives the unique constraint of `external_id`.
+EXTERNAL_ID_UNIQUE = "cars_external_id_key"
+
 
 class Car(ArchivableMixin, TimestampMixin, UUIDPKMixin, Base):
     __tablename__ = "cars"
