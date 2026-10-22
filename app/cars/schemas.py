@@ -121,6 +121,7 @@ class CarUpdateDTO(BasePatchDTO):
         }
     )
 
+    external_id: PositiveInt | None = None
     manufacturer_id: UUID | None = None
     model: NonEmptyString | None = None
     pp: NonNegativeFloat | None = None
