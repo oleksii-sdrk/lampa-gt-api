@@ -12,7 +12,7 @@ dependencies = [
     "httpx>=0.28.1",
     "pydantic>=2.13.4",
     "pydantic-extra-types[phonenumbers]>=2.11.1",
-    "pyjwt[crypto]>=2.13.0",
+    "pyjwt[crypto]>=2.15.0",
     "sqlalchemy[asyncio]>=2.0.51",
 ]
 
