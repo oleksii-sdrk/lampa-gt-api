@@ -41,10 +41,12 @@ class Car(ArchivableMixin, TimestampMixin, UUIDPKMixin, Base):
         ),
     )
 
+    # A manufacturer takes its cars with it; a car used in a tournament still
+    # blocks that (tournament_stage_sessions.required_car_id is RESTRICT).
     manufacturer_id: Mapped[UUID] = mapped_column(
         sa.ForeignKey(
             "manufacturers.id",
-            ondelete="RESTRICT",
+            ondelete="CASCADE",
         ),
         name="manufacturer_id",
     )

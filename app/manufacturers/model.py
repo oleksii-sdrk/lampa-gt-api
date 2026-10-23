@@ -37,8 +37,10 @@ class Manufacturer(TimestampMixin, UUIDPKMixin, Base):
         ),
         index=True,
     )
+    # The database deletes the cars (ON DELETE CASCADE); without
+    # passive_deletes the ORM would first try to null their manufacturer_id.
     cars: Mapped[list[Car]] = relationship(
-        back_populates="manufacturer", lazy="raise"
+        back_populates="manufacturer", lazy="raise", passive_deletes=True
     )
 
     @validates("country")

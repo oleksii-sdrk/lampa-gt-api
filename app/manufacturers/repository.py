@@ -78,14 +78,11 @@ class ManufacturerRepository(
         await self._flush()
         return row
 
+    # The cars are left unloaded: the database deletes them along.
     async def delete_one(self, *, id: UUID) -> Manufacturer | None:
-        stmt = (
-            select(Manufacturer)
-            .options(joinedload(Manufacturer.cars))
-            .where(Manufacturer.id == id)
-        )
+        stmt = select(Manufacturer).where(Manufacturer.id == id)
         result = await self._db.execute(stmt)
-        row = result.unique().scalar_one_or_none()
+        row = result.scalar_one_or_none()
 
         if row is None:
             return None
