@@ -2,17 +2,11 @@ from typing import Self
 from uuid import UUID
 
 from pydantic import (
-    BaseModel,
-    Field,
     NonNegativeFloat,
     NonNegativeInt,
     PositiveInt,
-    ValidationError,
-    ValidationInfo,
-    field_validator,
     model_validator,
 )
-from pydantic_core import InitErrorDetails, PydanticCustomError
 
 from app.cars.enums import Aspiration, CarCategory, CarGroup, DriveTrain
 from app.core.schemas.base import (
@@ -23,20 +17,7 @@ from app.core.schemas.base import (
     NonEmptyString,
     TimestampMixin,
 )
-
-
-def _check_group_for_category(
-    group: CarGroup | None, category: CarCategory | None
-) -> CarGroup | None:
-    # vgt cars may have any group or none.
-    if category == CarCategory.ROAD and group is not None:
-        raise ValueError("must be null for road cars")
-
-    if category == CarCategory.GROUP and group is None:
-        raise ValueError("required for group cars")
-
-    return group
-
+from app.core.schemas.rules import FieldRule, check_rules, requires
 
 # A value may lack its rpm, but an rpm needs its value.
 _PAIRS = (
@@ -44,33 +25,24 @@ _PAIRS = (
     ("max_torque", "max_torque_rpm"),
 )
 
-
-class RpmNeedsValueMixin(BaseModel):
-    # A model validator, unlike a field one, may point an error at any field:
-    # here at the value, which is the one to fill in or the rpm to clear. The
-    # error is built by hand, with its own `loc`, for a client to show it there.
-    @model_validator(mode="after")
-    def _value_required_by_rpm(self) -> Self:
-        errors = [
-            InitErrorDetails(
-                type=PydanticCustomError(
-                    "required_by_other_field",
-                    "{field} is required when {other_field} is set",
-                    {"field": value, "other_field": rpm},
-                ),
-                loc=(value,),
-                input=None,
-            )
-            for value, rpm in _PAIRS
-            if getattr(self, value) is None and getattr(self, rpm) is not None
-        ]
-
-        if errors:
-            raise ValidationError.from_exception_data(
-                type(self).__name__, errors
-            )
-
-        return self
+# What makes a car invalid, each on the field to blame. vgt cars may have any
+# group or none. The same rules hold for a new car and for a patch: a patch
+# leaves what it does not send as None, which breaks none of them.
+_CAR_RULES = (
+    *(requires(value, when_set=rpm) for value, rpm in _PAIRS),
+    FieldRule(
+        "group",
+        "group_required",
+        "group is required for group cars",
+        lambda car: car.category == CarCategory.GROUP and car.group is None,
+    ),
+    FieldRule(
+        "group",
+        "group_not_allowed",
+        "group must be null for road cars",
+        lambda car: car.category == CarCategory.ROAD and car.group is not None,
+    ),
+)
 
 
 class CarBaseDTO(BaseDTO):
@@ -94,18 +66,10 @@ class CarBaseDTO(BaseDTO):
     price: NonNegativeInt | None = None
 
 
-class CarCreateDTO(RpmNeedsValueMixin, CarBaseDTO):
-    # Validated even when omitted, so a group car without `group` is rejected.
-    group: CarGroup | None = Field(default=None, validate_default=True)
-
-    # `category` is declared before `group`, so it is already validated here;
-    # if it failed, it is missing from `info.data` and the check is skipped.
-    @field_validator("group", mode="after")
-    @classmethod
-    def _group_matches_category(
-        cls, value: CarGroup | None, info: ValidationInfo
-    ) -> CarGroup | None:
-        return _check_group_for_category(value, info.data.get("category"))
+class CarCreateDTO(CarBaseDTO):
+    @model_validator(mode="after")
+    def _check_rules(self) -> Self:
+        return check_rules(self, _CAR_RULES)
 
 
 class CarReadDTO(IDMixin, TimestampMixin, ArchivableMixin, CarBaseDTO):
@@ -118,7 +82,7 @@ class CarPublicDTO(IDMixin, TimestampMixin, ArchivableMixin, CarBaseDTO):
     details_url: NonEmptyString
 
 
-class CarUpdateDTO(RpmNeedsValueMixin, BasePatchDTO):
+class CarUpdateDTO(BasePatchDTO):
     nullable_fields = frozenset(
         {
             "displacement",
@@ -157,39 +121,26 @@ class CarUpdateDTO(RpmNeedsValueMixin, BasePatchDTO):
     price: NonNegativeInt | None = None
     is_archived: bool | None = None
 
-    # `group` is checked only against a `category` sent in the same patch.
-    @field_validator("group", mode="after")
-    @classmethod
-    def _group_matches_category(
-        cls, value: CarGroup | None, info: ValidationInfo
-    ) -> CarGroup | None:
-        return _check_group_for_category(value, info.data.get("category"))
-
     @model_validator(mode="after")
-    def _complete_group_for_category(self) -> CarUpdateDTO:
+    def _complete_group_for_category(self) -> Self:
         sent = self.model_fields_set
 
-        # The group is validated against the category, so it cannot be
-        # changed without it.
+        # The group is checked against the category, so it cannot be changed
+        # without it.
         if "group" in sent and "category" not in sent:
             raise ValueError("group must be sent together with category")
 
-        if "group" in sent:
-            return self
-
-        # The stored group is unknown here, so a road car drops it and a
-        # group car must bring one.
-        if self.category == CarCategory.ROAD:
+        # The stored group is unknown here, so a road car drops it; a group
+        # car that brings none is caught by the rules.
+        if "group" not in sent and self.category == CarCategory.ROAD:
             self.group = None
-        elif self.category == CarCategory.GROUP:
-            raise ValueError("group must be sent with category 'group'")
 
         return self
 
     # A pair is patched as a whole: a lone half could contradict the stored
     # other half, which is unknown here.
     @model_validator(mode="after")
-    def _pairs_are_sent_together(self) -> CarUpdateDTO:
+    def _pairs_are_sent_together(self) -> Self:
         sent = self.model_fields_set
 
         for value, rpm in _PAIRS:
@@ -197,3 +148,8 @@ class CarUpdateDTO(RpmNeedsValueMixin, BasePatchDTO):
                 raise ValueError(f"{value} must be sent together with {rpm}")
 
         return self
+
+    # Last, so that the rules see the group a road car has dropped.
+    @model_validator(mode="after")
+    def _check_rules(self) -> Self:
+        return check_rules(self, _CAR_RULES)
