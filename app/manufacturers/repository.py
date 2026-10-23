@@ -8,6 +8,7 @@ from sqlalchemy.orm import joinedload, selectinload
 from app.core.db.errors import ConstraintMessage
 from app.core.repositories.base import AbstractRepository
 from app.manufacturers.model import (
+    BRAND_UNIQUE,
     EXTERNAL_ID_UNIQUE,
     Manufacturer,
 )
@@ -26,6 +27,11 @@ class ManufacturerRepository(
 ):
     entity_name = "Manufacturer"
     constraint_messages: ClassVar[Mapping[str, ConstraintMessage]] = {
+        BRAND_UNIQUE: ConstraintMessage(
+            "manufacturer_brand_taken",
+            "A manufacturer with this brand already exists",
+            fields=("brand",),
+        ),
         EXTERNAL_ID_UNIQUE: ConstraintMessage(
             "manufacturer_external_id_taken",
             "A manufacturer with this external_id already exists",

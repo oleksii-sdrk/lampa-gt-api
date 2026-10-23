@@ -13,7 +13,8 @@ from app.manufacturers.enums import COUNTRY_TO_REGION, Country, Region
 if TYPE_CHECKING:
     from app.cars.model import Car
 
-# The name Postgres gives the unique constraint of `external_id`.
+# The names Postgres gives the unique constraints of `brand` and `external_id`.
+BRAND_UNIQUE = "manufacturers_brand_key"
 EXTERNAL_ID_UNIQUE = "manufacturers_external_id_key"
 
 
