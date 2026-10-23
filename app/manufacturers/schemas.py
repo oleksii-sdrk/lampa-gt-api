@@ -1,4 +1,4 @@
-from pydantic import BaseModel
+from pydantic import BaseModel, PositiveInt
 
 from app.core.schemas.base import (
     BaseDTO,
@@ -15,8 +15,8 @@ class RegionMixin(BaseModel):
 
 
 class ManufacturerBaseDTO(BaseDTO):
+    external_id: PositiveInt
     brand: NonEmptyString
-    logo_url: str
     country: Country
 
 
@@ -27,16 +27,16 @@ class ManufacturerCreateDTO(ManufacturerBaseDTO):
 class ManufacturerReadDTO(
     IDMixin, TimestampMixin, RegionMixin, ManufacturerBaseDTO
 ):
-    pass
+    logo_url: NonEmptyString
 
 
 class ManufacturerPublicDTO(
     IDMixin, TimestampMixin, RegionMixin, ManufacturerBaseDTO
 ):
-    pass
+    logo_url: NonEmptyString
 
 
 class ManufacturerUpdateDTO(BasePatchDTO):
+    external_id: PositiveInt | None = None
     brand: NonEmptyString | None = None
-    logo_url: str | None = None
     country: Country | None = None

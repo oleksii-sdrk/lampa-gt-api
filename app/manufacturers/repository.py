@@ -1,11 +1,16 @@
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
+from typing import ClassVar
 from uuid import UUID
 
 from sqlalchemy import ColumnElement, select
 from sqlalchemy.orm import joinedload, selectinload
 
+from app.core.db.errors import ConstraintMessage
 from app.core.repositories.base import AbstractRepository
-from app.manufacturers.model import Manufacturer
+from app.manufacturers.model import (
+    EXTERNAL_ID_UNIQUE,
+    Manufacturer,
+)
 from app.manufacturers.schemas import (
     ManufacturerCreateDTO,
     ManufacturerUpdateDTO,
@@ -20,6 +25,13 @@ class ManufacturerRepository(
     ]
 ):
     entity_name = "Manufacturer"
+    constraint_messages: ClassVar[Mapping[str, ConstraintMessage]] = {
+        EXTERNAL_ID_UNIQUE: ConstraintMessage(
+            "manufacturer_external_id_taken",
+            "A manufacturer with this external_id already exists",
+            fields=("external_id",),
+        ),
+    }
 
     async def get_many(
         self,

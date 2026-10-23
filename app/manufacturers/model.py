@@ -13,12 +13,15 @@ from app.manufacturers.enums import COUNTRY_TO_REGION, Country, Region
 if TYPE_CHECKING:
     from app.cars.model import Car
 
+# The name Postgres gives the unique constraint of `external_id`.
+EXTERNAL_ID_UNIQUE = "manufacturers_external_id_key"
+
 
 class Manufacturer(TimestampMixin, UUIDPKMixin, Base):
     __tablename__ = "manufacturers"
 
+    external_id: Mapped[int] = mapped_column(unique=True)
     brand: Mapped[str] = mapped_column(sa.Text(), unique=True)
-    logo_url: Mapped[str] = mapped_column(sa.Text(), unique=True)
     country: Mapped[Country] = mapped_column(
         sa.Enum(
             Country,
@@ -42,6 +45,10 @@ class Manufacturer(TimestampMixin, UUIDPKMixin, Base):
     cars: Mapped[list[Car]] = relationship(
         back_populates="manufacturer", lazy="raise", passive_deletes=True
     )
+
+    @property
+    def logo_url(self) -> str:
+        return f"https://www.gran-turismo.com/common/dist/gt7/carlist/tuner_logos/light/tnr{self.external_id}.png"
 
     @validates("country")
     def _sync_region(self, _key: str, country: Country) -> Country:
