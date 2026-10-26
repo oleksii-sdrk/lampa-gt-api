@@ -115,17 +115,17 @@ def _parse_pp(value: str) -> float:
     return float(match.group(1))
 
 
-def _parse_displacement(value: str) -> tuple[int | None, int]:
-    """The displacement of one engine, and how many engines there are."""
+def _parse_displacement(value: str) -> int | None:
+    """The displacement of one engine: how many there are is of no interest."""
     if value == str(_UNKNOWN):
-        return None, 1
+        return None
 
     match = _DISPLACEMENT_RE.match(value)
 
     if match is None:
         raise _MappingError(f"unexpected displacement {value!r}")
 
-    return int(match.group(1)), int(match.group(2) or 1)
+    return int(match.group(1))
 
 
 def _parse_drivetrain(value: str) -> DriveTrain | None:
@@ -152,7 +152,6 @@ def _is_vgt(car: RawCarDTO) -> bool:
 
 
 def _map_car(car: RawCarDTO) -> Gt7CarDTO:
-    displacement, engines = _parse_displacement(car.displacement)
     hp_power = _known_int(car.power)
     max_torque = _known_float(car.torque)
 
@@ -165,8 +164,7 @@ def _map_car(car: RawCarDTO) -> Gt7CarDTO:
         is_vgt=_is_vgt(car),
         drivetrain=_parse_drivetrain(car.drive_train),
         aspiration=_parse_aspiration(car.aspiration),
-        displacement=displacement,
-        engines=engines,
+        displacement=_parse_displacement(car.displacement),
         hp_power=hp_power,
         # An rpm without its value would break the database's rule.
         hp_power_rpm=_parse_rpm(car.max_power)

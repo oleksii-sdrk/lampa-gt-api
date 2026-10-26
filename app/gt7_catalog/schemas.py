@@ -75,7 +75,6 @@ class Gt7CarDTO(BaseModel):
     drivetrain: DriveTrain | None
     aspiration: Aspiration | None
     displacement: NonNegativeInt | None
-    engines: PositiveInt
     hp_power: NonNegativeInt | None
     hp_power_rpm: NonNegativeInt | None
     max_torque: NonNegativeFloat | None

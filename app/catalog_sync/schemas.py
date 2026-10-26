@@ -34,7 +34,6 @@ class StoredCarDTO(BaseDTO):
     drivetrain: DriveTrain | None
     aspiration: Aspiration | None
     displacement: int | None
-    engines: int
     hp_power: int | None
     hp_power_rpm: int | None
     max_torque: float | None
