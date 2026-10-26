@@ -6,6 +6,7 @@ from fastapi.responses import JSONResponse
 
 from app.car_listings.router import car_listing_router
 from app.cars.router import car_router
+from app.catalog_sync.router import catalog_sync_router
 from app.core.config import settings
 from app.core.exceptions import DomainError
 from app.core.http_errors import get_status_for
@@ -32,6 +33,7 @@ openapi_tags = [
     {"name": "Tracks"},
     {"name": "Track layouts"},
     {"name": "Car listings"},
+    {"name": "Catalog sync"},
     {"name": "Tournaments"},
     {"name": "Tournament stages"},
     {"name": "Tournament stage sessions"},
@@ -80,6 +82,7 @@ app.include_router(car_router)
 app.include_router(track_router)
 app.include_router(track_layout_router)
 app.include_router(car_listing_router)
+app.include_router(catalog_sync_router)
 app.include_router(tournament_router)
 app.include_router(tournament_stage_router)
 app.include_router(tournament_stage_session_router)

@@ -13,15 +13,20 @@ LOCK_NAMESPACE = 0x6C616D70  # "lamp"
 
 class JobLock(IntEnum):
     CONTENT_SYNC = 1
+    CATALOG_SYNC = 2
 
 
-async def lock_content_sync(db: DBSessionBeforeResponseDep) -> None:
+async def _lock(db: DBSessionBeforeResponseDep, job: JobLock) -> None:
     acquired = await db.scalar(
-        select(
-            func.pg_try_advisory_xact_lock(
-                LOCK_NAMESPACE, JobLock.CONTENT_SYNC
-            )
-        )
+        select(func.pg_try_advisory_xact_lock(LOCK_NAMESPACE, job))
     )
     if not acquired:
         raise JobAlreadyRunningError()
+
+
+async def lock_content_sync(db: DBSessionBeforeResponseDep) -> None:
+    await _lock(db, JobLock.CONTENT_SYNC)
+
+
+async def lock_catalog_sync(db: DBSessionBeforeResponseDep) -> None:
+    await _lock(db, JobLock.CATALOG_SYNC)
