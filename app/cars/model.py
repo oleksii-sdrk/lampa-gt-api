@@ -23,13 +23,6 @@ EXTERNAL_ID_UNIQUE = "cars_external_id_key"
 class Car(ArchivableMixin, TimestampMixin, UUIDPKMixin, Base):
     __tablename__ = "cars"
     __table_args__ = (
-        # road cars have no group, group cars have one, vgt cars either.
-        sa.CheckConstraint(
-            "category = 'vgt'"
-            " OR (category = 'road' AND \"group\" IS NULL)"
-            " OR (category = 'group' AND \"group\" IS NOT NULL)",
-            name="ck_cars_group_matches_category",
-        ),
         # an rpm only makes sense next to its value; a value may lack its rpm.
         sa.CheckConstraint(
             "hp_power_rpm IS NULL OR hp_power IS NOT NULL",
@@ -75,15 +68,8 @@ class Car(ArchivableMixin, TimestampMixin, UUIDPKMixin, Base):
     # N·m
     max_torque: Mapped[float | None] = mapped_column(sa.Double)
     max_torque_rpm: Mapped[int | None]
-    category: Mapped[CarCategory] = mapped_column(
-        sa.Enum(
-            CarCategory,
-            name="car_category",
-            create_type=False,
-            values_callable=lambda e: [m.value for m in e],
-        ),
-        index=True,
-    )
+    # Vision Gran Turismo: a category of its own, whatever its group.
+    is_vgt: Mapped[bool] = mapped_column(server_default=sa.false())
     group: Mapped[CarGroup | None] = mapped_column(
         sa.Enum(
             CarGroup,
@@ -117,6 +103,15 @@ class Car(ArchivableMixin, TimestampMixin, UUIDPKMixin, Base):
     width: Mapped[int | None]
     height: Mapped[int | None]
     price: Mapped[int | None]
+
+    # GT7 knows a car's class and whether it is a VGT; the category follows
+    # from them.
+    @property
+    def category(self) -> CarCategory:
+        if self.is_vgt:
+            return CarCategory.VGT
+
+        return CarCategory.ROAD if self.group is None else CarCategory.GROUP
 
     @property
     def details_url(self) -> str:
