@@ -58,9 +58,6 @@ class Car(ArchivableMixin, TimestampMixin, UUIDPKMixin, Base):
     external_id: Mapped[int] = mapped_column(unique=True)
     model: Mapped[str] = mapped_column(sa.Text())
     pp: Mapped[float] = mapped_column(sa.Double)
-    engines: Mapped[int] = mapped_column(
-        default=1, server_default=sa.text("1")
-    )
     displacement: Mapped[int | None]
     # metric hp
     hp_power: Mapped[int | None]

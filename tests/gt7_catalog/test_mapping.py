@@ -53,7 +53,6 @@ def test_maps_a_road_car():
         "drivetrain": DriveTrain.FR,
         "aspiration": Aspiration.TC,
         "displacement": 1998,
-        "engines": 1,
         "hp_power": 210,
         "hp_power_rpm": 6500,
         "max_torque": 245,
@@ -116,7 +115,6 @@ def test_unknown_values_become_none():
     assert mapped.max_torque is None
     assert mapped.max_torque_rpm is None
     assert mapped.displacement is None
-    assert mapped.engines == 1
     assert mapped.weight is None
     assert mapped.length is None
     assert mapped.width is None
@@ -132,10 +130,8 @@ def test_a_value_may_lack_its_rpm():
     assert mapped.hp_power_rpm is None
 
 
-def test_splits_the_displacement_of_several_engines():
-    mapped = map_one(car(displacement_v="654x4"))
-
-    assert (mapped.displacement, mapped.engines) == (654, 4)
+def test_takes_the_displacement_of_one_of_several_engines():
+    assert map_one(car(displacement_v="654x4")).displacement == 654
 
 
 def test_takes_whole_numbers_written_as_floats():

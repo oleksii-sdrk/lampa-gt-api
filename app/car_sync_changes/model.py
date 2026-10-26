@@ -34,8 +34,7 @@ class CarSyncChange(CreatedAtMixin, UUIDPKMixin, Base):
             "manufacturer_external_id IS NOT NULL"
             " AND model IS NOT NULL"
             " AND pp IS NOT NULL"
-            " AND is_vgt IS NOT NULL"
-            " AND engines IS NOT NULL)",
+            " AND is_vgt IS NOT NULL)",
             name="ck_car_sync_changes_snapshot_unless_archive",
         ),
         # The same rules as for a stored car.
@@ -73,7 +72,6 @@ class CarSyncChange(CreatedAtMixin, UUIDPKMixin, Base):
         enum_column(Aspiration, "aspiration")
     )
     displacement: Mapped[int | None]
-    engines: Mapped[int | None]
     hp_power: Mapped[int | None]
     hp_power_rpm: Mapped[int | None]
     max_torque: Mapped[float | None] = mapped_column(sa.Double)

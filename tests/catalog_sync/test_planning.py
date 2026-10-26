@@ -21,7 +21,6 @@ SKYLINE: dict[str, Any] = {
     "drivetrain": "FR",
     "aspiration": "TC (Turbocharger)",
     "displacement": 1998,
-    "engines": 1,
     "hp_power": 210,
     "hp_power_rpm": 6500,
     "max_torque": 245.0,
