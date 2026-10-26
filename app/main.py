@@ -13,6 +13,9 @@ from app.core.http_errors import get_status_for
 from app.core.routers.dev import dev_router
 from app.core.routers.root import root_router
 from app.jobs.router import job_router
+from app.manufacturer_sync_changes.router import (
+    manufacturer_sync_change_router,
+)
 from app.manufacturers.router import manufacturer_router
 from app.tournament_stage_sessions.router import (
     tournament_stage_session_router,
@@ -34,6 +37,7 @@ openapi_tags = [
     {"name": "Track layouts"},
     {"name": "Car listings"},
     {"name": "Catalog sync"},
+    {"name": "Manufacturer sync changes"},
     {"name": "Tournaments"},
     {"name": "Tournament stages"},
     {"name": "Tournament stage sessions"},
@@ -83,6 +87,7 @@ app.include_router(track_router)
 app.include_router(track_layout_router)
 app.include_router(car_listing_router)
 app.include_router(catalog_sync_router)
+app.include_router(manufacturer_sync_change_router)
 app.include_router(tournament_router)
 app.include_router(tournament_stage_router)
 app.include_router(tournament_stage_session_router)
