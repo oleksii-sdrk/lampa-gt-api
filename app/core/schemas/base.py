@@ -56,8 +56,12 @@ class ArchivableMixin(BaseModel):
     is_archived: bool
 
 
-class BaseDeleteDTO(BaseModel):
+class BaseIdsDTO(BaseModel):
     ids: UniqueList[UUID] = Field(min_length=1)
+
+
+class BaseDeleteDTO(BaseIdsDTO):
+    pass
 
 
 type NonEmptyString = Annotated[
