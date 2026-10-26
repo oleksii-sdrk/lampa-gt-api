@@ -5,6 +5,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
 from app.car_listings.router import car_listing_router
+from app.car_sync_changes.router import car_sync_change_router
 from app.cars.router import car_router
 from app.catalog_sync.router import catalog_sync_router
 from app.core.config import settings
@@ -38,6 +39,7 @@ openapi_tags = [
     {"name": "Car listings"},
     {"name": "Catalog sync"},
     {"name": "Manufacturer sync changes"},
+    {"name": "Car sync changes"},
     {"name": "Tournaments"},
     {"name": "Tournament stages"},
     {"name": "Tournament stage sessions"},
@@ -88,6 +90,7 @@ app.include_router(track_layout_router)
 app.include_router(car_listing_router)
 app.include_router(catalog_sync_router)
 app.include_router(manufacturer_sync_change_router)
+app.include_router(car_sync_change_router)
 app.include_router(tournament_router)
 app.include_router(tournament_stage_router)
 app.include_router(tournament_stage_session_router)
