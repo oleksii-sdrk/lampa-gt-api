@@ -23,7 +23,9 @@ if config.config_file_name is not None:
 # on Base.metadata before we read it here.
 
 import app.car_listings.model
+import app.car_sync_changes.model
 import app.cars.model
+import app.manufacturer_sync_changes.model
 import app.manufacturers.model
 import app.tournament_participants.model
 import app.tournament_stage_sessions.model
