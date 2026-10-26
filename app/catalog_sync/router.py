@@ -3,7 +3,7 @@ from fastapi import APIRouter, Depends, status
 from app.auth.dependencies import verify_admin
 from app.catalog_sync.dependencies import CatalogSyncServiceDep
 from app.catalog_sync.schemas import CatalogSyncStatsDTO
-from app.jobs.lock import lock_catalog_sync
+from app.core.db.lock import lock_catalog_sync
 
 catalog_sync_router = APIRouter(
     prefix="/catalog-sync",

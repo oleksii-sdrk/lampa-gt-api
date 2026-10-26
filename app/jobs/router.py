@@ -2,11 +2,11 @@ from fastapi import APIRouter, Depends, status
 
 from app.auth.cron import get_cron_secret
 from app.core.config import settings
+from app.core.db.lock import lock_listings_sync
 from app.jobs.dependencies import ListingsSyncServiceDep
-from app.jobs.lock import lock_content_sync
 from app.jobs.sync.listings.schemas import ListingsSyncStatsDTO
 
-dependencies = [Depends(lock_content_sync)]
+dependencies = [Depends(lock_listings_sync)]
 
 if not settings.debug:
     dependencies.insert(0, Depends(get_cron_secret))
