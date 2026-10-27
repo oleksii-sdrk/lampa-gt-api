@@ -29,6 +29,8 @@ class Track(TimestampMixin, UUIDPKMixin, Base):
         ),
     )
 
+    # GT7's id of the track, six hex digits.
+    external_id: Mapped[str] = mapped_column(sa.Text, unique=True)
     name: Mapped[str] = mapped_column(sa.Text)
     country: Mapped[str] = mapped_column(sa.Text, index=True)
     thumbnail_url: Mapped[str] = mapped_column(sa.Text)

@@ -8,6 +8,7 @@ from app.core.schemas.base import (
 
 
 class TrackBaseDTO(BaseDTO):
+    external_id: NonEmptyString
     name: NonEmptyString
     country: NonEmptyString
     thumbnail_url: NonEmptyString
@@ -26,6 +27,7 @@ class TrackPublicDTO(IDMixin, TimestampMixin, TrackBaseDTO):
 
 
 class TrackUpdateDTO(BasePatchDTO):
+    external_id: NonEmptyString | None = None
     name: NonEmptyString | None = None
     country: NonEmptyString | None = None
     thumbnail_url: NonEmptyString | None = None
