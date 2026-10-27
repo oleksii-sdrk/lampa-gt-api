@@ -8,6 +8,7 @@ from app.core.models.base import (
     TimestampMixin,
     UUIDPKMixin,
 )
+from app.core.storage.catalog import catalog_image_url
 
 if TYPE_CHECKING:
     from app.track_layouts.model import TrackLayout
@@ -23,17 +24,14 @@ class Track(TimestampMixin, UUIDPKMixin, Base):
             "char_length(btrim(country)) > 0",
             name="ck_tracks_country_not_blank",
         ),
-        sa.CheckConstraint(
-            "char_length(btrim(thumbnail_url)) > 0",
-            name="ck_tracks_thumbnail_url_not_blank",
-        ),
     )
 
     # GT7's id of the track, six hex digits.
     external_id: Mapped[str] = mapped_column(sa.Text, unique=True)
     name: Mapped[str] = mapped_column(sa.Text)
     country: Mapped[str] = mapped_column(sa.Text, index=True)
-    thumbnail_url: Mapped[str] = mapped_column(sa.Text)
+    # Whether the bucket has the track's logo.
+    has_logo: Mapped[bool] = mapped_column(server_default=sa.false())
 
     layouts: Mapped[list[TrackLayout]] = relationship(
         back_populates="track",
@@ -41,3 +39,10 @@ class Track(TimestampMixin, UUIDPKMixin, Base):
         cascade="all, delete-orphan",
         passive_deletes=True,
     )
+
+    @property
+    def logo_url(self) -> str | None:
+        if not self.has_logo:
+            return None
+
+        return catalog_image_url(f"tracks/{self.external_id}.png")

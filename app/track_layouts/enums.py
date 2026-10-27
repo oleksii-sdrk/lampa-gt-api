@@ -1,6 +1,13 @@
 from enum import StrEnum
 
 
+# Balance of Performance a layout is run with.
+class Bop(StrEnum):
+    LOW = "low"
+    MID = "mid"
+    HIGH = "high"
+
+
 class TimeAtStart(StrEnum):
     EARLY_DAWN = "Early dawn"
     DAWN = "Dawn"

@@ -10,7 +10,7 @@ from app.core.schemas.base import (
     NonEmptyString,
     TimestampMixin,
 )
-from app.track_layouts.enums import TimeAtStart
+from app.track_layouts.enums import Bop, TimeAtStart
 
 
 class TrackLayoutCoreDTO(BaseDTO):
@@ -20,6 +20,8 @@ class TrackLayoutCoreDTO(BaseDTO):
     straight_m: PositiveFloat
     elevation_gap_m: NonNegativeFloat
     corner_count: PositiveInt
+    bop: Bop | None = None
+    pit_stop_s: PositiveInt | None = None
     has_rain: bool = False
     has_night: bool = False
     time_at_start: list[TimeAtStart] = Field(default_factory=list)
@@ -36,16 +38,19 @@ class TrackLayoutCreateDTO(TrackLayoutBaseDTO):
 class TrackLayoutReadDTO(
     IDMixin, TimestampMixin, ArchivableMixin, TrackLayoutBaseDTO
 ):
-    pass
+    # None while the bucket has no map of the layout.
+    thumbnail_url: NonEmptyString | None
 
 
 class TrackLayoutPublicDTO(
     IDMixin, TimestampMixin, ArchivableMixin, TrackLayoutCoreDTO
 ):
-    pass
+    thumbnail_url: NonEmptyString | None
 
 
 class TrackLayoutUpdateDTO(BasePatchDTO):
+    nullable_fields = frozenset({"bop", "pit_stop_s"})
+
     track_id: UUID | None = None
     external_id: NonEmptyString | None = None
     name: NonEmptyString | None = None
@@ -53,6 +58,8 @@ class TrackLayoutUpdateDTO(BasePatchDTO):
     straight_m: PositiveFloat | None = None
     elevation_gap_m: NonNegativeFloat | None = None
     corner_count: PositiveInt | None = None
+    bop: Bop | None = None
+    pit_stop_s: PositiveInt | None = None
     has_rain: bool | None = None
     has_night: bool | None = None
     time_at_start: list[TimeAtStart] | None = None

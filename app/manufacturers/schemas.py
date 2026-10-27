@@ -27,13 +27,14 @@ class ManufacturerCreateDTO(ManufacturerBaseDTO):
 class ManufacturerReadDTO(
     IDMixin, TimestampMixin, RegionMixin, ManufacturerBaseDTO
 ):
-    logo_url: NonEmptyString
+    # None while the bucket has no logo of the manufacturer.
+    logo_url: NonEmptyString | None
 
 
 class ManufacturerPublicDTO(
     IDMixin, TimestampMixin, RegionMixin, ManufacturerBaseDTO
 ):
-    logo_url: NonEmptyString
+    logo_url: NonEmptyString | None
 
 
 class ManufacturerUpdateDTO(BasePatchDTO):

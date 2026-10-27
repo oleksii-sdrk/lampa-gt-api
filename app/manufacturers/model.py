@@ -8,7 +8,7 @@ from app.core.models.base import (
     TimestampMixin,
     UUIDPKMixin,
 )
-from app.manufacturers.derived import manufacturer_logo_url
+from app.core.storage.catalog import catalog_image_url
 from app.manufacturers.enums import COUNTRY_TO_REGION, Country, Region
 
 if TYPE_CHECKING:
@@ -42,6 +42,8 @@ class Manufacturer(TimestampMixin, UUIDPKMixin, Base):
         ),
         index=True,
     )
+    # Whether the bucket has the manufacturer's logo.
+    has_logo: Mapped[bool] = mapped_column(server_default=sa.false())
     # The database deletes the cars (ON DELETE CASCADE); without
     # passive_deletes the ORM would first try to null their manufacturer_id.
     cars: Mapped[list[Car]] = relationship(
@@ -49,8 +51,11 @@ class Manufacturer(TimestampMixin, UUIDPKMixin, Base):
     )
 
     @property
-    def logo_url(self) -> str:
-        return manufacturer_logo_url(self.external_id)
+    def logo_url(self) -> str | None:
+        if not self.has_logo:
+            return None
+
+        return catalog_image_url(f"manufacturers/{self.external_id}.png")
 
     @validates("country")
     def _sync_region(self, _key: str, country: Country) -> Country:

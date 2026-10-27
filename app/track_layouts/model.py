@@ -11,7 +11,9 @@ from app.core.models.base import (
     TimestampMixin,
     UUIDPKMixin,
 )
-from app.track_layouts.enums import TimeAtStart
+from app.core.models.utils import enum_column
+from app.core.storage.catalog import catalog_image_url
+from app.track_layouts.enums import Bop, TimeAtStart
 
 if TYPE_CHECKING:
     from app.tracks.model import Track
@@ -38,6 +40,9 @@ class TrackLayout(ArchivableMixin, TimestampMixin, UUIDPKMixin, Base):
             "corner_count > 0", name="ck_track_layouts_corner_count_positive"
         ),
         sa.CheckConstraint(
+            "pit_stop_s > 0", name="ck_track_layouts_pit_stop_s_positive"
+        ),
+        sa.CheckConstraint(
             "time_at_start <@ ARRAY["
             + ", ".join(f"'{m.value}'" for m in TimeAtStart)
             + "]::text[]",
@@ -56,8 +61,21 @@ class TrackLayout(ArchivableMixin, TimestampMixin, UUIDPKMixin, Base):
     straight_m: Mapped[float] = mapped_column(sa.Double)
     elevation_gap_m: Mapped[float] = mapped_column(sa.Double)
     corner_count: Mapped[int]
+    bop: Mapped[Bop | None] = mapped_column(
+        enum_column(Bop, "track_layout_bop")
+    )
+    pit_stop_s: Mapped[int | None]
     has_rain: Mapped[bool] = mapped_column(server_default=sa.false())
     has_night: Mapped[bool] = mapped_column(server_default=sa.false())
+    # Whether the bucket has the layout's map.
+    has_image: Mapped[bool] = mapped_column(server_default=sa.false())
     time_at_start: Mapped[list[str]] = mapped_column(
         pg.ARRAY(sa.Text), server_default=sa.text("'{}'")
     )
+
+    @property
+    def thumbnail_url(self) -> str | None:
+        if not self.has_image:
+            return None
+
+        return catalog_image_url(f"track_layouts/{self.external_id}.jpg")
