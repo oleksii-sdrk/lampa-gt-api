@@ -19,7 +19,7 @@ SKYLINE: dict[str, Any] = {
     "group": None,
     "is_vgt": False,
     "drivetrain": "FR",
-    "aspiration": "TC (Turbocharger)",
+    "aspiration": "TC",
     "displacement": 1998,
     "hp_power": 210,
     "hp_power_rpm": 6500,

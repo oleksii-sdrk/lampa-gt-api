@@ -24,8 +24,8 @@ class DriveTrain(StrEnum):
 
 
 class Aspiration(StrEnum):
-    EV = "EV (Electric Vehicle)"
-    NA = "NA (Naturally Aspirated)"
-    SC = "SC (Supercharger)"
-    TC = "TC (Turbocharger)"
+    EV = "EV"
+    NA = "NA"
+    SC = "SC"
+    TC = "TC"
     TC_SC = "TC + SC"
