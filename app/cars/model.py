@@ -4,6 +4,11 @@ from uuid import UUID
 import sqlalchemy as sa
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
+from app.cars.derived import (
+    car_category,
+    car_details_url,
+    car_thumbnail_url,
+)
 from app.cars.enums import Aspiration, CarCategory, CarGroup, DriveTrain
 from app.core.models.base import (
     ArchivableMixin,
@@ -101,19 +106,14 @@ class Car(ArchivableMixin, TimestampMixin, UUIDPKMixin, Base):
     height: Mapped[int | None]
     price: Mapped[int | None]
 
-    # GT7 knows a car's class and whether it is a VGT; the category follows
-    # from them.
     @property
     def category(self) -> CarCategory:
-        if self.is_vgt:
-            return CarCategory.VGT
-
-        return CarCategory.ROAD if self.group is None else CarCategory.GROUP
+        return car_category(self.group, self.is_vgt)
 
     @property
     def details_url(self) -> str:
-        return f"https://www.gran-turismo.com/gb/gt7/carlist/id/car{self.external_id}"
+        return car_details_url(self.external_id)
 
     @property
     def thumbnail_url(self) -> str:
-        return f"https://www.gran-turismo.com/common/dist/gt7/carlist/car_thumbnails/car{self.external_id}.png"
+        return car_thumbnail_url(self.external_id)

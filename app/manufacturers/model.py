@@ -8,6 +8,7 @@ from app.core.models.base import (
     TimestampMixin,
     UUIDPKMixin,
 )
+from app.manufacturers.derived import manufacturer_logo_url
 from app.manufacturers.enums import COUNTRY_TO_REGION, Country, Region
 
 if TYPE_CHECKING:
@@ -49,7 +50,7 @@ class Manufacturer(TimestampMixin, UUIDPKMixin, Base):
 
     @property
     def logo_url(self) -> str:
-        return f"https://www.gran-turismo.com/common/dist/gt7/carlist/tuner_logos/light/tnr{self.external_id}.png"
+        return manufacturer_logo_url(self.external_id)
 
     @validates("country")
     def _sync_region(self, _key: str, country: Country) -> Country:

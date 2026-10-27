@@ -7,7 +7,8 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 from app.core.models.base import Base, CreatedAtMixin, UUIDPKMixin
 from app.core.models.utils import enum_column
 from app.manufacturer_sync_changes.enums import ManufacturerSyncChangeKind
-from app.manufacturers.enums import Country
+from app.manufacturers.derived import manufacturer_logo_url
+from app.manufacturers.enums import COUNTRY_TO_REGION, Country, Region
 
 if TYPE_CHECKING:
     from app.manufacturers.model import Manufacturer
@@ -45,3 +46,15 @@ class ManufacturerSyncChange(CreatedAtMixin, UUIDPKMixin, Base):
     country: Mapped[Country | None] = mapped_column(
         enum_column(Country, "manufacturer_country")
     )
+
+    # What the manufacturer derives from GT7's values, so a new one can be
+    # shown as a stored one is; no region without a country.
+    @property
+    def region(self) -> Region | None:
+        return (
+            None if self.country is None else COUNTRY_TO_REGION[self.country]
+        )
+
+    @property
+    def logo_url(self) -> str:
+        return manufacturer_logo_url(self.external_id)

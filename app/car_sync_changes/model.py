@@ -5,7 +5,12 @@ import sqlalchemy as sa
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.car_sync_changes.enums import CarSyncChangeKind
-from app.cars.enums import Aspiration, CarGroup, DriveTrain
+from app.cars.derived import (
+    car_category,
+    car_details_url,
+    car_thumbnail_url,
+)
+from app.cars.enums import Aspiration, CarCategory, CarGroup, DriveTrain
 from app.core.models.base import Base, CreatedAtMixin, UUIDPKMixin
 from app.core.models.utils import enum_column
 
@@ -80,3 +85,20 @@ class CarSyncChange(CreatedAtMixin, UUIDPKMixin, Base):
     length: Mapped[int | None]
     width: Mapped[int | None]
     height: Mapped[int | None]
+
+    # What the car derives from GT7's snapshot, so a new car can be shown as
+    # a stored one is; no category without a snapshot (`archive`).
+    @property
+    def category(self) -> CarCategory | None:
+        if self.is_vgt is None:
+            return None
+
+        return car_category(self.group, self.is_vgt)
+
+    @property
+    def details_url(self) -> str:
+        return car_details_url(self.external_id)
+
+    @property
+    def thumbnail_url(self) -> str:
+        return car_thumbnail_url(self.external_id)
