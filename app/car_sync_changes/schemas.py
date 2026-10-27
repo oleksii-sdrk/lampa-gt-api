@@ -3,7 +3,7 @@ from datetime import datetime
 from pydantic import BaseModel, NonNegativeInt
 
 from app.car_sync_changes.enums import CarSyncChangeKind
-from app.cars.enums import Aspiration, CarGroup, DriveTrain
+from app.cars.enums import Aspiration, CarCategory, CarGroup, DriveTrain
 from app.core.schemas.base import BaseDTO, IDMixin
 from app.views.cars import CarViewDTO
 
@@ -29,6 +29,11 @@ class CarSyncChangeViewDTO(IDMixin, BaseDTO):
     length: int | None
     width: int | None
     height: int | None
+    # Derived from the snapshot as for a stored car; no category for
+    # `archive`.
+    category: CarCategory | None
+    details_url: str
+    thumbnail_url: str
     # The stored car the change is about; None for `create`.
     car: CarViewDTO | None
 
