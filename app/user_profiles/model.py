@@ -6,6 +6,8 @@ from sqlalchemy.dialects.postgresql import UUID as PG_UUID
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.core.models.base import Base, TimestampMixin
+from app.core.storage.buckets import AVATARS_BUCKET
+from app.core.storage.urls import public_image_url
 
 
 class UserRole(StrEnum):
@@ -50,10 +52,6 @@ class UserProfile(TimestampMixin, Base):
             name="ck_user_profiles_location_not_blank",
         ),
         sa.CheckConstraint(
-            "char_length(btrim(avatar_url)) > 0",
-            name="ck_user_profiles_avatar_url_not_blank",
-        ),
-        sa.CheckConstraint(
             "char_length(btrim(youtube_url)) > 0",
             name="ck_user_profiles_youtube_url_not_blank",
         ),
@@ -71,15 +69,26 @@ class UserProfile(TimestampMixin, Base):
     full_name: Mapped[str | None] = mapped_column(sa.Text)
     location: Mapped[str | None] = mapped_column(sa.Text)
 
-    avatar_url: Mapped[str | None] = mapped_column(sa.Text)
     telegram_slug: Mapped[str | None] = mapped_column(sa.Text, unique=True)
     youtube_url: Mapped[str | None] = mapped_column(sa.Text, unique=True)
+
+    # Whether the `avatars` bucket has the user's avatar.
+    has_avatar: Mapped[bool] = mapped_column(server_default=sa.false())
 
     role: Mapped[UserRole] = mapped_column(
         sa.Enum(UserRole, name="user_role"),
         default=UserRole.USER,
         server_default=UserRole.USER,
     )
+
+    @property
+    def avatar_url(self) -> str | None:
+        if not self.has_avatar:
+            return None
+
+        return public_image_url(
+            AVATARS_BUCKET, f"{self.user_id}.png", self.updated_at
+        )
 
     @property
     def has_telegram(self) -> bool:

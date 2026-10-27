@@ -56,9 +56,7 @@ class UserProfileReadDTO(TimestampMixin, BaseDTO):
 class UserProfileUpdateDTO(BasePatchDTO):
     # The profile row always exists, so the fields needed for `is_complete`
     # can be set but not cleared; the rest may be cleared with an explicit null.
-    nullable_fields = frozenset(
-        {"full_name", "location", "avatar_url", "youtube_url"}
-    )
+    nullable_fields = frozenset({"full_name", "location", "youtube_url"})
 
     psn_id: PsnIdStr | None = None
     display_name: DisplayNameStr | None = None
@@ -66,5 +64,4 @@ class UserProfileUpdateDTO(BasePatchDTO):
 
     full_name: NonEmptyString | None = None
     location: NonEmptyString | None = None
-    avatar_url: NonEmptyString | None = None
     youtube_url: NonEmptyString | None = None

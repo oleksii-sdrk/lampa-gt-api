@@ -4,16 +4,18 @@ from dataclasses import dataclass
 from app.cars.exceptions import CarNotFoundError
 from app.cars.model import Car
 from app.core.exceptions import NotFoundError
-from app.core.storage.buckets import CATALOG_BUCKET
+from app.core.storage.buckets import AVATARS_BUCKET, CATALOG_BUCKET
 from app.manufacturers.exceptions import ManufacturerNotFoundError
 from app.manufacturers.model import Manufacturer
 from app.track_layouts.exceptions import TrackLayoutNotFoundError
 from app.track_layouts.model import TrackLayout
 from app.tracks.exceptions import TrackNotFoundError
 from app.tracks.model import Track
+from app.user_profiles.exceptions import UserProfileNotFoundError
+from app.user_profiles.model import UserProfile
 
 # What has an image of its own in a bucket.
-type ImageEntity = Car | Manufacturer | Track | TrackLayout
+type ImageEntity = Car | Manufacturer | Track | TrackLayout | UserProfile
 
 
 @dataclass(frozen=True)
@@ -56,4 +58,11 @@ TRACK_LAYOUT_IMAGE = ImageKind(
     lambda layout: f"track_layouts/{layout.external_id}.jpg",
     "has_image",
     TrackLayoutNotFoundError,
+)
+USER_AVATAR = ImageKind(
+    UserProfile,
+    AVATARS_BUCKET,
+    lambda profile: f"{profile.user_id}.png",
+    "has_avatar",
+    UserProfileNotFoundError,
 )

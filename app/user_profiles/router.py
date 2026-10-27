@@ -1,7 +1,16 @@
 from typing import Annotated
 from uuid import UUID
 
-from fastapi import APIRouter, Body, Depends, Path, Query, status
+from fastapi import (
+    APIRouter,
+    Body,
+    Depends,
+    File,
+    Path,
+    Query,
+    UploadFile,
+    status,
+)
 
 from app.auth.dependencies import (
     CurrentUserIdDep,
@@ -9,6 +18,8 @@ from app.auth.dependencies import (
     verify_authorized,
 )
 from app.core.schemas.base import PaginationQuery
+from app.images.dependencies import ImageServiceDep
+from app.images.kinds import USER_AVATAR
 from app.user_profiles.dependencies import UserProfileServiceDep
 from app.user_profiles.schemas import (
     UserProfilePublicDTO,
@@ -77,3 +88,31 @@ async def delete_user_profile(
     service: UserProfileServiceDep,
 ) -> UserProfileReadDTO:
     return await service.delete_one(id=id)
+
+
+# The bucket keeps one avatar per user: a new one takes the old one's place.
+@user_profile_router.put(
+    "/{id}/avatar",
+    status_code=status.HTTP_200_OK,
+    dependencies=[Depends(verify_authorized)],
+)
+async def upload_user_avatar(
+    id: Annotated[UUID, Path()],
+    file: Annotated[UploadFile, File()],
+    service: ImageServiceDep,
+) -> UserProfileReadDTO:
+    row = await service.upload(USER_AVATAR, id, file)
+    return UserProfileReadDTO.model_validate(row)
+
+
+@user_profile_router.delete(
+    "/{id}/avatar",
+    status_code=status.HTTP_200_OK,
+    dependencies=[Depends(verify_authorized)],
+)
+async def delete_user_avatar(
+    id: Annotated[UUID, Path()],
+    service: ImageServiceDep,
+) -> UserProfileReadDTO:
+    row = await service.remove(USER_AVATAR, id)
+    return UserProfileReadDTO.model_validate(row)
