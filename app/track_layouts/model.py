@@ -78,4 +78,6 @@ class TrackLayout(ArchivableMixin, TimestampMixin, UUIDPKMixin, Base):
         if not self.has_image:
             return None
 
-        return catalog_image_url(f"track_layouts/{self.external_id}.jpg")
+        return catalog_image_url(
+            f"track_layouts/{self.external_id}.jpg", self.updated_at
+        )

@@ -121,4 +121,6 @@ class Car(ArchivableMixin, TimestampMixin, UUIDPKMixin, Base):
         if not self.has_image:
             return None
 
-        return catalog_image_url(f"cars/{self.external_id}.png")
+        return catalog_image_url(
+            f"cars/{self.external_id}.png", self.updated_at
+        )
