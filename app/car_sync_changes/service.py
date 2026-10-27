@@ -13,10 +13,13 @@ from app.car_sync_changes.schemas import (
     CarSyncApproveDTO,
     CarSyncChangeViewDTO,
 )
+from app.cars.derived import gt7_car_thumbnail_url
 from app.cars.exceptions import CarNotFoundError
 from app.cars.model import Car
 from app.cars.schemas import CarCreateDTO, CarReadDTO, CarUpdateDTO
 from app.cars.service import CarRepositoryABC
+from app.catalog_images.kinds import CAR_IMAGE
+from app.catalog_images.service import CatalogImageService
 
 # The snapshot as a car's fields; the manufacturer is resolved separately.
 _SNAPSHOT_FIELDS = (
@@ -40,14 +43,19 @@ _SNAPSHOT_FIELDS = (
 
 class CarSyncChangeService:
     """Approving writes a staged change into `cars` through the cars' own
-    repository, so its rules apply as to a manual edit. Approved or rejected,
-    the change goes."""
+    repository, so its rules apply as to a manual edit. A new car takes GT7's
+    image into the catalog bucket along. Approved or rejected, the change
+    goes."""
 
     def __init__(
-        self, changes: CarSyncChangeRepository, cars: CarRepositoryABC
+        self,
+        changes: CarSyncChangeRepository,
+        cars: CarRepositoryABC,
+        images: CatalogImageService,
     ):
         self._changes = changes
         self._cars = cars
+        self._images = images
 
     async def get_many(self) -> list[CarSyncChangeViewDTO]:
         rows = await self._changes.get_many()
@@ -111,6 +119,9 @@ class CarSyncChangeService:
                             **price,
                         }
                     )
+                )
+                await self._images.copy_from(
+                    CAR_IMAGE, row, gt7_car_thumbnail_url(change.external_id)
                 )
             case CarSyncChangeKind.UPDATE:
                 row = await self._patch(
