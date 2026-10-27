@@ -49,6 +49,8 @@ class TrackLayout(ArchivableMixin, TimestampMixin, UUIDPKMixin, Base):
         sa.ForeignKey("tracks.id", ondelete="CASCADE"), index=True
     )
     track: Mapped[Track] = relationship(back_populates="layouts", lazy="raise")
+    # GT7's id of the layout, six hex digits.
+    external_id: Mapped[str] = mapped_column(sa.Text, unique=True)
     name: Mapped[str] = mapped_column(sa.Text)
     length_m: Mapped[int]
     straight_m: Mapped[float] = mapped_column(sa.Double)
@@ -56,9 +58,6 @@ class TrackLayout(ArchivableMixin, TimestampMixin, UUIDPKMixin, Base):
     corner_count: Mapped[int]
     has_rain: Mapped[bool] = mapped_column(server_default=sa.false())
     has_night: Mapped[bool] = mapped_column(server_default=sa.false())
-    weather_slot_duration: Mapped[int] = mapped_column(
-        server_default=sa.text("0")
-    )
     time_at_start: Mapped[list[str]] = mapped_column(
         pg.ARRAY(sa.Text), server_default=sa.text("'{}'")
     )

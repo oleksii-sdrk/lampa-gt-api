@@ -14,6 +14,7 @@ from app.track_layouts.enums import TimeAtStart
 
 
 class TrackLayoutCoreDTO(BaseDTO):
+    external_id: NonEmptyString
     name: NonEmptyString
     length_m: PositiveInt
     straight_m: PositiveFloat
@@ -21,7 +22,6 @@ class TrackLayoutCoreDTO(BaseDTO):
     corner_count: PositiveInt
     has_rain: bool = False
     has_night: bool = False
-    weather_slot_duration: int = 0
     time_at_start: list[TimeAtStart] = Field(default_factory=list)
 
 
@@ -47,6 +47,7 @@ class TrackLayoutPublicDTO(
 
 class TrackLayoutUpdateDTO(BasePatchDTO):
     track_id: UUID | None = None
+    external_id: NonEmptyString | None = None
     name: NonEmptyString | None = None
     length_m: PositiveInt | None = None
     straight_m: PositiveFloat | None = None
@@ -54,6 +55,5 @@ class TrackLayoutUpdateDTO(BasePatchDTO):
     corner_count: PositiveInt | None = None
     has_rain: bool | None = None
     has_night: bool | None = None
-    weather_slot_duration: int | None = None
     time_at_start: list[TimeAtStart] | None = None
     is_archived: bool | None = None
