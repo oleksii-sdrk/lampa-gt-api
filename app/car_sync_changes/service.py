@@ -18,8 +18,8 @@ from app.cars.exceptions import CarNotFoundError
 from app.cars.model import Car
 from app.cars.schemas import CarCreateDTO, CarReadDTO, CarUpdateDTO
 from app.cars.service import CarRepositoryABC
-from app.catalog_images.kinds import CAR_IMAGE
-from app.catalog_images.service import CatalogImageService
+from app.images.kinds import CAR_IMAGE
+from app.images.service import ImageService
 
 # The snapshot as a car's fields; the manufacturer is resolved separately.
 _SNAPSHOT_FIELDS = (
@@ -51,7 +51,7 @@ class CarSyncChangeService:
         self,
         changes: CarSyncChangeRepository,
         cars: CarRepositoryABC,
-        images: CatalogImageService,
+        images: ImageService,
     ):
         self._changes = changes
         self._cars = cars

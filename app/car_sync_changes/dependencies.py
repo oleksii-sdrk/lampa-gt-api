@@ -5,13 +5,13 @@ from fastapi import Depends
 from app.car_sync_changes.repository import CarSyncChangeRepository
 from app.car_sync_changes.service import CarSyncChangeService
 from app.cars.dependencies import CarRepositoryDep
-from app.catalog_images.dependencies import CatalogImageServiceDep
+from app.images.dependencies import ImageServiceDep
 
 
 def make_car_sync_change_service(
     changes: Annotated[CarSyncChangeRepository, Depends()],
     cars: CarRepositoryDep,
-    images: CatalogImageServiceDep,
+    images: ImageServiceDep,
 ) -> CarSyncChangeService:
     return CarSyncChangeService(changes, cars, images)
 

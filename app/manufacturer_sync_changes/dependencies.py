@@ -2,7 +2,7 @@ from typing import Annotated
 
 from fastapi import Depends
 
-from app.catalog_images.dependencies import CatalogImageServiceDep
+from app.images.dependencies import ImageServiceDep
 from app.manufacturer_sync_changes.repository import (
     ManufacturerSyncChangeRepository,
 )
@@ -15,7 +15,7 @@ from app.manufacturers.dependencies import ManufacturerRepositoryDep
 def make_manufacturer_sync_change_service(
     changes: Annotated[ManufacturerSyncChangeRepository, Depends()],
     manufacturers: ManufacturerRepositoryDep,
-    images: CatalogImageServiceDep,
+    images: ImageServiceDep,
 ) -> ManufacturerSyncChangeService:
     return ManufacturerSyncChangeService(changes, manufacturers, images)
 

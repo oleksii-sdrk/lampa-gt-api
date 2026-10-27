@@ -1,8 +1,8 @@
 from collections.abc import Sequence
 from uuid import UUID
 
-from app.catalog_images.kinds import MANUFACTURER_LOGO
-from app.catalog_images.service import CatalogImageService
+from app.images.kinds import MANUFACTURER_LOGO
+from app.images.service import ImageService
 from app.manufacturer_sync_changes.enums import ManufacturerSyncChangeKind
 from app.manufacturer_sync_changes.exceptions import (
     ManufacturerCountryRequiredError,
@@ -38,7 +38,7 @@ class ManufacturerSyncChangeService:
         self,
         changes: ManufacturerSyncChangeRepository,
         manufacturers: ManufacturerRepositoryABC,
-        images: CatalogImageService,
+        images: ImageService,
     ):
         self._changes = changes
         self._manufacturers = manufacturers

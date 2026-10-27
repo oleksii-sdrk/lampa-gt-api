@@ -13,9 +13,9 @@ from fastapi import (
 )
 
 from app.auth.dependencies import verify_admin
-from app.catalog_images.dependencies import CatalogImageServiceDep
-from app.catalog_images.kinds import TRACK_LOGO
 from app.core.schemas.base import CatalogQuery
+from app.images.dependencies import ImageServiceDep
+from app.images.kinds import TRACK_LOGO
 from app.tracks.dependencies import TrackServiceDep
 from app.tracks.schemas import TrackCreateDTO, TrackReadDTO, TrackUpdateDTO
 from app.views.tracks import TrackViewDTO
@@ -95,7 +95,7 @@ async def delete_track(
 async def upload_track_logo(
     id: Annotated[UUID, Path()],
     file: Annotated[UploadFile, File()],
-    service: CatalogImageServiceDep,
+    service: ImageServiceDep,
 ) -> TrackReadDTO:
     row = await service.upload(TRACK_LOGO, id, file)
     return TrackReadDTO.model_validate(row)
@@ -108,7 +108,7 @@ async def upload_track_logo(
 )
 async def delete_track_logo(
     id: Annotated[UUID, Path()],
-    service: CatalogImageServiceDep,
+    service: ImageServiceDep,
 ) -> TrackReadDTO:
     row = await service.remove(TRACK_LOGO, id)
     return TrackReadDTO.model_validate(row)

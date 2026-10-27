@@ -13,9 +13,9 @@ from fastapi import (
 )
 
 from app.auth.dependencies import verify_admin
-from app.catalog_images.dependencies import CatalogImageServiceDep
-from app.catalog_images.kinds import TRACK_LAYOUT_IMAGE
 from app.core.schemas.base import CatalogQuery, FilterQuery
+from app.images.dependencies import ImageServiceDep
+from app.images.kinds import TRACK_LAYOUT_IMAGE
 from app.track_layouts.dependencies import TrackLayoutServiceDep
 from app.track_layouts.schemas import (
     TrackLayoutCreateDTO,
@@ -107,7 +107,7 @@ async def delete_track_layout(
 async def upload_track_layout_image(
     id: Annotated[UUID, Path()],
     file: Annotated[UploadFile, File()],
-    service: CatalogImageServiceDep,
+    service: ImageServiceDep,
 ) -> TrackLayoutReadDTO:
     row = await service.upload(TRACK_LAYOUT_IMAGE, id, file)
     return TrackLayoutReadDTO.model_validate(row)
@@ -120,7 +120,7 @@ async def upload_track_layout_image(
 )
 async def delete_track_layout_image(
     id: Annotated[UUID, Path()],
-    service: CatalogImageServiceDep,
+    service: ImageServiceDep,
 ) -> TrackLayoutReadDTO:
     row = await service.remove(TRACK_LAYOUT_IMAGE, id)
     return TrackLayoutReadDTO.model_validate(row)

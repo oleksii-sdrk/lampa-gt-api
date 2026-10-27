@@ -17,9 +17,9 @@ from app.auth.dependencies import (
 )
 from app.cars.dependencies import CarServiceDep
 from app.cars.schemas import CarCreateDTO, CarReadDTO, CarUpdateDTO
-from app.catalog_images.dependencies import CatalogImageServiceDep
-from app.catalog_images.kinds import CAR_IMAGE
 from app.core.schemas.base import CatalogQuery, FilterQuery
+from app.images.dependencies import ImageServiceDep
+from app.images.kinds import CAR_IMAGE
 from app.views.cars import CarViewDTO
 
 
@@ -105,7 +105,7 @@ async def delete_car(
 async def upload_car_image(
     id: Annotated[UUID, Path()],
     file: Annotated[UploadFile, File()],
-    service: CatalogImageServiceDep,
+    service: ImageServiceDep,
 ) -> CarReadDTO:
     row = await service.upload(CAR_IMAGE, id, file)
     return CarReadDTO.model_validate(row)
@@ -118,7 +118,7 @@ async def upload_car_image(
 )
 async def delete_car_image(
     id: Annotated[UUID, Path()],
-    service: CatalogImageServiceDep,
+    service: ImageServiceDep,
 ) -> CarReadDTO:
     row = await service.remove(CAR_IMAGE, id)
     return CarReadDTO.model_validate(row)

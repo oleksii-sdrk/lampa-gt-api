@@ -13,9 +13,9 @@ from fastapi import (
 )
 
 from app.auth.dependencies import verify_admin
-from app.catalog_images.dependencies import CatalogImageServiceDep
-from app.catalog_images.kinds import MANUFACTURER_LOGO
 from app.core.schemas.base import CatalogQuery
+from app.images.dependencies import ImageServiceDep
+from app.images.kinds import MANUFACTURER_LOGO
 from app.manufacturers.dependencies import ManufacturerServiceDep
 from app.manufacturers.schemas import (
     ManufacturerCreateDTO,
@@ -99,7 +99,7 @@ async def delete_manufacturer(
 async def upload_manufacturer_logo(
     id: Annotated[UUID, Path()],
     file: Annotated[UploadFile, File()],
-    service: CatalogImageServiceDep,
+    service: ImageServiceDep,
 ) -> ManufacturerReadDTO:
     row = await service.upload(MANUFACTURER_LOGO, id, file)
     return ManufacturerReadDTO.model_validate(row)
@@ -112,7 +112,7 @@ async def upload_manufacturer_logo(
 )
 async def delete_manufacturer_logo(
     id: Annotated[UUID, Path()],
-    service: CatalogImageServiceDep,
+    service: ImageServiceDep,
 ) -> ManufacturerReadDTO:
     row = await service.remove(MANUFACTURER_LOGO, id)
     return ManufacturerReadDTO.model_validate(row)
