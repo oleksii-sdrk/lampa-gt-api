@@ -2,6 +2,7 @@ from uuid import UUID
 
 from fastapi import UploadFile
 
+from app.core.exceptions import UpstreamError
 from app.core.storage.client import StorageClient
 from app.images.exceptions import ImageTooLargeError, ImageTypeUnsupportedError
 from app.images.kinds import ImageEntity, ImageKind
@@ -54,7 +55,15 @@ class ImageService:
     async def copy_from[T: ImageEntity](
         self, kind: ImageKind[T], row: T, url: str
     ) -> None:
-        """Copies the image GT7 has of a new entity. An entity without one
-        is stored all the same; its image can be uploaded later."""
-        if await self._storage.copy_from(url, kind.bucket, kind.path(row)):
+        """Copies the image GT7 has of a new entity. An entity without one,
+        or with one the bucket refuses (a type it does not take), is stored
+        all the same; its image can be uploaded later."""
+        try:
+            copied = await self._storage.copy_from(
+                url, kind.bucket, kind.path(row)
+            )
+        except UpstreamError:
+            return
+
+        if copied:
             await self._repo.set_flag(kind, row, True)
