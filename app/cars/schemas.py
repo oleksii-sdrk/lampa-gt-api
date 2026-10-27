@@ -60,13 +60,14 @@ class CarCreateDTO(CarBaseDTO):
 
 class CarReadDTO(IDMixin, TimestampMixin, ArchivableMixin, CarBaseDTO):
     category: CarCategory
-    thumbnail_url: NonEmptyString
+    # None while the bucket has no image of the car.
+    thumbnail_url: NonEmptyString | None
     details_url: NonEmptyString
 
 
 class CarPublicDTO(IDMixin, TimestampMixin, ArchivableMixin, CarBaseDTO):
     category: CarCategory
-    thumbnail_url: NonEmptyString
+    thumbnail_url: NonEmptyString | None
     details_url: NonEmptyString
 
 

@@ -8,7 +8,7 @@ from app.car_sync_changes.enums import CarSyncChangeKind
 from app.cars.derived import (
     car_category,
     car_details_url,
-    car_thumbnail_url,
+    gt7_car_thumbnail_url,
 )
 from app.cars.enums import Aspiration, CarCategory, CarGroup, DriveTrain
 from app.core.models.base import Base, CreatedAtMixin, UUIDPKMixin
@@ -101,4 +101,4 @@ class CarSyncChange(CreatedAtMixin, UUIDPKMixin, Base):
 
     @property
     def thumbnail_url(self) -> str:
-        return car_thumbnail_url(self.external_id)
+        return gt7_car_thumbnail_url(self.external_id)

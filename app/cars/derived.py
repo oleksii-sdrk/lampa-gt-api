@@ -17,5 +17,6 @@ def car_details_url(external_id: int) -> str:
     return f"https://www.gran-turismo.com/gb/gt7/carlist/id/car{external_id}"
 
 
-def car_thumbnail_url(external_id: int) -> str:
+# GT7's own image of a car, for a car GT7 has and the bucket may not yet.
+def gt7_car_thumbnail_url(external_id: int) -> str:
     return f"https://www.gran-turismo.com/common/dist/gt7/carlist/car_thumbnails/car{external_id}.png"

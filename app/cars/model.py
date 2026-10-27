@@ -7,7 +7,6 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 from app.cars.derived import (
     car_category,
     car_details_url,
-    car_thumbnail_url,
 )
 from app.cars.enums import Aspiration, CarCategory, CarGroup, DriveTrain
 from app.core.models.base import (
@@ -16,6 +15,7 @@ from app.core.models.base import (
     TimestampMixin,
     UUIDPKMixin,
 )
+from app.core.storage.catalog import catalog_image_url
 
 if TYPE_CHECKING:
     from app.car_listings.model import CarListing
@@ -105,6 +105,8 @@ class Car(ArchivableMixin, TimestampMixin, UUIDPKMixin, Base):
     width: Mapped[int | None]
     height: Mapped[int | None]
     price: Mapped[int | None]
+    # Whether the bucket has the car's image.
+    has_image: Mapped[bool] = mapped_column(server_default=sa.false())
 
     @property
     def category(self) -> CarCategory:
@@ -115,5 +117,8 @@ class Car(ArchivableMixin, TimestampMixin, UUIDPKMixin, Base):
         return car_details_url(self.external_id)
 
     @property
-    def thumbnail_url(self) -> str:
-        return car_thumbnail_url(self.external_id)
+    def thumbnail_url(self) -> str | None:
+        if not self.has_image:
+            return None
+
+        return catalog_image_url(f"cars/{self.external_id}.png")

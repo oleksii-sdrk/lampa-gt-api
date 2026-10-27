@@ -7,7 +7,7 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 from app.core.models.base import Base, CreatedAtMixin, UUIDPKMixin
 from app.core.models.utils import enum_column
 from app.manufacturer_sync_changes.enums import ManufacturerSyncChangeKind
-from app.manufacturers.derived import manufacturer_logo_url
+from app.manufacturers.derived import gt7_manufacturer_logo_url
 from app.manufacturers.enums import COUNTRY_TO_REGION, Country, Region
 
 if TYPE_CHECKING:
@@ -57,4 +57,4 @@ class ManufacturerSyncChange(CreatedAtMixin, UUIDPKMixin, Base):
 
     @property
     def logo_url(self) -> str:
-        return manufacturer_logo_url(self.external_id)
+        return gt7_manufacturer_logo_url(self.external_id)

@@ -11,7 +11,6 @@ class TrackBaseDTO(BaseDTO):
     external_id: NonEmptyString
     name: NonEmptyString
     country: NonEmptyString
-    thumbnail_url: NonEmptyString
 
 
 class TrackCreateDTO(TrackBaseDTO):
@@ -19,15 +18,15 @@ class TrackCreateDTO(TrackBaseDTO):
 
 
 class TrackReadDTO(IDMixin, TimestampMixin, TrackBaseDTO):
-    pass
+    # None while the bucket has no logo of the track.
+    logo_url: NonEmptyString | None
 
 
 class TrackPublicDTO(IDMixin, TimestampMixin, TrackBaseDTO):
-    pass
+    logo_url: NonEmptyString | None
 
 
 class TrackUpdateDTO(BasePatchDTO):
     external_id: NonEmptyString | None = None
     name: NonEmptyString | None = None
     country: NonEmptyString | None = None
-    thumbnail_url: NonEmptyString | None = None

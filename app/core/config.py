@@ -18,6 +18,8 @@ class Settings(BaseSettings):
     # Only needed for POST /dev/tokens (see app/core/routers/dev.py) --
     # never required in production, where that router isn't mounted.
     supabase_publishable_key: str | None = None
+    # Writes to the project's storage buckets (scripts/, image uploads).
+    supabase_secret_key: str | None = None
 
     # Gates dev-only tooling (e.g. POST /dev/tokens). Must stay False
     # unless explicitly set in a local .env -- never set in production.
