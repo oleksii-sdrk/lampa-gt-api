@@ -1,6 +1,8 @@
 from collections.abc import Sequence
 from uuid import UUID
 
+from app.catalog_images.kinds import MANUFACTURER_LOGO
+from app.catalog_images.service import CatalogImageService
 from app.manufacturer_sync_changes.enums import ManufacturerSyncChangeKind
 from app.manufacturer_sync_changes.exceptions import (
     ManufacturerCountryRequiredError,
@@ -14,6 +16,7 @@ from app.manufacturer_sync_changes.schemas import (
     ManufacturerSyncApproveDTO,
     ManufacturerSyncChangeViewDTO,
 )
+from app.manufacturers.derived import gt7_manufacturer_logo_url
 from app.manufacturers.enums import Country
 from app.manufacturers.exceptions import ManufacturerNotFoundError
 from app.manufacturers.model import Manufacturer
@@ -28,15 +31,18 @@ from app.manufacturers.service import ManufacturerRepositoryABC
 class ManufacturerSyncChangeService:
     """Approving writes a staged change into `manufacturers` through the
     manufacturers' own repository, so its rules (unique brand and external
-    id) apply as to a manual edit. Approved or rejected, the change goes."""
+    id) apply as to a manual edit. A new manufacturer takes GT7's logo into
+    the catalog bucket along. Approved or rejected, the change goes."""
 
     def __init__(
         self,
         changes: ManufacturerSyncChangeRepository,
         manufacturers: ManufacturerRepositoryABC,
+        images: CatalogImageService,
     ):
         self._changes = changes
         self._manufacturers = manufacturers
+        self._images = images
 
     async def get_many(self) -> list[ManufacturerSyncChangeViewDTO]:
         rows = await self._changes.get_many()
@@ -56,13 +62,19 @@ class ManufacturerSyncChangeService:
         if country is None:
             raise ManufacturerCountryRequiredError()
 
-        return await self._manufacturers.create_one(
+        row = await self._manufacturers.create_one(
             payload=ManufacturerCreateDTO(
                 external_id=change.external_id,
                 brand=change.brand,
                 country=country,
             )
         )
+        await self._images.copy_from(
+            MANUFACTURER_LOGO,
+            row,
+            gt7_manufacturer_logo_url(change.external_id),
+        )
+        return row
 
     async def _update(
         self, change: ManufacturerSyncChange, country: Country | None
