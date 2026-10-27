@@ -55,7 +55,9 @@ class Manufacturer(TimestampMixin, UUIDPKMixin, Base):
         if not self.has_logo:
             return None
 
-        return catalog_image_url(f"manufacturers/{self.external_id}.png")
+        return catalog_image_url(
+            f"manufacturers/{self.external_id}.png", self.updated_at
+        )
 
     @validates("country")
     def _sync_region(self, _key: str, country: Country) -> Country:

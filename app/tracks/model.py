@@ -45,4 +45,6 @@ class Track(TimestampMixin, UUIDPKMixin, Base):
         if not self.has_logo:
             return None
 
-        return catalog_image_url(f"tracks/{self.external_id}.png")
+        return catalog_image_url(
+            f"tracks/{self.external_id}.png", self.updated_at
+        )

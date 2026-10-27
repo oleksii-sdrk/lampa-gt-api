@@ -1,9 +1,20 @@
 from typing import Annotated
 from uuid import UUID
 
-from fastapi import APIRouter, Body, Depends, Path, Query, status
+from fastapi import (
+    APIRouter,
+    Body,
+    Depends,
+    File,
+    Path,
+    Query,
+    UploadFile,
+    status,
+)
 
 from app.auth.dependencies import verify_admin
+from app.catalog_images.dependencies import CatalogImageServiceDep
+from app.catalog_images.kinds import TRACK_LOGO
 from app.core.schemas.base import CatalogQuery
 from app.tracks.dependencies import TrackServiceDep
 from app.tracks.schemas import TrackCreateDTO, TrackReadDTO, TrackUpdateDTO
@@ -72,3 +83,32 @@ async def delete_track(
     service: TrackServiceDep,
 ) -> TrackReadDTO:
     return await service.delete_one(id=id)
+
+
+# The bucket keeps one logo per track: a new one takes the
+# old one's place.
+@track_router.put(
+    "/{id}/logo",
+    status_code=status.HTTP_200_OK,
+    dependencies=[Depends(verify_admin)],
+)
+async def upload_track_logo(
+    id: Annotated[UUID, Path()],
+    file: Annotated[UploadFile, File()],
+    service: CatalogImageServiceDep,
+) -> TrackReadDTO:
+    row = await service.upload(TRACK_LOGO, id, file)
+    return TrackReadDTO.model_validate(row)
+
+
+@track_router.delete(
+    "/{id}/logo",
+    status_code=status.HTTP_200_OK,
+    dependencies=[Depends(verify_admin)],
+)
+async def delete_track_logo(
+    id: Annotated[UUID, Path()],
+    service: CatalogImageServiceDep,
+) -> TrackReadDTO:
+    row = await service.remove(TRACK_LOGO, id)
+    return TrackReadDTO.model_validate(row)

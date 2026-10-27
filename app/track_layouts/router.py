@@ -1,9 +1,20 @@
 from typing import Annotated
 from uuid import UUID
 
-from fastapi import APIRouter, Body, Depends, Path, Query, status
+from fastapi import (
+    APIRouter,
+    Body,
+    Depends,
+    File,
+    Path,
+    Query,
+    UploadFile,
+    status,
+)
 
 from app.auth.dependencies import verify_admin
+from app.catalog_images.dependencies import CatalogImageServiceDep
+from app.catalog_images.kinds import TRACK_LAYOUT_IMAGE
 from app.core.schemas.base import CatalogQuery, FilterQuery
 from app.track_layouts.dependencies import TrackLayoutServiceDep
 from app.track_layouts.schemas import (
@@ -84,3 +95,32 @@ async def delete_track_layout(
     service: TrackLayoutServiceDep,
 ) -> TrackLayoutReadDTO:
     return await service.delete_one(id=id)
+
+
+# The bucket keeps one image per track layout: a new one takes the
+# old one's place.
+@track_layout_router.put(
+    "/{id}/image",
+    status_code=status.HTTP_200_OK,
+    dependencies=[Depends(verify_admin)],
+)
+async def upload_track_layout_image(
+    id: Annotated[UUID, Path()],
+    file: Annotated[UploadFile, File()],
+    service: CatalogImageServiceDep,
+) -> TrackLayoutReadDTO:
+    row = await service.upload(TRACK_LAYOUT_IMAGE, id, file)
+    return TrackLayoutReadDTO.model_validate(row)
+
+
+@track_layout_router.delete(
+    "/{id}/image",
+    status_code=status.HTTP_200_OK,
+    dependencies=[Depends(verify_admin)],
+)
+async def delete_track_layout_image(
+    id: Annotated[UUID, Path()],
+    service: CatalogImageServiceDep,
+) -> TrackLayoutReadDTO:
+    row = await service.remove(TRACK_LAYOUT_IMAGE, id)
+    return TrackLayoutReadDTO.model_validate(row)

@@ -1,13 +1,24 @@
 from typing import Annotated
 from uuid import UUID
 
-from fastapi import APIRouter, Body, Depends, Path, Query, status
+from fastapi import (
+    APIRouter,
+    Body,
+    Depends,
+    File,
+    Path,
+    Query,
+    UploadFile,
+    status,
+)
 
 from app.auth.dependencies import (
     verify_admin,
 )
 from app.cars.dependencies import CarServiceDep
 from app.cars.schemas import CarCreateDTO, CarReadDTO, CarUpdateDTO
+from app.catalog_images.dependencies import CatalogImageServiceDep
+from app.catalog_images.kinds import CAR_IMAGE
 from app.core.schemas.base import CatalogQuery, FilterQuery
 from app.views.cars import CarViewDTO
 
@@ -82,3 +93,32 @@ async def delete_car(
     service: CarServiceDep,
 ) -> CarReadDTO:
     return await service.delete_one(id=id)
+
+
+# The bucket keeps one image per car: a new one takes the
+# old one's place.
+@car_router.put(
+    "/{id}/image",
+    status_code=status.HTTP_200_OK,
+    dependencies=[Depends(verify_admin)],
+)
+async def upload_car_image(
+    id: Annotated[UUID, Path()],
+    file: Annotated[UploadFile, File()],
+    service: CatalogImageServiceDep,
+) -> CarReadDTO:
+    row = await service.upload(CAR_IMAGE, id, file)
+    return CarReadDTO.model_validate(row)
+
+
+@car_router.delete(
+    "/{id}/image",
+    status_code=status.HTTP_200_OK,
+    dependencies=[Depends(verify_admin)],
+)
+async def delete_car_image(
+    id: Annotated[UUID, Path()],
+    service: CatalogImageServiceDep,
+) -> CarReadDTO:
+    row = await service.remove(CAR_IMAGE, id)
+    return CarReadDTO.model_validate(row)
