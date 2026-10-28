@@ -8,15 +8,16 @@ class Bop(StrEnum):
     HIGH = "high"
 
 
+# GT7's "Timeframe" of a race, in the order of the day.
 class TimeAtStart(StrEnum):
-    EARLY_DAWN = "Early dawn"
-    DAWN = "Dawn"
-    SUNRISE = "Sunrise"
-    EARLY_MORNING = "Early morning"
-    LATE_MORNING = "Late morning"
-    AFTERNOON = "Afternoon"
-    EVENING = "Evening"
-    SUNSET = "Sunset"
-    TWILIGHT = "Twilight"
-    NIGHT = "Night"
-    MIDNIGHT = "Midnight"
+    EARLY_DAWN = "early_dawn"
+    DAWN = "dawn"
+    SUNRISE = "sunrise"
+    EARLY_MORNING = "early_morning"
+    LATE_MORNING = "late_morning"
+    AFTERNOON = "afternoon"
+    EVENING = "evening"
+    SUNSET = "sunset"
+    TWILIGHT = "twilight"
+    NIGHT = "night"
+    MIDNIGHT = "midnight"

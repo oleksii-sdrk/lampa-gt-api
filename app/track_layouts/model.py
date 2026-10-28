@@ -42,12 +42,6 @@ class TrackLayout(ArchivableMixin, TimestampMixin, UUIDPKMixin, Base):
         sa.CheckConstraint(
             "pit_stop_s > 0", name="ck_track_layouts_pit_stop_s_positive"
         ),
-        sa.CheckConstraint(
-            "time_at_start <@ ARRAY["
-            + ", ".join(f"'{m.value}'" for m in TimeAtStart)
-            + "]::text[]",
-            name="ck_track_layouts_time_at_start_valid",
-        ),
     )
 
     track_id: Mapped[UUID] = mapped_column(
@@ -69,8 +63,10 @@ class TrackLayout(ArchivableMixin, TimestampMixin, UUIDPKMixin, Base):
     has_night: Mapped[bool] = mapped_column(server_default=sa.false())
     # Whether the bucket has the layout's map.
     has_image: Mapped[bool] = mapped_column(server_default=sa.false())
-    time_at_start: Mapped[list[str]] = mapped_column(
-        pg.ARRAY(sa.Text), server_default=sa.text("'{}'")
+    # The times a race on the layout can start at, as the game offers them.
+    time_at_start: Mapped[list[TimeAtStart]] = mapped_column(
+        pg.ARRAY(enum_column(TimeAtStart, "time_at_start")),
+        server_default=sa.text("'{}'"),
     )
 
     @property

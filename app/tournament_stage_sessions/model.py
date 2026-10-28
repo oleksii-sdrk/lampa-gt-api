@@ -97,12 +97,6 @@ class TournamentStageSession(TimestampMixin, UUIDPKMixin, Base):
             "start_fuel IS NULL OR start_fuel > 0",
             name="ck_tournament_stage_sessions_start_fuel_positive",
         ),
-        sa.CheckConstraint(
-            "start_time IN ("
-            + ", ".join(f"'{m.value}'" for m in TimeAtStart)
-            + ")",
-            name="ck_tournament_stage_sessions_start_time_valid",
-        ),
     )
 
     stage_id: Mapped[UUID] = mapped_column(
@@ -148,7 +142,9 @@ class TournamentStageSession(TimestampMixin, UUIDPKMixin, Base):
         enum_column(StartType, "start_type")
     )
     start_fuel: Mapped[int | None]
-    start_time: Mapped[str] = mapped_column(sa.Text)
+    start_time: Mapped[TimeAtStart] = mapped_column(
+        enum_column(TimeAtStart, "time_at_start")
+    )
 
     wall_collision_penalty: Mapped[PenaltyKind] = mapped_column(
         enum_column(PenaltyKind, "penalty_kind"),
