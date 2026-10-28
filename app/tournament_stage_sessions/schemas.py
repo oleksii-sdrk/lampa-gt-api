@@ -82,7 +82,7 @@ class TournamentStageSessionCoreDTO(BaseDTO):
 
     start_type: StartType | None = None
     start_fuel: PositiveInt | None = None
-    start_time: TimeAtStart
+    time_at_start: TimeAtStart
 
     wall_collision_penalty: PenaltyKind = PenaltyKind.OFF
     track_limits_penalty: PenaltyKind = PenaltyKind.WEAK
@@ -176,7 +176,7 @@ class TournamentStageSessionUpdateDTO(BasePatchDTO):
     refuel_speed: PositiveInt | None = None
     start_type: StartType | None = None
     start_fuel: PositiveInt | None = None
-    start_time: TimeAtStart | None = None
+    time_at_start: TimeAtStart | None = None
     wall_collision_penalty: PenaltyKind | None = None
     track_limits_penalty: PenaltyKind | None = None
     opponent_collision_penalty: PenaltyKind | None = None

@@ -142,7 +142,7 @@ class TournamentStageSession(TimestampMixin, UUIDPKMixin, Base):
         enum_column(StartType, "start_type")
     )
     start_fuel: Mapped[int | None]
-    start_time: Mapped[TimeAtStart] = mapped_column(
+    time_at_start: Mapped[TimeAtStart] = mapped_column(
         enum_column(TimeAtStart, "time_at_start")
     )
 

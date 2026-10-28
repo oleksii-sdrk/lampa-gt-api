@@ -24,7 +24,7 @@ class TrackLayoutCoreDTO(BaseDTO):
     pit_stop_s: PositiveInt | None = None
     has_rain: bool = False
     has_night: bool = False
-    time_at_start: list[TimeAtStart] = Field(default_factory=list)
+    time_at_start_presets: list[TimeAtStart] = Field(default_factory=list)
 
 
 class TrackLayoutBaseDTO(TrackLayoutCoreDTO):
@@ -62,5 +62,5 @@ class TrackLayoutUpdateDTO(BasePatchDTO):
     pit_stop_s: PositiveInt | None = None
     has_rain: bool | None = None
     has_night: bool | None = None
-    time_at_start: list[TimeAtStart] | None = None
+    time_at_start_presets: list[TimeAtStart] | None = None
     is_archived: bool | None = None

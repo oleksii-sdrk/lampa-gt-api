@@ -64,7 +64,7 @@ class TrackLayout(ArchivableMixin, TimestampMixin, UUIDPKMixin, Base):
     # Whether the bucket has the layout's map.
     has_image: Mapped[bool] = mapped_column(server_default=sa.false())
     # The times a race on the layout can start at, as the game offers them.
-    time_at_start: Mapped[list[TimeAtStart]] = mapped_column(
+    time_at_start_presets: Mapped[list[TimeAtStart]] = mapped_column(
         pg.ARRAY(enum_column(TimeAtStart, "time_at_start")),
         server_default=sa.text("'{}'"),
     )
