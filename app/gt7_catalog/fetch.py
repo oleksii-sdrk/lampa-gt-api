@@ -42,10 +42,11 @@ def resolve_chunk_url(index_js: str, name: str) -> str:
     return f"{GT7_CARLIST_ASSETS_URL}/{match.group(1)}"
 
 
-async def _fetch_index_js(client: httpx.AsyncClient) -> str:
-    page = await get_upstream(
-        client, GT7_CARLIST_PAGE_URL, what="GT7 car list page"
-    )
+async def fetch_index_js(
+    client: httpx.AsyncClient, page_url: str, *, what: str
+) -> str:
+    """The index bundle a GT7 list page loads: it names the page's chunks."""
+    page = await get_upstream(client, page_url, what=what)
     match = _INDEX_SCRIPT_RE.search(page.text)
 
     if match is None:
@@ -57,7 +58,7 @@ async def _fetch_index_js(client: httpx.AsyncClient) -> str:
     return index.text
 
 
-async def _fetch_chunk[T](
+async def fetch_chunk[T](
     url: str, adapter: TypeAdapter[T], *, client: httpx.AsyncClient
 ) -> T:
     response = await get_upstream(client, url, what="GT7 catalog chunk")
@@ -80,12 +81,14 @@ async def _fetch_chunk[T](
 
 async def fetch_catalog(client: httpx.AsyncClient) -> RawCatalogDTO:
     """Every car and every manufacturer (tuner) of the GT7 car list."""
-    index_js = await _fetch_index_js(client)
+    index_js = await fetch_index_js(
+        client, GT7_CARLIST_PAGE_URL, what="GT7 car list page"
+    )
     cars, tuners = await asyncio.gather(
-        _fetch_chunk(
+        fetch_chunk(
             resolve_chunk_url(index_js, "cars"), _cars_adapter, client=client
         ),
-        _fetch_chunk(
+        fetch_chunk(
             resolve_chunk_url(index_js, "tuners"),
             _tuners_adapter,
             client=client,
