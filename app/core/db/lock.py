@@ -14,6 +14,7 @@ LOCK_NAMESPACE = 0x6C616D70  # "lamp"
 class SyncLock(IntEnum):
     LISTINGS_SYNC = 1
     CATALOG_SYNC = 2
+    TRACK_SYNC = 3
 
 
 class SyncAlreadyRunningError(ConflictError):
@@ -39,3 +40,7 @@ async def lock_listings_sync(db: DBSessionBeforeResponseDep) -> None:
 
 async def lock_catalog_sync(db: DBSessionBeforeResponseDep) -> None:
     await _lock(db, SyncLock.CATALOG_SYNC)
+
+
+async def lock_track_sync(db: DBSessionBeforeResponseDep) -> None:
+    await _lock(db, SyncLock.TRACK_SYNC)

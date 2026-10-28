@@ -32,6 +32,8 @@ import app.tournament_stage_sessions.model
 import app.tournament_stages.model
 import app.tournaments.model
 import app.track_layouts.model
+import app.track_layout_sync_changes.model
+import app.track_sync_changes.model
 import app.tracks.model
 import app.user_profiles.model
 
