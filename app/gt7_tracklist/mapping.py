@@ -1,4 +1,5 @@
 import re
+from collections import Counter
 from collections.abc import Mapping
 
 from pydantic import ValidationError
@@ -58,11 +59,15 @@ def _whole(value: float) -> int:
     return int(value)
 
 
-def _layout_name(raw: RawTrackLayoutDTO) -> str:
+def _layout_name(raw: RawTrackLayoutDTO, *, is_sole: bool) -> str:
     """The layout's own part of GT7's long name, as the stored layouts are
     named: "Alsace - Village" is "Village", "Trial Mountain Circuit Reverse"
-    is "Full Course Reverse". A long name that does not start with the
-    track's is kept whole ("BB Raceway Reverse")."""
+    is "Full Course Reverse", and the only layout of a track is "Full
+    Course". A long name that does not start with the track's is kept whole
+    ("BB Raceway Reverse")."""
+    if is_sole:
+        return _SOLE_LAYOUT_NAME
+
     track_name = raw.name_base.strip()
     long_name = raw.name_long.strip()
 
@@ -78,12 +83,12 @@ def _layout_name(raw: RawTrackLayoutDTO) -> str:
 
 
 def _map_layout(
-    metric: RawTrackLayoutDTO, english: RawTrackLayoutDTO
+    metric: RawTrackLayoutDTO, english: RawTrackLayoutDTO, *, is_sole: bool
 ) -> Gt7TrackLayoutDTO:
     return Gt7TrackLayoutDTO(
         external_id=_parse_id(metric.id),
         track_external_id=_parse_id(metric.base_id),
-        name=_layout_name(english),
+        name=_layout_name(english, is_sole=is_sole),
         length_m=_whole(metric.length),
         straight_m=metric.straight,
         elevation_gap_m=metric.elevation_gap,
@@ -108,12 +113,21 @@ def map_track_layouts(tracklist: RawTracklistDTO) -> list[Gt7TrackLayoutDTO]:
             "The GT7 track list has different layouts in its locales"
         )
 
+    layout_counts = Counter(
+        layout.base_id for layout in tracklist.metric.values()
+    )
     mapped: list[Gt7TrackLayoutDTO] = []
     errors: list[str] = []
 
     for key, metric in tracklist.metric.items():
         try:
-            mapped.append(_map_layout(metric, tracklist.english[key]))
+            mapped.append(
+                _map_layout(
+                    metric,
+                    tracklist.english[key],
+                    is_sole=layout_counts[metric.base_id] == 1,
+                )
+            )
         except _MappingError as err:
             errors.append(f"{key}: {err}")
         except ValidationError as err:

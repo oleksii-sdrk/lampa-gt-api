@@ -48,8 +48,23 @@ def village(**changes: Any) -> tuple[RawTrackLayoutDTO, RawTrackLayoutDTO]:
     return layout(VILLAGE), layout(VILLAGE_GB, **changes)
 
 
+def alsace_test_course() -> tuple[RawTrackLayoutDTO, RawTrackLayoutDTO]:
+    """Another layout of Alsace: a track with only one names it otherwise."""
+    return (
+        layout(VILLAGE, id="42ea84"),
+        layout(VILLAGE_GB, id="42ea84", nameLong="Alsace - Test Course"),
+    )
+
+
+def map_village(**changes: Any):
+    mapped = map_track_layouts(
+        tracklist(village(**changes), alsace_test_course())
+    )
+    return next(m for m in mapped if m.external_id == VILLAGE["id"])
+
+
 def test_takes_the_numbers_in_metres_and_the_name_in_english():
-    (mapped,) = map_track_layouts(tracklist(village()))
+    mapped = map_village()
 
     assert mapped.model_dump() == {
         "external_id": "81f860",
@@ -71,28 +86,35 @@ def test_takes_the_numbers_in_metres_and_the_name_in_english():
             "Big Willow",
         ),
         ("Nürburgring", "Nürburgring 24h", "24h"),
-        ("Tsukuba Circuit", "Tsukuba Circuit", "Full Course"),
+        ("Alsace", "Alsace", "Full Course"),
         (
             "Trial Mountain Circuit",
             "Trial Mountain Circuit Reverse",
             "Full Course Reverse",
         ),
         ("Broad Bean Raceway", "BB Raceway Reverse", "BB Raceway Reverse"),
-        (
-            "Michelin Raceway Road Atlanta",
-            "Michelin Raceway Road Atlanta ",
-            "Full Course",
-        ),
+        ("Alsace", "Alsace ", "Full Course"),
     ],
 )
 def test_suggests_the_layouts_own_part_of_the_long_name(
     name_base, name_long, name
 ):
-    (mapped,) = map_track_layouts(
-        tracklist(village(nameBase=name_base, nameLong=name_long))
-    )
+    mapped = map_village(nameBase=name_base, nameLong=name_long)
 
     assert mapped.name == name
+
+
+def test_names_the_only_layout_of_a_track_full_course():
+    (mapped,) = map_track_layouts(
+        tracklist(
+            village(
+                nameBase="Sportsland SUGO",
+                nameLong="SUGO International Racing Course",
+            )
+        )
+    )
+
+    assert mapped.name == "Full Course"
 
 
 def test_fails_when_the_locales_have_different_layouts():
@@ -116,12 +138,7 @@ def test_rejects_a_length_that_is_not_whole():
 
 
 def test_maps_a_track_once_for_all_its_layouts():
-    test_course = (
-        layout(VILLAGE, id="42ea84"),
-        layout(VILLAGE_GB, id="42ea84", nameLong="Alsace - Test Course"),
-    )
-
-    (mapped,) = map_tracks(tracklist(village(), test_course))
+    (mapped,) = map_tracks(tracklist(village(), alsace_test_course()))
 
     assert mapped.model_dump() == {
         "external_id": "bbe708",
