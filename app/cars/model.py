@@ -33,10 +33,6 @@ class Car(ArchivableMixin, TimestampMixin, UUIDPKMixin, Base):
             "hp_power_rpm IS NULL OR hp_power IS NOT NULL",
             name="ck_cars_hp_power_rpm_needs_value",
         ),
-        sa.CheckConstraint(
-            "max_torque_rpm IS NULL OR max_torque IS NOT NULL",
-            name="ck_cars_max_torque_rpm_needs_value",
-        ),
     )
 
     # A manufacturer takes its cars with it; a car used in a tournament still
@@ -67,9 +63,6 @@ class Car(ArchivableMixin, TimestampMixin, UUIDPKMixin, Base):
     # metric hp
     hp_power: Mapped[int | None]
     hp_power_rpm: Mapped[int | None]
-    # N·m
-    max_torque: Mapped[float | None] = mapped_column(sa.Double)
-    max_torque_rpm: Mapped[int | None]
     # Vision Gran Turismo: a category of its own, whatever its group.
     is_vgt: Mapped[bool] = mapped_column(server_default=sa.false())
     group: Mapped[CarGroup | None] = mapped_column(
@@ -101,9 +94,6 @@ class Car(ArchivableMixin, TimestampMixin, UUIDPKMixin, Base):
     )
 
     weight: Mapped[int | None]
-    length: Mapped[int | None]
-    width: Mapped[int | None]
-    height: Mapped[int | None]
     price: Mapped[int | None]
     # Whether the bucket has the car's image.
     has_image: Mapped[bool] = mapped_column(server_default=sa.false())

@@ -75,10 +75,6 @@ def _known_int(value: float) -> int | None:
     return int(value)
 
 
-def _known_float(value: float) -> float | None:
-    return None if value == _UNKNOWN else value
-
-
 def _parse_rpm(value: str) -> int | None:
     match = _RPM_RE.search(value)
 
@@ -153,7 +149,6 @@ def _is_vgt(car: RawCarDTO) -> bool:
 
 def _map_car(car: RawCarDTO) -> Gt7CarDTO:
     hp_power = _known_int(car.power)
-    max_torque = _known_float(car.torque)
 
     return Gt7CarDTO(
         external_id=_parse_id(car.id),
@@ -170,14 +165,7 @@ def _map_car(car: RawCarDTO) -> Gt7CarDTO:
         hp_power_rpm=_parse_rpm(car.max_power)
         if hp_power is not None
         else None,
-        max_torque=max_torque,
-        max_torque_rpm=(
-            _parse_rpm(car.max_torque) if max_torque is not None else None
-        ),
         weight=_known_int(car.weight),
-        length=_known_int(car.length),
-        width=_known_int(car.width),
-        height=_known_int(car.height),
     )
 
 

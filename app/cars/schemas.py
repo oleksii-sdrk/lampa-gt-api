@@ -20,10 +20,7 @@ from app.core.schemas.base import (
 from app.core.schemas.rules import check_rules, requires
 
 # A value may lack its rpm, but an rpm needs its value.
-_PAIRS = (
-    ("hp_power", "hp_power_rpm"),
-    ("max_torque", "max_torque_rpm"),
-)
+_PAIRS = (("hp_power", "hp_power_rpm"),)
 
 # What makes a car invalid, each on the field to blame. The same rules hold
 # for a new car and for a patch: a patch leaves what it does not send as None,
@@ -40,15 +37,10 @@ class CarBaseDTO(BaseDTO):
     displacement: NonNegativeInt | None = None
     hp_power: NonNegativeInt | None = None
     hp_power_rpm: NonNegativeInt | None = None
-    max_torque: NonNegativeFloat | None = None
-    max_torque_rpm: NonNegativeInt | None = None
     group: CarGroup | None = None
     drivetrain: DriveTrain | None = None
     aspiration: Aspiration | None = None
     weight: NonNegativeInt | None = None
-    length: NonNegativeInt | None = None
-    width: NonNegativeInt | None = None
-    height: NonNegativeInt | None = None
     price: NonNegativeInt | None = None
 
 
@@ -77,15 +69,10 @@ class CarUpdateDTO(BasePatchDTO):
             "displacement",
             "hp_power",
             "hp_power_rpm",
-            "max_torque",
-            "max_torque_rpm",
             "group",
             "drivetrain",
             "aspiration",
             "weight",
-            "length",
-            "width",
-            "height",
             "price",
         }
     )
@@ -97,16 +84,11 @@ class CarUpdateDTO(BasePatchDTO):
     displacement: NonNegativeInt | None = None
     hp_power: NonNegativeInt | None = None
     hp_power_rpm: NonNegativeInt | None = None
-    max_torque: NonNegativeFloat | None = None
-    max_torque_rpm: NonNegativeInt | None = None
     is_vgt: bool | None = None
     group: CarGroup | None = None
     drivetrain: DriveTrain | None = None
     aspiration: Aspiration | None = None
     weight: NonNegativeInt | None = None
-    length: NonNegativeInt | None = None
-    width: NonNegativeInt | None = None
-    height: NonNegativeInt | None = None
     price: NonNegativeInt | None = None
     is_archived: bool | None = None
 

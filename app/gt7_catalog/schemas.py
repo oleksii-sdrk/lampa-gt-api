@@ -28,17 +28,12 @@ class RawCarDTO(BaseModel):
     performance_point: str = Field(alias="performancePoint")
     drive_train: str = Field(alias="driveTrain")
     aspiration: int = Field(alias="aspiration_v")
-    # "<power> / <rpm>" and "<torque> / <rpm>": the only source of the rpm.
+    # "<power> / <rpm>": the only source of the rpm.
     max_power: str = Field(alias="maxPower")
-    max_torque: str = Field(alias="maxTorque")
     power: float = Field(alias="power_v")
-    torque: float = Field(alias="torque_v")
     # "1998", "654x2" (cc of one engine x engines) or "-1".
     displacement: str = Field(alias="displacement_v")
     weight: float = Field(alias="weight_v")
-    length: float = Field(alias="length_v")
-    width: float = Field(alias="width_v")
-    height: float = Field(alias="height_v")
 
 
 class RawTunerDTO(BaseModel):
@@ -77,9 +72,4 @@ class Gt7CarDTO(BaseModel):
     displacement: NonNegativeInt | None
     hp_power: NonNegativeInt | None
     hp_power_rpm: NonNegativeInt | None
-    max_torque: NonNegativeFloat | None
-    max_torque_rpm: NonNegativeInt | None
     weight: NonNegativeInt | None
-    length: NonNegativeInt | None
-    width: NonNegativeInt | None
-    height: NonNegativeInt | None

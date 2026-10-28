@@ -36,12 +36,7 @@ class StoredCarDTO(BaseDTO):
     displacement: int | None
     hp_power: int | None
     hp_power_rpm: int | None
-    max_torque: float | None
-    max_torque_rpm: int | None
     weight: int | None
-    length: int | None
-    width: int | None
-    height: int | None
 
 
 # --- Planned changes ---------------------------------------------------

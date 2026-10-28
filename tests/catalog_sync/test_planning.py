@@ -23,12 +23,7 @@ SKYLINE: dict[str, Any] = {
     "displacement": 1998,
     "hp_power": 210,
     "hp_power_rpm": 6500,
-    "max_torque": 245.0,
-    "max_torque_rpm": 5000,
     "weight": 1340,
-    "length": 4660,
-    "width": 1690,
-    "height": 1365,
 }
 
 

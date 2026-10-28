@@ -23,12 +23,7 @@ class CarSyncChangeViewDTO(IDMixin, BaseDTO):
     displacement: int | None
     hp_power: int | None
     hp_power_rpm: int | None
-    max_torque: float | None
-    max_torque_rpm: int | None
     weight: int | None
-    length: int | None
-    width: int | None
-    height: int | None
     # Derived from the snapshot as for a stored car; no category for
     # `archive`.
     category: CarCategory | None

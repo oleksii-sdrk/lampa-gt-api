@@ -32,12 +32,7 @@ _SNAPSHOT_FIELDS = (
     "displacement",
     "hp_power",
     "hp_power_rpm",
-    "max_torque",
-    "max_torque_rpm",
     "weight",
-    "length",
-    "width",
-    "height",
 )
 
 

@@ -20,14 +20,9 @@ SKYLINE: dict[str, Any] = {
     "driveTrain": "FR",
     "aspiration_v": 1,
     "maxPower": "210 л. с. / 6 500 об/мин",
-    "maxTorque": "245,0 Н/м / 5 000 об/мин",
     "power_v": 210,
-    "torque_v": 245,
     "displacement_v": "1998",
     "weight_v": 1340,
-    "length_v": 4660,
-    "width_v": 1690,
-    "height_v": 1365,
 }
 
 
@@ -55,12 +50,7 @@ def test_maps_a_road_car():
         "displacement": 1998,
         "hp_power": 210,
         "hp_power_rpm": 6500,
-        "max_torque": 245,
-        "max_torque_rpm": 5000,
         "weight": 1340,
-        "length": 4660,
-        "width": 1690,
-        "height": 1365,
     }
 
 
@@ -98,13 +88,8 @@ def test_unknown_values_become_none():
         car(
             maxPower="- л. с. / - об/мин",
             power_v=-1,
-            maxTorque="- Н/м / - об/мин",
-            torque_v=-1,
             displacement_v="-1",
             weight_v=-1,
-            length_v=-1,
-            width_v=-1,
-            height_v=-1,
             driveTrain="---",
             aspiration_v=5,
         )
@@ -112,13 +97,8 @@ def test_unknown_values_become_none():
 
     assert mapped.hp_power is None
     assert mapped.hp_power_rpm is None
-    assert mapped.max_torque is None
-    assert mapped.max_torque_rpm is None
     assert mapped.displacement is None
     assert mapped.weight is None
-    assert mapped.length is None
-    assert mapped.width is None
-    assert mapped.height is None
     assert mapped.drivetrain is None
     assert mapped.aspiration is None
 
