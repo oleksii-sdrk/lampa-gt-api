@@ -221,3 +221,6 @@ __marimo__/
 
 # Claude
 .claude
+
+# Personal to-do list, kept out of the repo
+TODO.md
