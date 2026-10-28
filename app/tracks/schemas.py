@@ -5,12 +5,13 @@ from app.core.schemas.base import (
     NonEmptyString,
     TimestampMixin,
 )
+from app.tracks.enums import TrackCountry
 
 
 class TrackBaseDTO(BaseDTO):
     external_id: NonEmptyString
     name: NonEmptyString
-    country: NonEmptyString
+    country: TrackCountry
 
 
 class TrackCreateDTO(TrackBaseDTO):
@@ -29,4 +30,4 @@ class TrackPublicDTO(IDMixin, TimestampMixin, TrackBaseDTO):
 class TrackUpdateDTO(BasePatchDTO):
     external_id: NonEmptyString | None = None
     name: NonEmptyString | None = None
-    country: NonEmptyString | None = None
+    country: TrackCountry | None = None
