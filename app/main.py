@@ -23,8 +23,12 @@ from app.tournament_stage_sessions.router import (
 )
 from app.tournament_stages.router import tournament_stage_router
 from app.tournaments.router import tournament_router
+from app.track_layout_sync_changes.router import (
+    track_layout_sync_change_router,
+)
 from app.track_layouts.router import track_layout_router
 from app.track_sync.router import track_sync_router
+from app.track_sync_changes.router import track_sync_change_router
 from app.tracks.router import track_router
 from app.user_profiles.router import user_profile_router
 
@@ -93,6 +97,8 @@ app.include_router(catalog_sync_router)
 app.include_router(manufacturer_sync_change_router)
 app.include_router(car_sync_change_router)
 app.include_router(track_sync_router)
+app.include_router(track_sync_change_router)
+app.include_router(track_layout_sync_change_router)
 app.include_router(tournament_router)
 app.include_router(tournament_stage_router)
 app.include_router(tournament_stage_session_router)
