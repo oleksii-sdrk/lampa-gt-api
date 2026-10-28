@@ -36,6 +36,22 @@ def test_parses_digit_only_keys_and_arrays():
     }
 
 
+def test_parses_quoted_keys_and_numbers_without_a_leading_zero():
+    source = (
+        'var e={"02e205":{length_v:.55,gap_v:-.5,list:[.1,2e3],'
+        "name:`a:.5`}};export{e as Tracks};"
+    )
+
+    assert parse_js_module_literal(source) == {
+        "02e205": {
+            "length_v": 0.55,
+            "gap_v": -0.5,
+            "list": [0.1, 2000.0],
+            "name": "a:.5",
+        }
+    }
+
+
 @pytest.mark.parametrize(
     "source",
     [
