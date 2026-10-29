@@ -26,14 +26,10 @@ class TrackLayoutService:
         *,
         limit: int | None,
         offset: int,
-        include_archived: bool,
     ) -> list[TrackLayoutViewDTO]:
         rows = await self._repo.get_many(
             limit=limit,
             offset=offset,
-            filters=TrackLayout.archived_filter(
-                include_archived=include_archived,
-            ),
         )
         return [TrackLayoutViewDTO.model_validate(row) for row in rows]
 

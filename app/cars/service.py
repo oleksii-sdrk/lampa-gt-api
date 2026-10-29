@@ -18,12 +18,10 @@ class CarService:
         *,
         limit: int | None,
         offset: int,
-        include_archived: bool,
     ) -> list[CarViewDTO]:
         rows = await self._repo.get_many(
             limit=limit,
             offset=offset,
-            filters=Car.archived_filter(include_archived=include_archived),
         )
         return [CarViewDTO.model_validate(row) for row in rows]
 

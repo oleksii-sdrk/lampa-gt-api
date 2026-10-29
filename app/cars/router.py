@@ -17,14 +17,10 @@ from app.auth.dependencies import (
 )
 from app.cars.dependencies import CarServiceDep
 from app.cars.schemas import CarCreateDTO, CarReadDTO, CarUpdateDTO
-from app.core.schemas.base import CatalogQuery, FilterQuery
+from app.core.schemas.base import CatalogQuery
 from app.images.dependencies import ImageServiceDep
 from app.images.kinds import CAR_IMAGE
 from app.views.cars import CarViewDTO
-
-
-class CarQuery(CatalogQuery, FilterQuery): ...
-
 
 car_router = APIRouter(
     prefix="/cars",
@@ -37,13 +33,12 @@ car_router = APIRouter(
     status_code=status.HTTP_200_OK,
 )
 async def get_cars(
-    q: Annotated[CarQuery, Query()],
+    q: Annotated[CatalogQuery, Query()],
     service: CarServiceDep,
 ) -> list[CarViewDTO]:
     return await service.get_many(
         limit=q.limit,
         offset=q.offset,
-        include_archived=q.include_archived,
     )
 
 

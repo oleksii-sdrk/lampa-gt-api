@@ -1,9 +1,8 @@
-from collections.abc import Sequence
 from datetime import datetime
 from typing import Any, ClassVar
 from uuid import UUID, uuid4
 
-from sqlalchemy import ColumnElement, DateTime, false, func, text
+from sqlalchemy import DateTime, false, func, text
 from sqlalchemy.orm import (
     DeclarativeBase,
     Mapped,
@@ -47,12 +46,3 @@ class ArchivableMixin:
     so that past tournaments can still refer to it."""
 
     is_archived: Mapped[bool] = mapped_column(server_default=false())
-
-    @classmethod
-    def archived_filter(
-        cls,
-        include_archived: bool,
-    ) -> Sequence[ColumnElement[bool]]:
-        if include_archived:
-            return []
-        return [cls.is_archived.is_(False)]
