@@ -18,6 +18,7 @@ from app.manufacturer_sync_changes.router import (
     manufacturer_sync_change_router,
 )
 from app.manufacturers.router import manufacturer_router
+from app.sync_changes.router import sync_change_router
 from app.tournament_stage_sessions.router import (
     tournament_stage_session_router,
 )
@@ -99,6 +100,7 @@ app.include_router(car_sync_change_router)
 app.include_router(track_sync_router)
 app.include_router(track_sync_change_router)
 app.include_router(track_layout_sync_change_router)
+app.include_router(sync_change_router)
 app.include_router(tournament_router)
 app.include_router(tournament_stage_router)
 app.include_router(tournament_stage_session_router)
