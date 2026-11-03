@@ -102,6 +102,20 @@ class TournamentRepository(TournamentRepositoryABC):
         result = await self._db.execute(stmt)
         return result.scalar_one_or_none()
 
+    async def has_race(self, *, id: UUID) -> bool:
+        stmt = select(
+            select(TournamentStageSession.id)
+            .join(TournamentStage)
+            .where(
+                TournamentStage.tournament_id == id,
+                TournamentStageSession.is_qualifier.is_(False),
+            )
+            .exists()
+        )
+
+        result = await self._db.execute(stmt)
+        return result.scalar_one()
+
     async def create_one(self, *, payload: TournamentInsertDTO) -> Tournament:
         row = Tournament(**payload.model_dump())
         self._db.add(row)

@@ -3,7 +3,10 @@ from uuid import UUID
 
 from app.core.repositories.base import AbstractRepository
 from app.tournaments.enums import TournamentStatus
-from app.tournaments.exceptions import TournamentNotFoundError
+from app.tournaments.exceptions import (
+    TournamentNotFoundError,
+    TournamentNotPublishableError,
+)
 from app.tournaments.model import Tournament
 from app.tournaments.schemas import (
     TournamentCreateDTO,
@@ -22,6 +25,9 @@ class TournamentRepositoryABC(
 
     @abstractmethod
     async def get_one_with_stages(self, *, id: UUID) -> Tournament | None: ...
+
+    @abstractmethod
+    async def has_race(self, *, id: UUID) -> bool: ...
 
 
 class TournamentService:
@@ -75,6 +81,13 @@ class TournamentService:
     async def update_one(
         self, *, id: UUID, payload: TournamentUpdateDTO
     ) -> TournamentViewDTO:
+        # A published tournament has something to race: a stage with at least
+        # one session that is not a qualifier.
+        if payload.status == TournamentStatus.PUBLISHED and not (
+            await self._repo.has_race(id=id)
+        ):
+            raise TournamentNotPublishableError()
+
         row = await self._repo.update_one(id=id, payload=payload)
 
         if row is None:
