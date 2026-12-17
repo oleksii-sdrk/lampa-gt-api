@@ -7,10 +7,11 @@
       "**": false
     }
   },
-  "crons": [
-    {
+  "schedules": {
+    "listings-sync": {
+      "schedule": "0 5 * * *",
       "path": "/api/jobs/listings-sync",
-      "schedule": "0 5 * * *"
+      "requestMethod": "GET"
     }
-  ]
+  }
 }
